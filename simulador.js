@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v2.9.0';
+const APP_VERSION='v2.9.2';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -85,9 +85,9 @@ const receptionNpcs=[npc,npc2], patioNpcs=[canteenNpc1,canteenNpc2,tableNpc1,tab
 
 
 const professor=detailedPerson(-22.5,20.8,{shirt:0x174e80,accent:0xf7941d,badge:true,hair:0x352820}); professor.g.rotation.y=Math.PI;
-const state={running:false, dialog:false, greeted:false, enrolled:false, arrivedTI:false, satTI:false, lessonDone:false, assemblyDone:false, diagnosisDone:false, studentName:'', camDist:8.2, buildVariantCount:0};
+const state={running:false, dialog:false, greeted:false, enrolled:false, arrivedTI:false, satTI:false, lessonDone:false, assemblyDone:false, diagnosisDone:false, diagnosisCases:[false,false,false,false,false], studentName:'', camDist:8.2, buildVariantCount:0};
 const SAVE_KEY='senac-tech-journey-progress';
-const saveFields=['greeted','enrolled','arrivedTI','lessonDone','assemblyDone','diagnosisDone','studentName','buildVariantCount'];
+const saveFields=['greeted','enrolled','arrivedTI','lessonDone','assemblyDone','diagnosisDone','diagnosisCases','studentName','buildVariantCount'];
 function readSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return v&&v.enrolled===true?v:null;}catch(e){return null;}}
 function saveProgress(){if(!state.enrolled)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(Object.fromEntries(saveFields.map(k=>[k,state[k]]))));}catch(e){console.warn('Salvamento local indisponível',e);}}
 const audio=window.STJAudio;audio.mount(root);
@@ -167,46 +167,104 @@ function componentArt(i){
 
 
 
+const diagnosisActivities=[
+ ['PC não liga','Nenhum LED ou ventoinha responde ao botão Power.','ATX','Conector ATX de 24 pinos solto.'],
+ ['Falha de memória','POST indica erro de memória.','RAM','Módulo RAM parcialmente encaixado.'],
+ ['Aviso de ventilação','POST exibe CPU FAN ERROR.','CPU_FAN','Cabo da ventoinha desconectado.'],
+ ['SSD não encontrado','UEFI não detecta o SSD.','SATA','Cabo de dados SATA desconectado.'],
+ ['Monitor sem sinal','PC liga, mas o monitor não apresenta imagem.','HDMI','Cabo HDMI solto.']
+];
+const diagnosisReady=i=>state.assemblyDone && (i===0 || state.diagnosisCases[i-1]);
+const diagnosisCompleteCount=()=>state.diagnosisCases.filter(Boolean).length;
+
+const activityProgress=(done,total)=>Math.max(0,Math.min(100,Math.round((done/total)*100)));
+const progressBarHTML=(value,color='#53d28c')=>`<div style="height:8px;background:#17304b;border-radius:999px;overflow:hidden;border:1px solid #365271"><div style="height:100%;width:${value}%;background:${color};box-shadow:0 0 12px ${color}88"></div></div>`;
+const activityIcon=(kind)=>({day1:'🧩',day2:'🛠️',day3:'🖥️',diagnostic:'📋',ok:'✅',lock:'🔒',play:'▶️'})[kind]||'•';
+
+
 function openTiMenu(){
  root.querySelector('#tj-mission').parentElement.querySelector('b').textContent='SALA DE TI';
+ state.diagnosisDone=state.diagnosisCases.every(Boolean);
  showMission('Escolha uma atividade da sala de TI. Atividades concluídas podem ser refeitas.');
- const day1Label=state.lessonDone?'Refazer atividade':'Iniciar atividade';
- const day2Unlocked=state.lessonDone, day2Label=state.assemblyDone?'Refazer atividade':'Iniciar atividade';
+ const day2Unlocked=state.lessonDone;
+ const day3Unlocked=state.assemblyDone;
+ const day1Progress=activityProgress(state.lessonDone?1:0,1);
+ const day2Progress=activityProgress(state.assemblyDone?1:0,1);
+ const day3Progress=activityProgress(diagnosisCompleteCount(),diagnosisActivities.length);
  const d=createDialog('PAINEL DE ATIVIDADES — SALA DE TI',
-  `<p>Selecione uma atividade. Ao concluir uma, a próxima é liberada. Você também pode refazer qualquer atividade já concluída.</p>
-   <div style="display:grid;gap:12px;margin-top:14px">
-    <div style="background:#0c2140;border:1px solid #55779b;border-radius:8px;padding:12px">
-      <b style="color:#ffb04f">Dia 1 — Componentes do computador</b>
-      <p style="margin:8px 0">Aprenda as peças principais e responda às perguntas da aula.</p>
-      <small>Status: <b style="color:${state.lessonDone?'#8ef0a8':'#fff0ad'}">${state.lessonDone?'Concluída':'Disponível'}</b></small>
-      <div style="margin-top:10px"><button id="act1" style="padding:10px 12px">${day1Label}</button></div>
+  `<p style="margin-top:8px;color:#d6e3f0;line-height:1.45">Escolha uma atividade. Ao concluir uma, a próxima é liberada. Você também pode refazer qualquer atividade já concluída.</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:16px;align-items:stretch">
+    <div style="position:relative;background:linear-gradient(180deg,#13365c,#0b2240);border:1px solid #4c78a0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:214px;box-shadow:0 12px 24px rgba(0,0,0,.22)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-size:28px">${activityIcon('day1')}</div><span style="font-size:11px;background:#173e67;color:#d9edff;padding:5px 9px;border-radius:999px;border:1px solid #48749d">Aula guiada</span></div>
+      <div><b style="color:#ffb04f;font-size:20px">Dia 1 — Componentes do computador</b><p style="margin:8px 0 0;color:#d6e3f0;line-height:1.35">Aprenda as peças principais e responda às perguntas da aula.</p></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small>Status: <b style="color:${state.lessonDone?'#8ef0a8':'#fff0ad'}">${state.lessonDone?'Concluída':'Disponível'}</b></small><small style="color:#c8ddf2">${day1Progress}%</small></div>
+      ${progressBarHTML(day1Progress,'#53d28c')}
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:#9dbad5">Peças e conceitos</small><button id="act1" style="padding:11px 14px">${state.lessonDone?'Refazer atividade':'Iniciar atividade'}</button></div>
     </div>
-    <div style="background:#0c2140;border:1px solid #55779b;border-radius:8px;padding:12px;opacity:${day2Unlocked?1:.65}">
-      <b style="color:#ffb04f">Dia 2 — Montagem do computador</b>
-      <p style="margin:8px 0">Monte o PC na bancada, conecte as peças e ligue o computador.</p>
-      <small>Status: <b style="color:${state.assemblyDone?'#8ef0a8':day2Unlocked?'#fff0ad':'#ff9b9b'}">${state.assemblyDone?'Concluída':day2Unlocked?'Disponível':'Bloqueada'}</b></small>
-      <div style="margin-top:10px"><button id="act2" style="padding:10px 12px" ${day2Unlocked?'':'disabled'}>${day2Unlocked?day2Label:'Concluir Dia 1 primeiro'}</button></div>
+    <div style="position:relative;background:linear-gradient(180deg,#143b55,#0b2439);border:1px solid #4c78a0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:214px;opacity:${day2Unlocked?1:.68};box-shadow:0 12px 24px rgba(0,0,0,.22)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-size:28px">${activityIcon('day2')}</div><span style="font-size:11px;background:#173e67;color:#d9edff;padding:5px 9px;border-radius:999px;border:1px solid #48749d">Bancada prática</span></div>
+      <div><b style="color:#ffb04f;font-size:20px">Dia 2 — Montagem do computador</b><p style="margin:8px 0 0;color:#d6e3f0;line-height:1.35">Monte o PC na bancada, conecte as peças e ligue o computador.</p></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small>Status: <b style="color:${state.assemblyDone?'#8ef0a8':day2Unlocked?'#fff0ad':'#ff9b9b'}">${state.assemblyDone?'Concluída':day2Unlocked?'Disponível':'Bloqueada'}</b></small><small style="color:#c8ddf2">${day2Progress}%</small></div>
+      ${progressBarHTML(day2Progress, day2Unlocked?'#58c7ff':'#6b7480')}
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:#9dbad5">Montagem, cabos e boot</small><button id="act2" style="padding:11px 14px" ${day2Unlocked?'':'disabled'}>${day2Unlocked?(state.assemblyDone?'Refazer atividade':'Iniciar atividade'):'Concluir Dia 1 primeiro'}</button></div>
     </div>
-    <div style="background:#0c2140;border:1px solid #55779b;border-radius:8px;padding:12px;opacity:${state.assemblyDone?1:.55}">
-      <b style="color:#ffb04f">Dia 3 — Diagnóstico e manutenção</b>
-      <p>Identifique e corrija cinco falhas em computadores de clientes.</p>
-      <small>Status: ${state.diagnosisDone?'Concluída':state.assemblyDone?'Disponível':'Bloqueada'}</small>
-      <div style="margin-top:10px"><button id="act3" ${state.assemblyDone?'':'disabled'}>${state.diagnosisDone?'Refazer atividade':'Iniciar diagnóstico'}</button></div>
+    <div style="position:relative;background:linear-gradient(180deg,#12304e,#0a2038);border:1px solid #4c78a0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:214px;opacity:${day3Unlocked?1:.68};box-shadow:0 12px 24px rgba(0,0,0,.22);overflow:hidden">
+      <div style="position:absolute;right:-18px;top:-18px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,#2b6ca7 0%, rgba(43,108,167,0) 68%);opacity:.45"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-size:28px">${activityIcon('day3')}</div><span style="font-size:11px;background:#173e67;color:#d9edff;padding:5px 9px;border-radius:999px;border:1px solid #48749d">Painel técnico</span></div>
+      <div><b style="color:#ffb04f;font-size:20px">Dia 3 — Diagnóstico e manutenção</b><p style="margin:8px 0 0;color:#d6e3f0;line-height:1.35">Analise cinco chamados de clientes e resolva cada defeito no laboratório 3D.</p></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small>Status: <b style="color:${state.diagnosisDone?'#8ef0a8':day3Unlocked?'#fff0ad':'#ff9b9b'}">${state.diagnosisDone?'Concluída':day3Unlocked?'Disponível':'Bloqueada'}</b></small><small style="color:#c8ddf2">${diagnosisCompleteCount()}/${diagnosisActivities.length}</small></div>
+      ${progressBarHTML(day3Progress, day3Unlocked?'#f7b84b':'#6b7480')}
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px">${diagnosisActivities.map((_,i)=>`<div title="Chamado ${i+1}" style="height:10px;border-radius:999px;background:${state.diagnosisCases[i]?'#53d28c':diagnosisReady(i)?'#f7b84b':'#334454'};border:1px solid ${state.diagnosisCases[i]?'#85ebb2':diagnosisReady(i)?'#ffd680':'#4b5b6b'}"></div>`).join('')}</div>
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:#9dbad5">5 chamados técnicos</small><button id="openDay3" style="padding:11px 14px" ${day3Unlocked?'':'disabled'}>${day3Unlocked?'Abrir painel técnico':'Concluir Dia 2 primeiro'}</button></div>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button id="leaveSeat" style="padding:10px 12px">Levantar da bancada</button>
-    </div>
-   </div>`);
- d.querySelectorAll('button').forEach(b=>b.style.cssText='padding:10px 12px;background:#f7941d;border:0;border-radius:6px;color:#102849;font-weight:bold;cursor:pointer');
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button id="leaveSeat" style="padding:10px 12px">Levantar da bancada</button></div>`);
+ d.style.left='6%'; d.style.right='6%'; d.style.bottom='5%'; d.style.maxHeight='78%';
+ d.querySelectorAll('button').forEach(b=>b.style.cssText='padding:10px 12px;background:#f7941d;border:0;border-radius:8px;color:#102849;font-weight:bold;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.2)');
  d.querySelector('#act1').onclick=()=>{sfxClick(); lessonIndex=0; closeDialog(d); startLesson();};
  const act2=d.querySelector('#act2'); if(act2&&!act2.disabled) act2.onclick=()=>{sfxClick(); closeDialog(d); startAssembly();};
- d.querySelector('#act3').onclick=()=>{if(!state.assemblyDone)return;closeDialog(d);try{startDiagnosis();}catch(err){console.error(err);const panel=root.querySelector('#ds');if(panel){panel.textContent='Não foi possível carregar o laboratório 3D. Volte ao painel e tente novamente.';const exit=root.querySelector('#de');if(exit)exit.onclick=()=>{closeDialog(panel.parentElement);openTiMenu();};}}};
- d.querySelector('#leaveSeat').onclick=()=>{sfxClick(); closeDialog(d); state.satTI=false; player.g.position.set(-23.62,.1,18); player.g.rotation.y=0; player.legs.forEach(l=>l.rotation.x=0); player.arms.forEach(a=>a.rotation.x=0); showMission(state.assemblyDone?'Dia 2 concluído! Você pode voltar à bancada para refazer atividades.':state.lessonDone?'Dia 1 concluído! Volte à bancada para continuar ou refazer atividades.':'Sente-se novamente na bancada para escolher uma atividade.');};
+ const openDay3=d.querySelector('#openDay3'); if(openDay3&&!openDay3.disabled) openDay3.onclick=()=>{sfxClick(); closeDialog(d); openDiagnosisPanel();};
+ d.querySelector('#leaveSeat').onclick=()=>{sfxClick(); closeDialog(d); state.satTI=false; player.g.position.set(-23.62,.1,18); player.g.rotation.y=0; player.legs.forEach(l=>l.rotation.x=0); player.arms.forEach(a=>a.rotation.x=0); showMission(state.diagnosisDone?'Diagnósticos concluídos! Você pode voltar à bancada para refazer atividades.':state.assemblyDone?'Dia 2 concluído! Você pode voltar à bancada para continuar os diagnósticos.':state.lessonDone?'Dia 1 concluído! Volte à bancada para continuar ou refazer atividades.':'Sente-se novamente na bancada para escolher uma atividade.');};
 }
 
-function startDiagnosis(){
+function openDiagnosisPanel(){
+ if(!state.assemblyDone){ openTiMenu(); return; }
+ state.diagnosisDone=state.diagnosisCases.every(Boolean);
+ showMission('Painel técnico do Dia 3. Escolha um chamado para iniciar ou refazer.');
+ const completed=diagnosisCompleteCount();
+ const percent=activityProgress(completed, diagnosisActivities.length);
+ const d=createDialog('DIA 3 — PAINEL TÉCNICO',
+   `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:8px">
+      <div><div style="color:#ffb04f;font-size:28px;font-weight:bold;display:flex;align-items:center;gap:10px">🖥️ Painel técnico de chamados</div><p style="margin:8px 0 0;color:#d6e3f0;line-height:1.45;max-width:720px">Atenda um problema por vez. Cada chamado mostra o sintoma do cliente, a peça principal relacionada e o status de conclusão.</p></div>
+      <div style="min-width:190px;background:#0b1c35;border:1px solid #35597e;border-radius:14px;padding:12px"><div style="font-size:12px;color:#c6d9eb">Progresso do laboratório</div><div style="font-size:28px;font-weight:bold;color:#fff;margin:6px 0">${completed}/5</div>${progressBarHTML(percent,'#53d28c')}<div style="font-size:12px;color:#c6d9eb;margin-top:8px">${percent}% concluído</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px">
+      ${diagnosisActivities.map((item,i)=>{
+        const unlocked=diagnosisReady(i), done=!!state.diagnosisCases[i];
+        const badgeColor=done?'#53d28c':unlocked?'#f7b84b':'#ff7474';
+        const badgeText=done?'Concluída':unlocked?'Disponível':'Bloqueada';
+        const actionText=done?'Refazer chamado':unlocked?'Iniciar chamado':'Bloqueada';
+        const icon=done?'✅':unlocked?'🧰':'🔒';
+        const p=done?100:unlocked?18:0;
+        return `<div style="background:linear-gradient(180deg,#0f2846,#0b1f37);border:1px solid ${done?'#4d9c6f':unlocked?'#4f7395':'#5f4a59'};border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:230px;box-shadow:0 10px 24px rgba(0,0,0,.22);opacity:${unlocked?1:.64}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="color:#8ab8e6;font-size:12px;letter-spacing:1px">CHAMADO ${i+1}</div><b style="font-size:19px;color:#ffb04f">${item[0]}</b></div><div style="font-size:24px">${icon}</div></div>
+          <p style="margin:0;color:#dbe8f3;line-height:1.38">${item[1]}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:12px;background:#173654;color:#d9edff;padding:5px 8px;border-radius:999px;border:1px solid #426989">Peça: ${item[2]}</span><span style="font-size:12px;background:${badgeColor}22;color:${badgeColor};padding:5px 8px;border-radius:999px;border:1px solid ${badgeColor}66">${badgeText}</span></div>
+          <div><small style="color:#c6d9eb">Progresso do chamado</small>${progressBarHTML(p, done?'#53d28c':unlocked?'#f7b84b':'#6c7480')}</div>
+          <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:#9dbad5">${done?'Pronto para revisão':unlocked?'Aguardando atendimento':'Libera após o anterior'}</small><button id="diag${i}" style="padding:11px 14px" ${unlocked?'':'disabled'}>${actionText}</button></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button id="backTi" style="padding:10px 12px">Voltar ao painel da sala</button></div>`);
+ d.style.left='5%'; d.style.right='5%'; d.style.top='10%'; d.style.bottom='5%'; d.style.maxHeight='auto';
+ d.querySelectorAll('button').forEach(b=>b.style.cssText='padding:10px 12px;background:#f7941d;border:0;border-radius:8px;color:#102849;font-weight:bold;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.2)');
+ diagnosisActivities.forEach((_,i)=>{ const bt=d.querySelector('#diag'+i); if(bt&&!bt.disabled) bt.onclick=()=>{sfxClick(); closeDialog(d); try{startDiagnosis(i,true);}catch(err){console.error(err); openDiagnosisPanel();};}; });
+ d.querySelector('#backTi').onclick=()=>{sfxClick(); closeDialog(d); openTiMenu();};
+}
+
+function startDiagnosis(startIndex=0,singleCase=false){
  if(!state.assemblyDone)return;
- const cases=[['PC não liga','Nenhum LED ou ventoinha responde ao botão Power.','ATX','Conector ATX de 24 pinos solto.'],['Falha de memória','POST indica erro de memória.','RAM','Módulo RAM parcialmente encaixado.'],['Aviso de ventilação','POST exibe CPU FAN ERROR.','CPU_FAN','Cabo da ventoinha desconectado.'],['SSD não encontrado','UEFI não detecta o SSD.','SATA','Cabo de dados SATA desconectado.'],['Monitor sem sinal','PC liga, mas o monitor não apresenta imagem.','HDMI','Cabo HDMI solto.']];
+ const cases=diagnosisActivities;
  const d=createDialog('DIA 3','');d.style.cssText='position:absolute;inset:0;z-index:20;background:#142333;color:white;display:flex;flex-direction:column;overflow:hidden';
  d.innerHTML='<div style="padding:12px;background:#102849"><b style="color:#ffb04f">DIA 3 · LABORATÓRIO 3D</b> <span style="opacity:.8;font-size:12px;margin-left:8px">'+APP_VERSION+'</span> <span id="dc"></span><p id="sym" style="margin:8px 0"></p></div><div id="ds" style="flex:1;min-height:0;position:relative"></div><div style="padding:10px;background:#102849;display:flex;flex-wrap:wrap;gap:8px"><span id="dn" style="flex:1;min-width:180px" aria-live="polite"></span><button id="dp">Desligar e desconectar energia</button><button id="dt">Testar PC</button><button id="dx">Próximo chamado</button><button id="de">Sair</button></div>';
  const q=id=>d.querySelector('#'+id), host=q('ds');let r;try{r=new T.WebGLRenderer({antialias:true});}catch(e){host.textContent='WebGL indisponível.';q('de').onclick=()=>{closeDialog(d);openTiMenu();};return;}r.setPixelRatio(Math.min(devicePixelRatio,1.5));host.append(r.domElement);r.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:none';
@@ -231,8 +289,8 @@ function startDiagnosis(){
  const tool=group('TOOL',4,.3,.4);const shaft=new T.Mesh(new T.CylinderGeometry(.07,.07,1.1,14),surfaceMaterial(0xbfcbd3,.14,1.1,.14));shaft.rotation.x=Math.PI/2;shaft.position.z=-.7;tool.add(shaft);const grip=new T.Mesh(new T.CylinderGeometry(.21,.18,.9,14),surfaceMaterial(0xf7941d,.42,.9,.42));grip.rotation.x=Math.PI/2;grip.position.z=.25;tool.add(grip);for(let i=0;i<4;i++){const ring=new T.Mesh(new T.TorusGeometry(.16-i*.015,.012,5,14),new T.MeshStandardMaterial({color:0x20262c,roughness:.75,metalness:.2}));ring.rotation.y=Math.PI/2;ring.position.z=.02+i*.18;tool.add(ring);}B(tool,.03,.03,.16,0,0,-1.28,0x20262c);B(tool,.16,.03,.03,0,0,-1.28,0x20262c);
  const monitor=group('MONITOR',-4.5,.1,-.8);B(monitor,2.42,1.62,.22,0,1.4,0,0x222b33);const screen=B(monitor,2.08,1.27,.03,0,1.4,.12,0x111820);B(monitor,.22,.02,1.72,0,2.16,.03,0x394550);B(monitor,.25,.65,.3,0,.45,0,0x333e48);B(monitor,1,.12,.6,0,.1,0,0x333e48);B(monitor,.55,.02,.03,0,.66,.18,0x4d5b67);B(monitor,.58,.04,.04,0,.69,.13,0x22384c);B(monitor,.065,.035,.025,.93,.69,.14,0x65bd89);
  const labels=[];for(const [id,g] of Object.entries(objects)){if(id.startsWith('SCREW'))continue;const el=document.createElement('div');el.textContent=({LID:'Tampa lateral',TOOL:'Chave Phillips',MONITOR:'Monitor',ATX:'ATX 24 pinos',RAM:'RAM',CPU_FAN:'Cooler / CPU_FAN',SATA:'SATA',HDMI:'HDMI'})[id];el.style.cssText='position:absolute;pointer-events:none;transform:translate(-50%,-50%);background:#102849dd;color:white;padding:3px 6px;border-radius:4px;font:12px Arial';host.append(el);labels.push({id,g,el});}
- const initial={};for(const [id,g] of Object.entries(objects))initial[id]=g.position.clone();let index=0,off=false,opened=false,closing=false,selectedTool=false,turns=[0,0,0,0],fixed=false,passed=false,inspected=null,errors=0,results=[],caseErrors=0,started=performance.now(),caseStart=started,raf;
- const note=t=>{q('dn').textContent=t;window.STJAccess?.update(t);};const ray=new T.Raycaster();function show(){q('dc').textContent=` · Chamado ${index+1}/5 · Erros: ${errors}`;q('sym').textContent=cases[index][0]+' — '+cases[index][1];q('dp').disabled=off||passed;q('dt').disabled=!off||!fixed||opened||closing||passed;q('dx').disabled=!passed;}
+ const initial={};for(const [id,g] of Object.entries(objects))initial[id]=g.position.clone();let index=Math.max(0,Math.min(startIndex,cases.length-1)),off=false,opened=false,closing=false,selectedTool=false,turns=[0,0,0,0],fixed=false,passed=false,inspected=null,errors=0,results=[],caseErrors=0,started=performance.now(),caseStart=started,raf;
+ const note=t=>{q('dn').textContent=t;window.STJAccess?.update(t);};const ray=new T.Raycaster();function show(){q('dc').textContent=singleCase?` · Atividade 3.${index+1} · Erros: ${errors}`:` · Chamado ${index+1}/5 · Erros: ${errors}`;q('sym').textContent=cases[index][0]+' — '+cases[index][1];q('dp').disabled=off||passed;q('dt').disabled=!off||!fixed||opened||closing||passed;q('dx').disabled=!passed;q('dx').textContent=singleCase?'Concluir atividade':'Próximo chamado';}
  function reset(){audio.fan(false); audio.say('client-'+index);setZoom(1);off=opened=closing=selectedTool=fixed=passed=false;inspected=null;turns=[0,0,0,0];caseErrors=0;caseStart=performance.now();for(const [id,g] of Object.entries(objects)){g.position.copy(initial[id]);g.rotation.set(0,0,0);g.visible=true;}const g=objects[cases[index][2]];g.position.y+=.25;if(cases[index][2]==='HDMI')g.position.z-=.35;screen.material.color.setHex(0x111820);note('Inspecione o equipamento. Desconecte a energia antes de usar ferramentas.');show();}
  function wrong(t){errors++;caseErrors++;sfxError();note(t);show();}
  function interact(id){
@@ -244,7 +302,7 @@ function startDiagnosis(){
  if(!opened&&id!=='HDMI')return wrong('Abra o gabinete para acessar componentes internos.');if(fixed)return;if(inspected!==id){inspected=id;note(id===cases[index][2]?cases[index][3]+' Clique novamente para corrigir.':'Componente sem falha aparente.');return;}if(!off)return wrong('Desconecte a energia antes de corrigir.');if(id!==cases[index][2])return wrong('Este componente não é a causa da falha.');fixed=true;objects[id].position.copy(initial[id]);audio.play(id==='RAM'?'part':'plug');sfxSuccess();if(!opened&&turns.some(v=>v>0)){closing=true;selectedTool=false;screws.forEach((g,j)=>{g.position.copy(initial['SCREW'+j]);g.position.y+=.105;});turns=[0,0,0,0];note('Falha corrigida. Selecione a chave e fixe os parafusos da tampa antes de testar.');show();return;}if(opened)setZoom(1);note(opened?'Falha corrigida. Clique na tampa lateral para recolocá-la.':'Falha corrigida. Reconecte e teste.');show();}
 
  r.domElement.onpointerdown=e=>{const a=r.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-a.left)/a.width*2-1,1-(e.clientY-a.top)/a.height*2),cam);sc.updateMatrixWorld(true);const hits=ray.intersectObjects(pick.filter(g=>g.visible&&(opened||!['ATX','RAM','CPU_FAN','SATA'].includes(g.userData.id))),true);if(!hits.length)return;let g=hits[0].object;while(g.parent&&!g.userData.id)g=g.parent;if(g.userData.id)interact(g.userData.id);};
- q('dp').onclick=()=>{audio.stopSpeech();audio.fan(false);off=true;sfxClick();note('Energia desconectada. Se necessário, selecione a chave Phillips.');show();};q('dt').onclick=()=>{if(!fixed||opened||closing||!off)return;off=false;passed=true;sfxPower();audio.fan(true);screen.material.color.setHex(0x3889c5);sfxSuccess();note('POST aprovado. Chamado resolvido.');show();};function dispose(){audio.fan(false);audio.stopSpeech();cancelAnimationFrame(raf);sc.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});r.dispose();}q('de').onclick=()=>{dispose();closeDialog(d);openTiMenu();};q('dx').onclick=()=>{if(!passed)return;results.push({name:cases[index][0],errors:caseErrors,time:Math.round((performance.now()-caseStart)/1000)});index++;if(index<cases.length){reset();return;}dispose();state.diagnosisDone=true;saveProgress();const score=Math.max(0,100-errors*5);d.innerHTML='<div style="padding:24px;overflow:auto"><h2>Relatório de avaliação prática</h2><p>5/5 chamados resolvidos · Nota: '+score+'/100 · Erros: '+errors+'</p><p>Tempo total: '+Math.round((performance.now()-started)/1000)+' s</p>'+results.map(v=>'<p>'+v.name+' — '+v.errors+' erros · '+v.time+' s</p>').join('')+'<button id="ret">Voltar às atividades</button></div>';q('ret').onclick=()=>{closeDialog(d);openTiMenu();};};
+ q('dp').onclick=()=>{audio.stopSpeech();audio.fan(false);off=true;sfxClick();note('Energia desconectada. Se necessário, selecione a chave Phillips.');show();};q('dt').onclick=()=>{if(!fixed||opened||closing||!off)return;off=false;passed=true;sfxPower();audio.fan(true);screen.material.color.setHex(0x3889c5);sfxSuccess();note('POST aprovado. Chamado resolvido.');show();};function dispose(){audio.fan(false);audio.stopSpeech();cancelAnimationFrame(raf);sc.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});r.dispose();}q('de').onclick=()=>{dispose();closeDialog(d);singleCase?openDiagnosisPanel():openTiMenu();};q('dx').onclick=()=>{if(!passed)return;results.push({name:cases[index][0],errors:caseErrors,time:Math.round((performance.now()-caseStart)/1000)});if(singleCase){dispose();state.diagnosisCases[index]=true;state.diagnosisDone=state.diagnosisCases.every(Boolean);saveProgress();const title='ATIVIDADE 3.'+(index+1)+' CONCLUÍDA';const nextUnlocked=index<cases.length-1?'A próxima atividade de diagnóstico foi liberada.':'Todos os diagnósticos foram concluídos.';d.innerHTML='<div style="padding:24px;overflow:auto"><h2>'+title+'</h2><p><b>'+cases[index][0]+'</b> resolvido com sucesso.</p><p>Erros: '+errors+' · Tempo: '+Math.round((performance.now()-started)/1000)+' s</p><p>'+nextUnlocked+'</p><button id="ret">Voltar às atividades</button></div>';q('ret').onclick=()=>{closeDialog(d);openDiagnosisPanel();};return;}index++;if(index<cases.length){reset();return;}dispose();state.diagnosisDone=true;state.diagnosisCases=[true,true,true,true,true];saveProgress();const score=Math.max(0,100-errors*5);d.innerHTML='<div style="padding:24px;overflow:auto"><h2>Relatório de avaliação prática</h2><p>5/5 chamados resolvidos · Nota: '+score+'/100 · Erros: '+errors+'</p><p>Tempo total: '+Math.round((performance.now()-started)/1000)+' s</p>'+results.map(v=>'<p>'+v.name+' — '+v.errors+' erros · '+v.time+' s</p>').join('')+'<button id="ret">Voltar às atividades</button></div>';q('ret').onclick=()=>{closeDialog(d);openDiagnosisPanel();};};
  function draw(){const w=host.clientWidth,h=host.clientHeight;if(w&&h){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();r.render(sc,cam);for(const {id,g,el} of labels){el.hidden=!g.visible||(!opened&&['ATX','RAM','CPU_FAN','SATA'].includes(id));const p=g.position.clone();p.y+=id==='MONITOR'?2.4:.4;p.project(cam);el.style.left=(p.x+1)*w/2+'px';el.style.top=(1-p.y)*h/2+'px';}}raf=requestAnimationFrame(draw);}reset();draw();
 }
 
@@ -710,7 +768,7 @@ function interact(){
 okBtn.onclick=interact;
 const savedGame=readSave();const continueBtn=ui.querySelector('#continue-game'),menuInfo=ui.querySelector('#menu-info');continueBtn.disabled=!savedGame;if(!savedGame){continueBtn.style.opacity='.45';menuInfo.textContent='Nenhum progresso salvo. Inicie uma nova jornada.';}else menuInfo.textContent='Progresso salvo neste navegador · '+savedGame.studentName;
 function launchGame(){audio.start();state.running=true;ui.remove();hud.style.display=hint.style.display='block';if(mobile)controlsWrap.style.display='flex';}
-continueBtn.onclick=()=>{if(!savedGame)return;for(const k of saveFields)if(k in savedGame)state[k]=savedGame[k];state.greeted=true;state.arrivedTI=true;state.satTI=true;player.g.position.set(world.marks.tiSeat.x,-.25,world.marks.tiSeat.z);player.g.rotation.y=Math.PI;player.legs.forEach(l=>l.rotation.x=-Math.PI/2);player.arms.forEach(a=>a.rotation.x=-.65);launchGame();openTiMenu();};
+continueBtn.onclick=()=>{if(!savedGame)return;for(const k of saveFields)if(k in savedGame)state[k]=savedGame[k];if(!Array.isArray(state.diagnosisCases)||state.diagnosisCases.length!==5)state.diagnosisCases=state.diagnosisDone?[true,true,true,true,true]:[false,false,false,false,false];state.diagnosisDone=state.diagnosisCases.every(Boolean)||state.diagnosisDone;state.greeted=true;state.arrivedTI=true;state.satTI=true;player.g.position.set(world.marks.tiSeat.x,-.25,world.marks.tiSeat.z);player.g.rotation.y=Math.PI;player.legs.forEach(l=>l.rotation.x=-Math.PI/2);player.arms.forEach(a=>a.rotation.x=-.65);launchGame();openTiMenu();};
 ui.querySelector('#new-game').onclick=()=>{if(savedGame&&!window.confirm('Iniciar novo jogo e apagar o progresso salvo neste navegador?'))return;try{localStorage.removeItem(SAVE_KEY);}catch(e){}launchGame();};
 ui.querySelector('#credits-game').onclick=()=>{menuInfo.textContent='Senac Tech Journey — projeto educacional de suporte e manutenção. Modelos 3D procedurais em Three.js. Windows e Ubuntu são representações simuladas. '+APP_VERSION;};
 
