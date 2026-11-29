@@ -94,3 +94,6 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 - Rotas de cabos LAN pela traseira dos computadores, com trajetos independentes sobre a bancada e patch cords curtos no rack.
 - Uplink do roteador separado dos demais patch cords.
 - Preserva animação, portas, cores e progresso.
+
+## v3.3.0
+- Atividade 4.4: configuração IPv4 manual e DHCP simulado, quatro PCs, detecção de conflitos, terminal e animação de pacotes. Conclusão após configuração válida e ping ao gateway em cada PC.

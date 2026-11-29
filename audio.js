@@ -12,6 +12,7 @@ let speechTimer=null, generation=0, utterance=null, speaking=false, watchdog=nul
 let voiceChoice='auto';try{voiceChoice=localStorage.getItem('stj-voice-choice')||'auto';}catch(e){}
 const synth=window.speechSynthesis;
 const scripts={
+ 'ip-lab-intro':'Configure os quatro computadores na rede local. Você pode utilizar o modo manual ou automático, por DHCP. Depois, execute um ping ao gateway em cada computador para confirmar a comunicação.',
  'porteiro':'Bom dia! Seja bem-vindo ao Senac. Posso liberar sua entrada.',
  'gate-open':'Perfeito! Entrada liberada. Siga pelo corredor até o atendimento, para realizar sua matrícula.',
  'reception-welcome':'Olá! Seja bem-vindo ao Senac. Como posso ajudar?',
