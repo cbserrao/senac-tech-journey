@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v3.1.3';
+const APP_VERSION='v3.1.4';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -823,15 +823,30 @@ function startCrimp(){
      }
    }
    if(stage===0||stage===1||stage===3||stage===5){
-     const plier=new T.Group(); model.add(plier);
-     plier.position.set(cableX+dir*(stage===5?4.35:3.65), .24, stage===5?0:-.95);
-     plier.rotation.y=dir<0?Math.PI:0;
+     const tool=new T.Group(); model.add(tool);
+     const isCrimp=stage===5;
+     tool.position.set(cableX+dir*(isCrimp?4.05:3.55), .24, isCrimp?1.08:-1.02);
+     tool.rotation.y=dir<0?Math.PI:0;
      const press=(stage===0?anim.cutter:stage===1?anim.strip:stage===3?anim.trim:anim.crimp)||0;
-     b(1.2,.32,.76,0,0,0,0x353c43,plier); b(.6,.38,.4,0,.03,0,0x161b20,plier);
-     const jaw1=b(.88,.08,.15,.72,.1,.18,0xb3c0c7,plier); const jaw2=b(.88,.08,.15,.72,.1,-.18,0xb3c0c7,plier);
-     jaw1.rotation.y=.10-press*.22; jaw2.rotation.y=-.10+press*.22;
-     const h1=b(1.8,.26,.28,-1.02,-.02,.38,0xf7941d,plier), h2=b(1.8,.26,.28,-1.02,-.02,-.38,0xf7941d,plier);
-     h1.rotation.z=.42+press*.24; h2.rotation.z=-.42-press*.24;
+     const metal=0xbfc8cf, darkMetal=0x7f8a93, bodyDark=0x242b31, bodyMid=0x3a434b;
+     b(1.18,.26,.78,0,.07,0,bodyDark,tool);
+     b(.82,.18,.54,.02,.18,0,bodyMid,tool);
+     b(.24,.22,.56,.38,.15,0,0x171c21,tool);
+     b(.16,.08,.52,.9,.12,0,0x909ca5,tool);
+     const jaw1=b(.98,.09,.14,.98,.14,.22,metal,tool), jaw2=b(.98,.09,.14,.98,.14,-.22,metal,tool);
+     jaw1.rotation.y=.12-press*.23; jaw2.rotation.y=-.12+press*.23;
+     b(.22,.07,.11,1.42,.11,.18,0xd8dee2,tool); b(.22,.07,.11,1.42,.11,-.18,0xd8dee2,tool);
+     b(.18,.16,.22,1.22,.15,.18,darkMetal,tool); b(.18,.16,.22,1.22,.15,-.18,darkMetal,tool);
+     const pivot=new T.Mesh(new T.CylinderGeometry(.1,.1,.18,18),new T.MeshPhongMaterial({color:0x929da5}));
+     pivot.rotation.z=Math.PI/2; pivot.position.set(-.06,.11,0); tool.add(pivot);
+     const h1=b(1.72,.22,.24,-1.04,-.10,.33,0xeb8a22,tool), h2=b(1.72,.22,.24,-1.04,-.10,-.33,0xeb8a22,tool);
+     h1.rotation.z=.45+press*.24; h2.rotation.z=-.45-press*.24;
+     b(.72,.18,.2,-1.62,-.19,.33,0x1f2428,tool); b(.72,.18,.2,-1.62,-.19,-.33,0x1f2428,tool);
+     b(.32,.1,.1,-2.08,-.26,.33,0x424b52,tool); b(.32,.1,.1,-2.08,-.26,-.33,0x424b52,tool);
+     if(isCrimp){
+       b(.18,.08,.66,.3,.02,0,0x161b20,tool);
+       b(.18,.06,.54,.42,.13,0,0xd3b16c,tool);
+     }
    }
    if(stage>=4){
      const plugX=end===0?2.2:-2.2;
