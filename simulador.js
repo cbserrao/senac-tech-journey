@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v3.1.5';
+const APP_VERSION='v3.1.6';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -763,7 +763,7 @@ function startCrimp(){
  const colors=['#269657','#269657','#ef852a','#2674cc','#2674cc','#ef852a','#805035','#805035'];
  const striped=[0,2,4,6], standards={A:[0,1,2,3,4,5,6,7],B:[2,5,0,3,4,1,6,7]};
  let standard='B',end=0,stage=0,orders=[Array(8).fill(null),Array(8).fill(null)],errors=0,tested=false,disposed=false,raf=0,renderer3,scene3,cam3,model;
- let anim={cutter:0,strip:0,trim:0,plug:0,crimp:0,testerL:false,testerR:false};
+ let busy=false; let anim={cutter:0,strip:0,trim:0,plug:0,crimp:0,testerL:false,testerR:false};
  let camState={pos:new T.Vector3(0,9.5,0),look:new T.Vector3(0,0,0),targetPos:new T.Vector3(0,9.5,0),targetLook:new T.Vector3(0,0,0)};
  const steps=['Cortar o cabo','Remover a capa','Organizar os fios','Aparar os fios','Inserir conector','Crimpar o conector','Testar cabo'];
  const stepTexts=[
@@ -786,8 +786,8 @@ function startCrimp(){
  function stagePercent(){return tested?100:Math.round(((end*6)+stage)/13*100);} 
  function setCameraTargets(){
    const dir=end===0?1:-1;
-   const x=stage===6?0:stage>=4?dir*.65:stage>=2?-dir*.65:-dir*1.6;
-   const span=stage===6?12.4:stage>=4?7.2:stage===3?6.5:stage===2?4.6:6.8;
+   const x=stage===6?0:stage===2?-dir*.65:dir*.65;
+   const span=stage===6?12.4:stage===2?5.4:9.2;
    const aspect=Math.max(.25,host.clientWidth/Math.max(1,host.clientHeight));
    const height=Math.max(span/aspect,stage===6?3.8:3.3)/(2*Math.tan(T.MathUtils.degToRad(21)))+.65;
    camState.targetPos.set(x,height,0);camState.targetLook.set(x,0,0);
@@ -797,67 +797,72 @@ function startCrimp(){
  function makeStripedMarkers(parent,startX,z,color){for(let k=0;k<5;k++)box(.12,.14,.14,startX+k*.36,.3,z,0xffffff,parent);}
  function rebuild(){
    if(!scene3)return;
-   if(model){scene3.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}
+   if(model){scene3.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();}});}
    model=new T.Group(); scene3.add(model);
    setCameraTargets();
    const b=(w,h,z,x,y,zz,c,p)=>box(w,h,z,x,y,zz,c,p||model);
    b(14,.34,7.6,0,-.32,0,0x9c785a); b(14,.08,7.6,0,-.11,0,0x715338);
    if(stage<6){
    const cableX=end===0?-3.7:3.7, dir=end===0?1:-1;
-   b(4.7,.46,.62,cableX,.28,0,0x2f84d9);
-   const headExposed=stage>=1?1.35:0;
-   if(headExposed>0)b(headExposed,.42,.54,cableX+dir*2.0,.28,0,0xddd4b4);
-   if(stage>=1){
-     const arranged = stage>=2? (currentOrder().map(v=>v===null?-1:v)) : Array(8).fill(-1);
+   // Cabo cilíndrico, oito condutores reais no modelo e conector com canais.
+   const local=new T.Group();model.add(local);local.rotation.y=dir<0?Math.PI:0;
+   const sleeveEnd=stage<2? .15:-1.35;
+   tube(local,[[-6,.29,0],[-3,.29,0],[sleeveEnd,.29,0]],0x2f84d9,.28);
+   const wireEnd=stage>=4?1.82:stage===3?.95:1.35;
+   const loose=[3,6,0,5,4,1,7,2];
+   const remaining=loose.filter(i=>!currentOrder().includes(i));
+   let ri=0;
+   const arrangement=currentOrder().map(v=>v===null?remaining[ri++]:v);
+   if(stage>=2){
      for(let j=0;j<8;j++){
-       const z=(j-3.5)*.19;
-       const i = arranged[j]===-1? targetOrder()[j] : arranged[j];
-       const isPlaced=currentOrder()[j]!==null;
-       const len = stage>=4?1.3:stage>=3?1.75:2.35;
-       const x0=cableX+dir*2.35;
-       const x1=x0+dir*.55;
-       const x2=x0+dir*(1.25+ (stage>=4?0.58:0));
-       tube(model,[[cableX+dir*1.9,.30,0],[x0,.3,z],[x1,.32,z],[x2,.32,z]],parseInt(colors[i].slice(1),16),.065);
-       if(striped.includes(i)) for(let k=0;k<4;k++) b(.1,.14,.14,x0+dir*(.18+k*.28),.32,z,0xffffff);
-       if(!isPlaced && stage===2){ const ghost=b(.18,.18,.18,x2+dir*.2,.48,z,0x44617d); ghost.material.transparent=true; ghost.material.opacity=.35; }
-     }
-   }
-   if(stage===0||stage===1||stage===3||stage===5){
-     const tool=new T.Group(); model.add(tool);
-     const isCrimp=stage===5;
-     const frontZ=(stage===0||stage===1||stage===3||stage===5)?1.08:-1.02;
-     tool.position.set(cableX+dir*(isCrimp?4.05:3.55), .24, frontZ);
-     tool.rotation.y=dir<0?Math.PI:0;
-     const press=(stage===0?anim.cutter:stage===1?anim.strip:stage===3?anim.trim:anim.crimp)||0;
-     const metal=0xbfc8cf, darkMetal=0x7f8a93, bodyDark=0x242b31, bodyMid=0x3a434b;
-     b(1.18,.26,.78,0,.07,0,bodyDark,tool);
-     b(.82,.18,.54,.02,.18,0,bodyMid,tool);
-     b(.24,.22,.56,.38,.15,0,0x171c21,tool);
-     b(.16,.08,.52,.9,.12,0,0x909ca5,tool);
-     const jaw1=b(.98,.09,.14,.98,.14,.22,metal,tool), jaw2=b(.98,.09,.14,.98,.14,-.22,metal,tool);
-     jaw1.rotation.y=.12-press*.23; jaw2.rotation.y=-.12+press*.23;
-     b(.22,.07,.11,1.42,.11,.18,0xd8dee2,tool); b(.22,.07,.11,1.42,.11,-.18,0xd8dee2,tool);
-     b(.18,.16,.22,1.22,.15,.18,darkMetal,tool); b(.18,.16,.22,1.22,.15,-.18,darkMetal,tool);
-     const pivot=new T.Mesh(new T.CylinderGeometry(.1,.1,.18,18),new T.MeshPhongMaterial({color:0x929da5}));
-     pivot.rotation.z=Math.PI/2; pivot.position.set(-.06,.11,0); tool.add(pivot);
-     const h1=b(1.72,.22,.24,-1.04,-.10,.33,0xeb8a22,tool), h2=b(1.72,.22,.24,-1.04,-.10,-.33,0xeb8a22,tool);
-     h1.rotation.z=.45+press*.24; h2.rotation.z=-.45-press*.24;
-     b(.72,.18,.2,-1.62,-.19,.33,0x1f2428,tool); b(.72,.18,.2,-1.62,-.19,-.33,0x1f2428,tool);
-     b(.32,.1,.1,-2.08,-.26,.33,0x424b52,tool); b(.32,.1,.1,-2.08,-.26,-.33,0x424b52,tool);
-     if(isCrimp){
-       b(.18,.08,.66,.3,.02,0,0x161b20,tool);
-       b(.18,.06,.54,.42,.13,0,0xd3b16c,tool);
+       const i=arrangement[j], z=(j-3.5)*.19;
+       const tip=wireEnd+(stage===2&&currentOrder()[j]===null?((j%3)-1)*.22:0);
+       const points=[[-1.38,.29,0],[-.95,.30,z*.65],[-.48,.30,z],[tip,.30,z]];
+       const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+       const geo=new T.TubeGeometry(curve,64,.068,12,false);
+       const canvas=document.createElement('canvas');canvas.width=128;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle=striped.includes(i)?'#f1f3f2':colors[i];ctx.fillRect(0,0,128,32);
+       if(striped.includes(i)){ctx.strokeStyle=colors[i];ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,9);ctx.lineTo(128,9);ctx.moveTo(0,25);ctx.lineTo(128,25);ctx.stroke();}
+       const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+       const wire=new T.Mesh(geo,new T.MeshPhongMaterial({map:tex,shininess:48,specular:0x555555}));local.add(wire);
+       if(stage===2&&currentOrder()[j]===null)b(.12,.03,.13,tip+.18,.04,z,0x71818b,local);
      }
    }
    if(stage>=4){
-     const plugX=end===0?2.2:-2.2;
-     const plug=new T.Mesh(new T.BoxGeometry(1.95,.6,1.72),new T.MeshPhongMaterial({color:0xc8e8ed,transparent:true,opacity:.45})); plug.position.set(plugX,.44,0); model.add(plug);
-     b(.74,.12,.48,plugX-(end===0?.55:-.55),.82,0,0xbedce5);
+     const plug=new T.Group();local.add(plug);plug.position.x=stage===4?1.27+(1-anim.plug)*.65:1.27;
+     const clear=(w,h,d,x,y,z,opacity)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshPhongMaterial({color:0xcceaf3,transparent:true,opacity,depthWrite:false,shininess:100,specular:0xffffff}));m.position.set(x,y,z);plug.add(m);return m;};
+     clear(2.05,.045,1.65,0,.10,0,.30);clear(2.05,.05,1.65,0,.54,0,.13);
+     for(const z of [-.81,.81])clear(2.05,.44,.07,0,.32,z,.55);
+     clear(.08,.44,1.65,1.01,.32,0,.40);
+     clear(.38,.27,1.48,-.79,.32,0,.22);
+     for(let j=0;j<9;j++)clear(1.30,.20,.025,.28,.36,(j-4)*.19,.40);
      for(let j=0;j<8;j++){
-       const filled=currentOrder()[j]!==null;
-       b(.48,.08,.11,plugX+(end===0?.55:-.55),.72,(j-3.5)*.18,stage>=5?0xcba24b:(filled?parseInt(colors[currentOrder()[j]].slice(1),16):0x88a3ae));
-       if(filled && striped.includes(currentOrder()[j])) b(.18,.08,.11,plugX+(end===0?.35:-.35),.72,(j-3.5)*.18,0xffffff);
+       const z=(j-3.5)*.19;
+       const pin=b(.49,.045,.10,.70,.53-(stage===5?anim.crimp*.045:0),z,0xd7b04f,plug);pin.material.shininess=100;pin.material.specular.setHex(0xffe7a0);
+       b(.08,.16,.10,.90,.43,z,0xb58b36,plug);
      }
+     clear(.70,.065,.43,-.44,.59,0,.40);
+     clear(.25,.08,.43,-.83,.62,0,.45);
+   }
+   if(stage===0||stage===1||stage===3||stage===5){
+     const tool=new T.Group();local.add(tool);
+     const press=(stage===0?anim.cutter:stage===1?anim.strip:stage===3?anim.trim:anim.crimp)||0;
+     const at=stage===5?2.15:stage===3?1.35:stage===1?-.55:.15;
+     // Alicate à frente: as mandíbulas apontam para o cabo, os punhos para fora.
+     tool.position.set(at+1.42+(1-press)*.35,.28,0);tool.rotation.y=Math.PI;
+     const metal=0xb9c4cc, dark=0x343d46;
+     for(const sign of [-1,1]){
+       const arm=new T.Group();tool.add(arm);arm.rotation.y=sign*(.24*(1-press)+.035);
+       b(1.27,.20,.18,-.70,.04,sign*.10,dark,arm);
+       tube(arm,[[-.58,.07,sign*.13],[-1.12,.07,sign*.24],[-1.72,.07,sign*.32]],0xe88b21,.135);
+       tube(arm,[[-1.25,.07,sign*.27],[-1.72,.07,sign*.32]],0x242a30,.14);
+       for(let k=0;k<5;k++)b(.035,.06,.23,-1.31-k*.08,.17,sign*.29,0x46515b,arm);
+       b(.85,.23,.18,.43,.07,sign*.21,dark,arm);
+       b(.58,.10,.11,.69,.22,sign*.18,metal,arm);
+       b(.17,.12,.17,1.02,.16,sign*.12,0xdce3e8,arm);
+       if(stage===5)b(.35,.19,.12,.73,.08,sign*.29,0x727f89,arm);
+     }
+     const pivot=new T.Mesh(new T.CylinderGeometry(.15,.15,.10,24),new T.MeshPhongMaterial({color:metal,shininess:85}));pivot.position.set(0,.27,0);tool.add(pivot);
+     b(.17,.025,.035,0,.33,0,0x38424b,tool);
    }
    }
    if(stage===6||tested){
@@ -906,7 +911,7 @@ function startCrimp(){
    }
    draw();
  }catch(e){host.textContent='Visualização 3D indisponível. Continue pelos controles abaixo.';scene3=null;}
- function finish(){ disposed=true; cancelAnimationFrame(raf); if(scene3)scene3.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}}); renderer3?.dispose(); closeDialog(d); openNetMenu(); }
+ function finish(){ disposed=true; cancelAnimationFrame(raf); if(scene3)scene3.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();}}); renderer3?.dispose(); closeDialog(d); openNetMenu(); }
  q('cr-exit').onclick=finish;
  function stageHint(){ q('cr-stagehint').textContent=`Ponta ${end+1}/2 · ${steps[stage]} — ${stepTexts[stage]}`; }
  function wireBoardHTML(){
@@ -935,7 +940,8 @@ function startCrimp(){
    currentOrder()[slot]=wire; sfxClick(); render(); say(names[wire]+' posicionado no pino '+(slot+1)+'.');
  }
  function animateTool(key,msg,next){
-   let v=0; const id=setInterval(()=>{ anim[key]=Math.min(1,v+=.14); rebuild(); if(v>=1){ clearInterval(id); setTimeout(()=>{ anim[key]=0; rebuild(); if(next)next(); if(msg)say(msg); },220);} },45);
+   if(busy||disposed)return;busy=true;const button=q('cr-action');if(button)button.disabled=true;
+   const start=performance.now();function tick(now){if(disposed)return;const u=Math.min(1,(now-start)/900);anim[key]=u<.65?(.5-.5*Math.cos(Math.PI*u/.65)):1;rebuild();if(u<1){requestAnimationFrame(tick);return;}busy=false;anim[key]=0;if(next)next();if(msg)say(msg);}requestAnimationFrame(tick);
  }
  function rotateToOtherEnd(){ setCameraTargets(); rebuild(); say('Girando a câmera para a outra ponta do cabo.'); }
  function render(){
@@ -965,7 +971,7 @@ function startCrimp(){
        if(stage===0){ audio.play('part'); animateTool('cutter','Corte realizado no comprimento desejado.',()=>advance()); }
        else if(stage===1){ audio.play('part'); animateTool('strip','Capa removida. Os oito condutores ficaram visíveis.',()=>advance()); }
        else if(stage===3){ audio.play('part'); animateTool('trim','Fios aparados na mesma altura.',()=>advance()); }
-       else if(stage===4){ audio.play('plug'); anim.plug=1; rebuild(); setTimeout(()=>{anim.plug=0; advance(); say('Conector inserido. Confira a posição de cada fio dentro do plugue.');},280); }
+       else if(stage===4){ audio.play('plug'); animateTool('plug','Conector inserido. Confira a posição de cada fio dentro do plugue.',()=>advance()); }
        else if(stage===5){ audio.play('plug'); animateTool('crimp','Crimpagem concluída. O conector ficou fixo no cabo.',()=>advance()); }
      };
    }
