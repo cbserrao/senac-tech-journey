@@ -80,3 +80,6 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 
 ## v3.2.1
 - Painel 4.3 responsivo, mapa de conexões, novos detalhes 3D de bancada, rack e PCs. Mantida ligação LAN e nove conexões originais.
+
+## v3.2.2
+- Rotação orbital de 360° na atividade 4.3, inclinação, zoom pela roda e restauração da câmera. Arrastar o fundo gira a câmera; arrastar uma porta mantém a conexão.
