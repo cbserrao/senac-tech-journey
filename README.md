@@ -88,3 +88,9 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 - PCs com gabinete separado do monitor, teclado e mouse; Ethernet traseira.
 - Painéis de portas ampliados interativos em 2D para origem e destino, com confirmação e feedback.
 - Mantém bancada 3D, órbita e nove conexões.
+
+
+## v3.2.4
+- Rotas de cabos LAN pela traseira dos computadores, com trajetos independentes sobre a bancada e patch cords curtos no rack.
+- Uplink do roteador separado dos demais patch cords.
+- Preserva animação, portas, cores e progresso.

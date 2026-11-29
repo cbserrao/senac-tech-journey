@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v3.2.3';
+const APP_VERSION='v3.2.4';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -783,7 +783,22 @@ function startNetworkAssembly(){
  window.STJAccess?.update(title+'. '+(selected?'Escolha a porta de destino.':'Escolha a porta de origem.'));
  }
  function choose(id){if(disposed||step>=9||moving||!ports[id]||ports[id].used)return;const [a,b]=tasks[step];if(!selected){if(id!==a){errors++;sfxError();render();say('Escolha primeiro a origem indicada.');return;}selected=true;render();focus=ports[b].p.clone();say('Origem selecionada. Encaixe o cabo na porta de destino.');inspectPort(b);return;}if(id!==b){errors++;sfxError();render();say('Porta incorreta. Confira o número e o equipamento.');return;}moving={a,b,n:step,start:performance.now()};if(!sc)complete();}
- function cable(a,b,n,progress=1){const p=ports[a].p.clone(),e=ports[b].p.clone(),z=3.9+n*.10;const points=[p,p.clone().add(pos(0,0,a.startsWith('pc')?-.35:.35)),pos(p.x,.22,z),pos(e.x,.22,z),e.clone().add(pos(0,0,.35)),e];if(n>=4)points.splice(2,2,pos(p.x,.48,-1.75-n*.07),pos(e.x,.48,-1.75-n*.07));const curve=new T.CatmullRomCurve3(points),partial=Array.from({length:25},(_,i)=>curve.getPoint(Math.max(.001,progress)*i/24));return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(partial),32,.055,8,false),new T.MeshStandardMaterial({color:palette[n]}));}
+ // Rotas independentes: cada PC sai pela traseira e segue para o rack,
+ // sem passar pelas bancadas dos PCs vizinhos. Patch cords ficam no rack.
+ function cable(a,b,n,progress=1){
+   const p=ports[a].p.clone(),e=ports[b].p.clone();let points;
+   if(a.startsWith('pc')){
+     points=[p,pos(p.x,p.y,p.z-.30),pos(p.x,.16,1.48),pos(p.x,.16,1.05),pos(e.x,.16,-.58),pos(e.x,.16,-.96),pos(e.x,e.y-.30,e.z+.43),pos(e.x,e.y,e.z+.27),e];
+   }else if(a.startsWith('pp')){
+     points=[p,pos(p.x,p.y,p.z+.24),pos(p.x,p.y-.13,p.z+.38),pos(e.x,e.y+.13,e.z+.38),pos(e.x,e.y,e.z+.24),e];
+   }else{
+     // Uplink separado, à direita dos quatro patch cords.
+     points=[p,pos(p.x,p.y,p.z+.25),pos(p.x+.22,p.y-.18,p.z+.40),pos(e.x-.25,p.y-.18,e.z+.40),pos(e.x,e.y-.25,e.z+.40),pos(e.x,e.y,e.z+.24),e];
+   }
+   const curve=new T.CatmullRomCurve3(points,false,'centripetal');
+   const visible=progress>=1?curve:new T.CatmullRomCurve3(Array.from({length:40},(_,i)=>curve.getPointAt(Math.max(.001,progress)*i/39)),false,'centripetal');
+   return new T.Mesh(new T.TubeGeometry(visible,64,.055,10,false),new T.MeshStandardMaterial({color:palette[n],roughness:.48}));
+ }
  function complete(){if(!moving)return;const {a,b,n}=moving;if(sc){if(moving.mesh){sc.remove(moving.mesh);moving.mesh.geometry.dispose();moving.mesh.material.dispose();}sc.add(cable(a,b,n));for(const id of [a,b]){const p=ports[id].p;const plug=new T.Mesh(new T.BoxGeometry(.32,.20,.33),new T.MeshStandardMaterial({color:0xbdd5df,transparent:true,opacity:.75}));plug.position.copy(p).add(pos(0,0,id.startsWith('pc')?-.19:.19));sc.add(plug);}}ports[a].used=ports[b].used=true;links.push([a,b]);moving=null;selected=false;step++;audio.play('plug');focus=null;render();say(instruction());audio.say('network-'+step);}
  function build(){sc=new T.Scene();sc.background=new T.Color(0x172b3b);sc.add(new T.HemisphereLight(0xffffff,0x8a929c,2.4));const l=new T.DirectionalLight(0xffffff,2);l.position.set(-3,9,6);sc.add(l);const b=(w,h,z,x,y,zz,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,z),new T.MeshStandardMaterial({color:c,roughness:.42,metalness:.22}));m.position.set(x,y,zz);sc.add(m);return m;};b(14,.34,10,0,-.23,0,0x98663e);b(14,.045,10,0,-.04,0,0xb4865b);for(let j=0;j<46;j++){const z=-4.85+j*.21;b(13.85,.006,.018,0,-.012,z,j%3===0?0xa3764e:0xc09265);}for(const x of [-3.15,3.9])for(const z of [-4,-2.85])b(.12,3.15,.12,x,1.45,z,0x303941);b(7.2,.12,1.4,.35,3,-3.4,0x303941);for(const [y,c] of [[1.05,0x344b60],[1.7,0x252e37],[2.35,0x43566c]])b(6.7,.48,1.15,.35,y,-3.35,c);b(3,.35,.45,-1.25,1.95,-1.94,0x303941);for(const x of [-3.15,3.9]){b(.22,3.05,.09,x,1.48,-2.77,0x56636d);for(let j=0;j<15;j++)b(.075,.07,.028,x,.2+j*.19,-2.71,0x141e26);}for(const yy of [1.05,1.7,2.35]){b(6.9,.045,1.25,.35,yy-.26,-3.35,0x697782);for(let j=0;j<10;j++)b(.07,.025,.48,1.1+j*.23,yy+.25,-3.42,0x17232d);}for(let j=0;j<5;j++)b(.09,.06,.04,1.1+j*.19,2.35,-2.74,0x61c589);for(let i=0;i<4;i++){const x=-5.1+i*3.4,m=x-.45,g=x+.91;
  b(1.56,.88,.12,m,.91,2.35,0x18232c);b(1.42,.74,.025,m,.92,2.424,0x387bad);b(1.4,.025,.02,m,.53,2.43,0x7994a8);b(.13,.42,.16,m,.31,2.35,0x343c44);b(.68,.07,.43,m,.06,2.35,0x343c44);
