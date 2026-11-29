@@ -83,3 +83,8 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 
 ## v3.2.2
 - Rotação orbital de 360° na atividade 4.3, inclinação, zoom pela roda e restauração da câmera. Arrastar o fundo gira a câmera; arrastar uma porta mantém a conexão.
+
+## v3.2.3
+- PCs com gabinete separado do monitor, teclado e mouse; Ethernet traseira.
+- Painéis de portas ampliados interativos em 2D para origem e destino, com confirmação e feedback.
+- Mantém bancada 3D, órbita e nove conexões.
