@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v3.1.4';
+const APP_VERSION='v3.1.5';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -825,7 +825,8 @@ function startCrimp(){
    if(stage===0||stage===1||stage===3||stage===5){
      const tool=new T.Group(); model.add(tool);
      const isCrimp=stage===5;
-     tool.position.set(cableX+dir*(isCrimp?4.05:3.55), .24, isCrimp?1.08:-1.02);
+     const frontZ=(stage===0||stage===1||stage===3||stage===5)?1.08:-1.02;
+     tool.position.set(cableX+dir*(isCrimp?4.05:3.55), .24, frontZ);
      tool.rotation.y=dir<0?Math.PI:0;
      const press=(stage===0?anim.cutter:stage===1?anim.strip:stage===3?anim.trim:anim.crimp)||0;
      const metal=0xbfc8cf, darkMetal=0x7f8a93, bodyDark=0x242b31, bodyMid=0x3a434b;

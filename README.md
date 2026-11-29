@@ -68,6 +68,6 @@ Atividade 4.2: crimpagem virtual de cabo direto T568A ou T568B, duas pontas, sel
 Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito pinos de tamanho fixo e testador isolado com conectores visíveis.
 
 
-## v3.1.4
+## v3.1.5
 - Melhoria visual do alicate de crimpagem com corpo mais detalhado, garras metálicas e cabos emborrachados.
 - Reposicionamento do alicate para a frente do conector RJ45 na etapa de crimpagem, evitando cobrir os fios.
