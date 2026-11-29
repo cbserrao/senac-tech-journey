@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v3.1.1';
+const APP_VERSION='v3.1.2';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -788,7 +788,7 @@ function startCrimp(){
    if(stage<=1){ camState.targetPos.set(end===0?-1.6:1.6,2.1,5.8); camState.targetLook.set(end===0?-1.2:1.2,.35,0); }
    else if(stage===2||stage===3){ camState.targetPos.set(end===0?-0.9:0.9,1.85,4.25); camState.targetLook.set(end===0?1.5:-1.5,.38,0); }
    else if(stage===4||stage===5){ camState.targetPos.set(end===0?2.8:-2.8,1.8,3.4); camState.targetLook.set(end===0?2.0:-2.0,.52,0); }
-   else { camState.targetPos.set(4.3,2.5,4.6); camState.targetLook.set(4.15,.42,1.55); }
+   else { camState.targetPos.set(0,7.4,0.01); camState.targetLook.set(0,0.2,0); }
  }
  function box(w,h,z,x,y,zz,c,parent){const m=new T.Mesh(new T.BoxGeometry(w,h,z),new T.MeshPhongMaterial({color:c}));m.position.set(x,y,zz);(parent||model).add(m);return m;}
  function tube(parent,pts,c,r=.06){const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));const mesh=new T.Mesh(new T.TubeGeometry(curve,28,r,10,false),new T.MeshPhongMaterial({color:c}));parent.add(mesh);return mesh;}
@@ -841,14 +841,39 @@ function startCrimp(){
      }
    }
    if(stage===6||tested){
-     const tester=new T.Group(); model.add(tester); tester.position.set(3.9,.05,1.55);
-     b(1.65,.65,2.5,0,.24,0,0xdce6eb,tester); b(1.32,.09,1.92,0,.58,0,0x243646,tester);
-     for(let j=0;j<8;j++) b(.12,.08,.13,0,.66,-.72+j*.205,(tested?0x57e68b:(anim.testerL&&anim.testerR?0x57e68b:0x48565e)),tester);
-     b(.78,.11,.26,0,.65,.98,0x172332,tester);
-     const jack1=b(.24,.16,.16,-.46,.28,1.14,anim.testerL?0x4bd38c:0x7b8c96,tester), jack2=b(.24,.16,.16,.46,.28,1.14,anim.testerR?0x4bd38c:0x7b8c96,tester);
-     const p1=new T.Group(); tester.add(p1); p1.position.set(-2.9,.04,.4); tube(p1,[[0,.28,0],[.9,.75,.05],[2.0,.62,.32],[3.35,.34,.74]],0x2f84d9,.07); 
-     const p2=new T.Group(); tester.add(p2); p2.position.set(-2.9,.04,-.4); tube(p2,[[0,.28,0],[.9,.82,-.08],[2.15,.7,-.4],[4.25,.34,.74]],0x2f84d9,.07);
-     if(!anim.testerL) p1.visible=false; if(!anim.testerR) p2.visible=false;
+     const tester=new T.Group(); model.add(tester); tester.position.set(0,.02,0);
+     // corpo do testador no centro, visto de cima
+     b(2.8,.45,1.55,0,.16,0,0xe3ebef,tester);
+     b(2.2,.08,1.08,0,.43,0,0x243646,tester);
+     for(let j=0;j<8;j++) b(.14,.06,.12,-.75 + j*.215,.5,0,(tested?0x57e68b:(anim.testerL&&anim.testerR?0x57e68b:0x48565e)),tester);
+     b(.52,.08,.18,-1.12,.36,0,anim.testerL?0x4bd38c:0x7b8c96,tester);
+     b(.52,.08,.18,1.12,.36,0,anim.testerR?0x4bd38c:0x7b8c96,tester);
+     // legenda frontal do testador
+     b(.48,.05,1.0,0,.38,.42,0x182a38,tester);
+
+     // ponta 1 à esquerda
+     const leftSide=new T.Group(); model.add(leftSide);
+     leftSide.position.set(-4.1,0,0);
+     b(2.0,.42,.56,0,.28,0,0x2f84d9,leftSide); // cabo
+     const leftPlug=new T.Group(); leftSide.add(leftPlug);
+     const lpBody=new T.Mesh(new T.BoxGeometry(.95,.32,.54),new T.MeshPhongMaterial({color:0xc8e8ed,transparent:true,opacity:.65}));
+     lpBody.position.set(1.18,.34,0); leftPlug.add(lpBody);
+     b(.18,.06,.34,1.56,.47,0,0xbdd9e2,leftSide);
+     for(let j=0;j<8;j++) b(.05,.05,.05,1.42,.47,(j-3.5)*.055,0xcba24b,leftSide);
+     tube(leftSide,[[.95,.29,0],[1.45,.30,0],[2.35,.28,0],[2.95,.26,0]],0x2f84d9,.08);
+     if(!anim.testerL) leftSide.visible=false;
+
+     // ponta 2 à direita
+     const rightSide=new T.Group(); model.add(rightSide);
+     rightSide.position.set(4.1,0,0);
+     b(2.0,.42,.56,0,.28,0,0x2f84d9,rightSide);
+     const rightPlug=new T.Group(); rightSide.add(rightPlug);
+     const rpBody=new T.Mesh(new T.BoxGeometry(.95,.32,.54),new T.MeshPhongMaterial({color:0xc8e8ed,transparent:true,opacity:.65}));
+     rpBody.position.set(-1.18,.34,0); rightPlug.add(rpBody);
+     b(.18,.06,.34,-1.56,.47,0,0xbdd9e2,rightSide);
+     for(let j=0;j<8;j++) b(.05,.05,.05,-1.42,.47,(j-3.5)*.055,0xcba24b,rightSide);
+     tube(rightSide,[[-.95,.29,0],[-1.45,.30,0],[-2.35,.28,0],[-2.95,.26,0]],0x2f84d9,.08);
+     if(!anim.testerR) rightSide.visible=false;
    }
  }
  try{
