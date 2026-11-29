@@ -74,3 +74,6 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 
 ## v3.1.6
 - Plugue com paredes translúcidas, canais e contatos dourados; condutores cilíndricos com listras; alicate articulado e inserção animada.
+
+## v3.2.0
+- Atividade 4.3: montagem de LAN em estrela, nove conexões, validação simulada e progresso salvo.
