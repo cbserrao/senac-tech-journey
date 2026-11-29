@@ -77,3 +77,6 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 
 ## v3.2.0
 - Atividade 4.3: montagem de LAN em estrela, nove conexões, validação simulada e progresso salvo.
+
+## v3.2.1
+- Painel 4.3 responsivo, mapa de conexões, novos detalhes 3D de bancada, rack e PCs. Mantida ligação LAN e nove conexões originais.
