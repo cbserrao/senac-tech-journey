@@ -61,5 +61,5 @@ Modo Libras / legendas com painel lateral, preferência local, integração ofic
 ## v3.0.0 — Sala de Redes
 Novo laboratório ao norte da cantina, com racks, switches, roteador, patch panels, servidores, PCs, ferramentas e cabos. A entrada fica no caminho leste da cantina. Após concluir os cinco chamados do Dia 3, levante da bancada e siga a seta. Pressione E/OK perto do professor. Dia 4.1 inclui sete equipamentos, explicações, narrações e quiz com progresso salvo. As atividades 4.2 a 4.5 aparecem como em desenvolvimento. A narração usa as vozes naturais do navegador quando disponíveis e MP3 sintetizado como fallback.
 
-## v3.1.0
+## v3.1.1
 Atividade 4.2: crimpagem virtual de cabo direto T568A ou T568B, duas pontas, seleção dos oito fios, teste e progresso salvo. Controles por clique/toque, bancada 3D e instruções textuais para VLibras. Atividades 4.3–4.5 permanecem em desenvolvimento.
