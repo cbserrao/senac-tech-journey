@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v3.1.2';
+const APP_VERSION='v3.1.3';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -758,13 +758,13 @@ function openNetMenu(){
 function startCrimp(){
  if(!state.netDone)return;
  const d=createDialog('DIA 4.2 — CRIMPAGEM RJ45','');
- d.style.cssText='position:absolute;inset:0;z-index:20;background:#102849;color:white;overflow:auto;touch-action:pan-y;padding:16px;box-sizing:border-box';
+ d.style.cssText='position:absolute;inset:0;z-index:20;background:#102849;color:white;overflow:auto;touch-action:pan-y;padding:52px 16px 16px;box-sizing:border-box;overflow-x:hidden';
  const names=['Branco/verde','Verde','Branco/laranja','Azul','Branco/azul','Laranja','Branco/marrom','Marrom'];
  const colors=['#269657','#269657','#ef852a','#2674cc','#2674cc','#ef852a','#805035','#805035'];
  const striped=[0,2,4,6], standards={A:[0,1,2,3,4,5,6,7],B:[2,5,0,3,4,1,6,7]};
  let standard='B',end=0,stage=0,orders=[Array(8).fill(null),Array(8).fill(null)],errors=0,tested=false,disposed=false,raf=0,renderer3,scene3,cam3,model;
  let anim={cutter:0,strip:0,trim:0,plug:0,crimp:0,testerL:false,testerR:false};
- let camState={pos:new T.Vector3(0,9.5,9),look:new T.Vector3(0,0,0),targetPos:new T.Vector3(0,9.5,9),targetLook:new T.Vector3(0,0,0)};
+ let camState={pos:new T.Vector3(0,9.5,0),look:new T.Vector3(0,0,0),targetPos:new T.Vector3(0,9.5,0),targetLook:new T.Vector3(0,0,0)};
  const steps=['Cortar o cabo','Remover a capa','Organizar os fios','Aparar os fios','Inserir conector','Crimpar o conector','Testar cabo'];
  const stepTexts=[
    'Mostre o cabo em detalhe e use o alicate para cortar o comprimento desejado.',
@@ -775,20 +775,22 @@ function startCrimp(){
    'Use o alicate de crimpagem e pressione até fixar os contatos metálicos.',
    'Conecte primeiro uma ponta ao testador e depois a segunda ponta para validar o cabo.'
  ];
- d.innerHTML=`<div style="max-width:1280px;margin:auto"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><b style="color:#ffb04f">DIA 4.2 · BANCADA DE CRIMPAGEM IMERSIVA</b><button id="cr-exit">Voltar ao laboratório</button></header><h2 style="margin:12px 0 6px">Montagem de cabo Ethernet direto</h2><div id="cr-progress"></div><div style="display:grid;grid-template-columns:minmax(340px,1.2fr) minmax(320px,.95fr);gap:14px;margin-top:14px"><section style="background:#172f48;border:1px solid #55779b;border-radius:12px;overflow:hidden"><div id="cr-view" style="height:340px;position:relative;background:linear-gradient(180deg,#203749,#182736)"></div><div id="cr-stagehint" style="padding:10px 12px;background:#0f243d;border-top:1px solid #35597e;color:#cfe2f1"></div><div id="cr-pins" style="padding:12px"></div></section><section style="background:#0b2039;border:1px solid #55779b;border-radius:12px;padding:14px"><div id="cr-controls"></div><p id="cr-msg" role="status" aria-live="polite"></p></section></div><p style="color:#b9cfe4;font-size:13px;margin-top:12px">Simulação didática de montagem e teste de continuidade; não certifica desempenho de um cabo real.</p></div>`;
+ d.innerHTML=`<div style="max-width:1280px;margin:auto"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><b style="color:#ffb04f">DIA 4.2 · BANCADA DE CRIMPAGEM IMERSIVA</b><button id="cr-exit">Voltar ao laboratório</button></header><h2 style="margin:12px 0 6px">Montagem de cabo Ethernet direto</h2><div id="cr-progress"></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px"><section style="min-width:0;background:#172f48;border:1px solid #55779b;border-radius:12px;overflow:hidden"><div id="cr-view" style="height:clamp(240px,42vh,380px);position:relative;background:linear-gradient(180deg,#203749,#182736)"></div><div id="cr-stagehint" style="padding:10px 12px;background:#0f243d;border-top:1px solid #35597e;color:#cfe2f1"></div><div id="cr-pins" style="padding:12px"></div></section><section style="min-width:0;background:#0b2039;border:1px solid #55779b;border-radius:12px;padding:14px"><div id="cr-controls"></div><p id="cr-msg" role="status" aria-live="polite"></p></section></div><p style="color:#b9cfe4;font-size:13px;margin-top:12px">Simulação didática de montagem e teste de continuidade; não certifica desempenho de um cabo real.</p></div>`;
  const q=id=>d.querySelector('#'+id), host=q('cr-view');
  const colorCss=i=>striped.includes(i)?`repeating-linear-gradient(135deg,#fff 0 6px,${colors[i]} 6px 10px)`:colors[i];
  const targetOrder=()=>standards[standard];
  const currentOrder=()=>orders[end];
  const isCurrentOrdered=()=>currentOrder().every((v,i)=>v===targetOrder()[i]);
  function say(t){q('cr-msg').textContent=t;window.STJAccess?.update(t);} 
- function drawWireHTML(i,labelExtra=''){return `<div draggable="true" data-wire="${i}" style="padding:10px;border:1px solid #5a7793;border-radius:8px;background:#16304a;cursor:grab;display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:18px;height:18px;background:${colorCss(i)};border:1px solid #9fb3c5;border-radius:3px"></span><span style="font-size:14px">${names[i]}${labelExtra}</span></div>`;}
+ function drawWireHTML(i,labelExtra=''){return `<div draggable="true" data-wire="${i}" style="min-width:0;padding:7px;border:1px solid #5a7793;border-radius:8px;background:#16304a;cursor:grab;display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:18px;height:18px;background:${colorCss(i)};border:1px solid #9fb3c5;border-radius:3px"></span><span style="font-size:12px;overflow-wrap:anywhere">${names[i]}${labelExtra}</span></div>`;}
  function stagePercent(){return tested?100:Math.round(((end*6)+stage)/13*100);} 
  function setCameraTargets(){
-   if(stage<=1){ camState.targetPos.set(end===0?-1.6:1.6,2.1,5.8); camState.targetLook.set(end===0?-1.2:1.2,.35,0); }
-   else if(stage===2||stage===3){ camState.targetPos.set(end===0?-0.9:0.9,1.85,4.25); camState.targetLook.set(end===0?1.5:-1.5,.38,0); }
-   else if(stage===4||stage===5){ camState.targetPos.set(end===0?2.8:-2.8,1.8,3.4); camState.targetLook.set(end===0?2.0:-2.0,.52,0); }
-   else { camState.targetPos.set(0,7.4,0.01); camState.targetLook.set(0,0.2,0); }
+   const dir=end===0?1:-1;
+   const x=stage===6?0:stage>=4?dir*.65:stage>=2?-dir*.65:-dir*1.6;
+   const span=stage===6?12.4:stage>=4?7.2:stage===3?6.5:stage===2?4.6:6.8;
+   const aspect=Math.max(.25,host.clientWidth/Math.max(1,host.clientHeight));
+   const height=Math.max(span/aspect,stage===6?3.8:3.3)/(2*Math.tan(T.MathUtils.degToRad(21)))+.65;
+   camState.targetPos.set(x,height,0);camState.targetLook.set(x,0,0);
  }
  function box(w,h,z,x,y,zz,c,parent){const m=new T.Mesh(new T.BoxGeometry(w,h,z),new T.MeshPhongMaterial({color:c}));m.position.set(x,y,zz);(parent||model).add(m);return m;}
  function tube(parent,pts,c,r=.06){const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));const mesh=new T.Mesh(new T.TubeGeometry(curve,28,r,10,false),new T.MeshPhongMaterial({color:c}));parent.add(mesh);return mesh;}
@@ -800,6 +802,7 @@ function startCrimp(){
    setCameraTargets();
    const b=(w,h,z,x,y,zz,c,p)=>box(w,h,z,x,y,zz,c,p||model);
    b(14,.34,7.6,0,-.32,0,0x9c785a); b(14,.08,7.6,0,-.11,0,0x715338);
+   if(stage<6){
    const cableX=end===0?-3.7:3.7, dir=end===0?1:-1;
    b(4.7,.46,.62,cableX,.28,0,0x2f84d9);
    const headExposed=stage>=1?1.35:0;
@@ -840,12 +843,13 @@ function startCrimp(){
        if(filled && striped.includes(currentOrder()[j])) b(.18,.08,.11,plugX+(end===0?.35:-.35),.72,(j-3.5)*.18,0xffffff);
      }
    }
+   }
    if(stage===6||tested){
      const tester=new T.Group(); model.add(tester); tester.position.set(0,.02,0);
      // corpo do testador no centro, visto de cima
      b(2.8,.45,1.55,0,.16,0,0xe3ebef,tester);
      b(2.2,.08,1.08,0,.43,0,0x243646,tester);
-     for(let j=0;j<8;j++) b(.14,.06,.12,-.75 + j*.215,.5,0,(tested?0x57e68b:(anim.testerL&&anim.testerR?0x57e68b:0x48565e)),tester);
+     for(let j=0;j<8;j++) b(.14,.06,.12,-.75 + j*.215,.5,0,(tested?0x57e68b:0x48565e),tester);
      b(.52,.08,.18,-1.12,.36,0,anim.testerL?0x4bd38c:0x7b8c96,tester);
      b(.52,.08,.18,1.12,.36,0,anim.testerR?0x4bd38c:0x7b8c96,tester);
      // legenda frontal do testador
@@ -853,37 +857,35 @@ function startCrimp(){
 
      // ponta 1 à esquerda
      const leftSide=new T.Group(); model.add(leftSide);
-     leftSide.position.set(-4.1,0,0);
+     leftSide.position.set(anim.testerL?-2.85:-3.65,0,0);
      b(2.0,.42,.56,0,.28,0,0x2f84d9,leftSide); // cabo
      const leftPlug=new T.Group(); leftSide.add(leftPlug);
      const lpBody=new T.Mesh(new T.BoxGeometry(.95,.32,.54),new T.MeshPhongMaterial({color:0xc8e8ed,transparent:true,opacity:.65}));
      lpBody.position.set(1.18,.34,0); leftPlug.add(lpBody);
      b(.18,.06,.34,1.56,.47,0,0xbdd9e2,leftSide);
      for(let j=0;j<8;j++) b(.05,.05,.05,1.42,.47,(j-3.5)*.055,0xcba24b,leftSide);
-     tube(leftSide,[[.95,.29,0],[1.45,.30,0],[2.35,.28,0],[2.95,.26,0]],0x2f84d9,.08);
-     if(!anim.testerL) leftSide.visible=false;
+     
 
      // ponta 2 à direita
      const rightSide=new T.Group(); model.add(rightSide);
-     rightSide.position.set(4.1,0,0);
+     rightSide.position.set(anim.testerR?2.85:3.65,0,0);
      b(2.0,.42,.56,0,.28,0,0x2f84d9,rightSide);
      const rightPlug=new T.Group(); rightSide.add(rightPlug);
      const rpBody=new T.Mesh(new T.BoxGeometry(.95,.32,.54),new T.MeshPhongMaterial({color:0xc8e8ed,transparent:true,opacity:.65}));
      rpBody.position.set(-1.18,.34,0); rightPlug.add(rpBody);
      b(.18,.06,.34,-1.56,.47,0,0xbdd9e2,rightSide);
      for(let j=0;j<8;j++) b(.05,.05,.05,-1.42,.47,(j-3.5)*.055,0xcba24b,rightSide);
-     tube(rightSide,[[-.95,.29,0],[-1.45,.30,0],[-2.35,.28,0],[-2.95,.26,0]],0x2f84d9,.08);
-     if(!anim.testerR) rightSide.visible=false;
+     
    }
  }
  try{
    renderer3=new T.WebGLRenderer({antialias:true}); renderer3.setPixelRatio(Math.min(devicePixelRatio,1.5)); host.append(renderer3.domElement); renderer3.domElement.style.cssText='width:100%;height:100%;display:block';
-   scene3=new T.Scene(); scene3.background=new T.Color(0x263a49); cam3=new T.PerspectiveCamera(42,1,.1,60); cam3.position.copy(camState.pos); cam3.lookAt(camState.look);
+   scene3=new T.Scene(); scene3.background=new T.Color(0x263a49); cam3=new T.PerspectiveCamera(42,1,.1,60); cam3.up.set(0,0,-1); cam3.position.copy(camState.pos); cam3.lookAt(camState.look);
    scene3.add(new T.HemisphereLight(0xffffff,0x7b8794,2.1)); const light=new T.DirectionalLight(0xffffff,2.2); light.position.set(-4,8,4); scene3.add(light);
    function draw(){
      if(disposed)return; const w=host.clientWidth,h=host.clientHeight;
      if(w&&h){ if(renderer3.domElement.width!==Math.round(w*renderer3.getPixelRatio())||renderer3.domElement.height!==Math.round(h*renderer3.getPixelRatio())){ renderer3.setSize(w,h,false); cam3.aspect=w/h; cam3.updateProjectionMatrix(); } }
-     camState.pos.lerp(camState.targetPos,.09); camState.look.lerp(camState.targetLook,.09); cam3.position.copy(camState.pos); cam3.lookAt(camState.look);
+     setCameraTargets(); camState.pos.lerp(camState.targetPos,.12); camState.look.lerp(camState.targetLook,.12); camState.pos.x=camState.look.x; camState.pos.z=0; cam3.up.set(0,0,-1); cam3.up.set(0,0,-1); cam3.position.copy(camState.pos); cam3.lookAt(camState.look);
      renderer3.render(scene3,cam3); raf=requestAnimationFrame(draw);
    }
    draw();
@@ -894,15 +896,15 @@ function startCrimp(){
  function wireBoardHTML(){
    const available=[0,1,2,3,4,5,6,7].filter(i=>!currentOrder().includes(i));
    return `<p>Arraste cada fio para o pino correto do conector, seguindo a referência.</p>
-   <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0"><div style="grid-column:1/-1;font-size:12px;color:#d6e3f0">Pinos do conector (1 a 8)</div>${Array.from({length:8},(_,j)=>`<div class="cr-slot" data-slot="${j}" style="min-height:64px;border:2px dashed ${currentOrder()[j]===null?'#5c7892':'#8dddb4'};border-radius:10px;background:${currentOrder()[j]===null?'#11273e':'#183851'};padding:4px;display:flex;align-items:center;justify-content:center;text-align:center">${currentOrder()[j]===null?`<span style="font-size:12px;color:#9db7ce">Pino ${j+1}</span>`:drawWireHTML(currentOrder()[j],` <small style=&quot;color:#9ec3df&quot;>→ pino ${j+1}</small>` )}</div>`).join('')}</div>
-   <div style="font-size:12px;color:#d6e3f0;margin:8px 0 4px">Fios disponíveis</div><div id="cr-bank" style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px">${available.map(i=>drawWireHTML(i)).join('')}</div>
+   <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:10px 0"><div style="grid-column:1/-1;font-size:12px;color:#d6e3f0">Pinos do conector (1 a 8)</div>${Array.from({length:8},(_,j)=>`<div class="cr-slot" data-slot="${j}" style="height:64px;min-width:0;box-sizing:border-box;overflow:hidden;border:2px dashed ${currentOrder()[j]===null?'#5c7892':'#8dddb4'};border-radius:10px;background:${currentOrder()[j]===null?'#11273e':'#183851'};padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px">${currentOrder()[j]===null?`<span style="font-size:12px;color:#9db7ce">Pino ${j+1}</span>`:`<span draggable="true" data-wire="${currentOrder()[j]}" title="${names[currentOrder()[j]]}" aria-label="${names[currentOrder()[j]]}" style="width:100%;height:24px;border-radius:4px;background:${colorCss(currentOrder()[j])};cursor:grab"></span><small style="font-size:11px">${j+1}</small>`}</div>`).join('')}</div>
+   <div style="font-size:12px;color:#d6e3f0;margin:8px 0 4px">Fios disponíveis</div><div id="cr-bank" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px">${available.map(i=>drawWireHTML(i)).join('')}</div>
    <p style="margin-top:10px"><button id="cr-clear" ${available.length===8?'disabled':''}>Limpar ponta</button> <button id="cr-check" ${currentOrder().includes(null)?'disabled':''}>Confirmar sequência</button></p>`;
  }
  function bindWireDnD(){
    let dragging=null;
    d.querySelectorAll('[data-wire]').forEach(el=>{
      el.addEventListener('dragstart',e=>{dragging=Number(el.dataset.wire); try{e.dataTransfer.setData('text/plain',String(dragging));}catch(_){}});
-     el.addEventListener('click',()=>{ if(stage!==2) return; const slot=currentOrder().findIndex(v=>v===null); if(slot<0)return; placeWire(Number(el.dataset.wire),slot); });
+     el.addEventListener('click',()=>{ if(stage!==2 || el.closest('.cr-slot')) return; const slot=currentOrder().findIndex(v=>v===null); if(slot<0)return; placeWire(Number(el.dataset.wire),slot); });
    });
    d.querySelectorAll('.cr-slot').forEach(slot=>{
      slot.addEventListener('dragover',e=>{e.preventDefault(); slot.style.borderColor='#f7b84b';});
@@ -924,11 +926,11 @@ function startCrimp(){
    const target=targetOrder();
    q('cr-progress').innerHTML=`<p><b>Ponta ${end+1}/2</b> · ${tested?'Teste concluído':steps[stage]}</p>${progressBarHTML(stagePercent(),'#f7941d')}`;
    stageHint();
-   q('cr-pins').innerHTML=`<b>Sequência de referência T568${standard} — pinos 1 a 8</b><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px 0">${target.map((i,j)=>`<div title="${names[i]}" style="text-align:center;font-size:12px"><div style="height:26px;background:${colorCss(i)};border:1px solid #a7b7c4;border-radius:4px"></div>${j+1}</div>`).join('')}</div><small>${target.map(i=>names[i]).join(' · ')}</small><p style="margin:10px 0 0;color:#d6e3f0">Ponta atual: <b>${end+1}</b> · Vista ${end===0?'frontal':'oposta'}</p>`;
+   q('cr-pins').innerHTML=`<b>Sequência de referência T568${standard} — pinos 1 a 8</b><div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0">${target.map((i,j)=>`<div title="${names[i]}" style="text-align:center;font-size:12px"><div style="height:26px;background:${colorCss(i)};border:1px solid #a7b7c4;border-radius:4px"></div>${j+1}</div>`).join('')}</div><small>${target.map(i=>names[i]).join(' · ')}</small><p style="margin:10px 0 0;color:#d6e3f0">Ponta atual: <b>${end+1}</b> · Vista superior</p>`;
    const c=q('cr-controls');
    c.innerHTML=`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Padrão nas duas pontas <select id="cr-standard" ${stage||end?'disabled':''}><option value="A" ${standard==='A'?'selected':''}>T568A</option><option value="B" ${standard==='B'?'selected':''}>T568B</option></select></label><h3 style="margin-top:14px">${tested?'Resultado do teste':steps[stage]}</h3><p style="color:#d4e2ef">${stepTexts[stage]}</p>`;
    if(tested){
-     c.innerHTML+=`<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">${target.map((_,j)=>`<div style="text-align:center;color:#8ef0a8;background:#13334a;border:1px solid #426989;border-radius:8px;padding:8px 4px">●<br>${j+1}→${j+1}</div>`).join('')}</div><p>8/8 condutores corretos · Erros: ${errors}</p><button id="cr-done">Concluir atividade</button>`;
+     c.innerHTML+=`<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px">${target.map((_,j)=>`<div style="text-align:center;color:#8ef0a8;background:#13334a;border:1px solid #426989;border-radius:8px;padding:8px 4px">●<br>${j+1}→${j+1}</div>`).join('')}</div><p>8/8 condutores corretos · Erros: ${errors}</p><button id="cr-done">Concluir atividade</button>`;
      c.querySelector('#cr-done').onclick=()=>{state.crimpDone=true;saveProgress();sfxSuccess();finish();};
    } else if(stage===2){
      c.innerHTML+=wireBoardHTML();

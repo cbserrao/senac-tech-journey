@@ -63,3 +63,6 @@ Novo laboratório ao norte da cantina, com racks, switches, roteador, patch pane
 
 ## v3.1.1
 Atividade 4.2: crimpagem virtual de cabo direto T568A ou T568B, duas pontas, seleção dos oito fios, teste e progresso salvo. Controles por clique/toque, bancada 3D e instruções textuais para VLibras. Atividades 4.3–4.5 permanecem em desenvolvimento.
+
+## v3.1.3
+Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito pinos de tamanho fixo e testador isolado com conectores visíveis.
