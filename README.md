@@ -56,3 +56,7 @@ Narração natural via SpeechSynthesis em português brasileiro, quando uma voz 
 
 ## v2.9.0
 Modo Libras / legendas com painel lateral, preferência local, integração oficial VLibras sob demanda e texto das instruções independente do volume. Abra o ícone oficial do VLibras e clique no texto para traduzir; não há tradução automática por chamada de API. A tradução depende da conexão e do serviço externo. Revisão por profissional de Libras recomendada.
+
+
+## v3.0.0 — Sala de Redes
+Novo laboratório ao norte da cantina, com racks, switches, roteador, patch panels, servidores, PCs, ferramentas e cabos. A entrada fica no caminho leste da cantina. Após concluir os cinco chamados do Dia 3, levante da bancada e siga a seta. Pressione E/OK perto do professor. Dia 4.1 inclui sete equipamentos, explicações, narrações e quiz com progresso salvo. As atividades 4.2 a 4.5 aparecem como em desenvolvimento. A narração usa as vozes naturais do navegador quando disponíveis e MP3 sintetizado como fallback.

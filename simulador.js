@@ -1,13 +1,13 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v2.9.2';
+const APP_VERSION='v3.0.0';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
 const scene=new T.Scene(); scene.background=new T.Color(0x9ec9ed); scene.fog=new T.Fog(0x9ec9ed,45,95);
 const camera=new T.PerspectiveCamera(48,1,.1,140), renderer=new T.WebGLRenderer({antialias:false});
 renderer.domElement.style.cssText='width:100%;height:100%;image-rendering:pixelated;display:block'; root.append(renderer.domElement);
-const versionBadge=document.createElement('div'); versionBadge.id='tj-version'; versionBadge.textContent='Versão '+APP_VERSION; versionBadge.style.cssText='position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:35;background:#102849e8;border:1px solid #f7941d;color:#fff;padding:5px 10px;border-radius:999px;font:12px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:none'; root.append(versionBadge);
+const versionBadge=document.createElement('div'); versionBadge.id='tj-version'; versionBadge.textContent='Versão '+APP_VERSION; versionBadge.style.cssText='position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:8;background:#102849e8;border:1px solid #f7941d;color:#fff;padding:5px 10px;border-radius:999px;font:12px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:none'; root.append(versionBadge);
 // Sombras e reflexos: mapa de sombra localizado e ambiente refletido procedural.
 const compactGraphics=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)|| (navigator.maxTouchPoints>1 && innerWidth<1100);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -85,9 +85,10 @@ const receptionNpcs=[npc,npc2], patioNpcs=[canteenNpc1,canteenNpc2,tableNpc1,tab
 
 
 const professor=detailedPerson(-22.5,20.8,{shirt:0x174e80,accent:0xf7941d,badge:true,hair:0x352820}); professor.g.rotation.y=Math.PI;
-const state={running:false, dialog:false, greeted:false, enrolled:false, arrivedTI:false, satTI:false, lessonDone:false, assemblyDone:false, diagnosisDone:false, diagnosisCases:[false,false,false,false,false], studentName:'', camDist:8.2, buildVariantCount:0};
+const netProfessor=detailedPerson(-26.8,-12.8,{shirt:0x174e80,accent:0xf7941d,badge:true});
+const state={running:false, dialog:false, greeted:false, enrolled:false, arrivedTI:false, satTI:false, lessonDone:false, assemblyDone:false, diagnosisDone:false, diagnosisCases:[false,false,false,false,false],netDone:false, studentName:'', camDist:8.2, buildVariantCount:0};
 const SAVE_KEY='senac-tech-journey-progress';
-const saveFields=['greeted','enrolled','arrivedTI','lessonDone','assemblyDone','diagnosisDone','diagnosisCases','studentName','buildVariantCount'];
+const saveFields=['greeted','enrolled','arrivedTI','lessonDone','assemblyDone','diagnosisDone','diagnosisCases','netDone','studentName','buildVariantCount'];
 function readSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));return v&&v.enrolled===true?v:null;}catch(e){return null;}}
 function saveProgress(){if(!state.enrolled)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(Object.fromEntries(saveFields.map(k=>[k,state[k]]))));}catch(e){console.warn('Salvamento local indisponível',e);}}
 const audio=window.STJAudio;audio.mount(root);
@@ -224,7 +225,7 @@ function openTiMenu(){
  d.querySelector('#act1').onclick=()=>{sfxClick(); lessonIndex=0; closeDialog(d); startLesson();};
  const act2=d.querySelector('#act2'); if(act2&&!act2.disabled) act2.onclick=()=>{sfxClick(); closeDialog(d); startAssembly();};
  const openDay3=d.querySelector('#openDay3'); if(openDay3&&!openDay3.disabled) openDay3.onclick=()=>{sfxClick(); closeDialog(d); openDiagnosisPanel();};
- d.querySelector('#leaveSeat').onclick=()=>{sfxClick(); closeDialog(d); state.satTI=false; player.g.position.set(-23.62,.1,18); player.g.rotation.y=0; player.legs.forEach(l=>l.rotation.x=0); player.arms.forEach(a=>a.rotation.x=0); showMission(state.diagnosisDone?'Diagnósticos concluídos! Você pode voltar à bancada para refazer atividades.':state.assemblyDone?'Dia 2 concluído! Você pode voltar à bancada para continuar os diagnósticos.':state.lessonDone?'Dia 1 concluído! Volte à bancada para continuar ou refazer atividades.':'Sente-se novamente na bancada para escolher uma atividade.');};
+ d.querySelector('#leaveSeat').onclick=()=>{sfxClick(); closeDialog(d); state.satTI=false; player.g.position.set(-23.62,.1,18); player.g.rotation.y=0; player.legs.forEach(l=>l.rotation.x=0); player.arms.forEach(a=>a.rotation.x=0); showMission(state.diagnosisDone?'Diagnósticos concluídos! Siga até a Sala de Redes, passando pela cantina.':state.assemblyDone?'Dia 2 concluído! Você pode voltar à bancada para continuar os diagnósticos.':state.lessonDone?'Dia 1 concluído! Volte à bancada para continuar ou refazer atividades.':'Sente-se novamente na bancada para escolher uma atividade.');};
 }
 
 function openDiagnosisPanel(){
@@ -235,7 +236,7 @@ function openDiagnosisPanel(){
  const percent=activityProgress(completed, diagnosisActivities.length);
  const d=createDialog('DIA 3 — PAINEL TÉCNICO',
    `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:8px">
-      <div><div style="color:#ffb04f;font-size:28px;font-weight:bold;display:flex;align-items:center;gap:10px">🖥️ Painel técnico de chamados</div><p style="margin:8px 0 0;color:#d6e3f0;line-height:1.45;max-width:720px">Atenda um problema por vez. Cada chamado mostra o sintoma do cliente, a peça principal relacionada e o status de conclusão.</p></div>
+      <div><div style="color:#ffb04f;font-size:28px;font-weight:bold;display:flex;align-items:center;gap:10px">🖥️ Painel técnico de chamados</div><p style="margin:8px 0 0;color:#d6e3f0;line-height:1.45;max-width:720px">Atenda um problema por vez. Cada chamado mostra o sintoma do cliente, o status de conclusão.</p></div>
       <div style="min-width:190px;background:#0b1c35;border:1px solid #35597e;border-radius:14px;padding:12px"><div style="font-size:12px;color:#c6d9eb">Progresso do laboratório</div><div style="font-size:28px;font-weight:bold;color:#fff;margin:6px 0">${completed}/5</div>${progressBarHTML(percent,'#53d28c')}<div style="font-size:12px;color:#c6d9eb;margin-top:8px">${percent}% concluído</div></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px">
@@ -245,11 +246,11 @@ function openDiagnosisPanel(){
         const badgeText=done?'Concluída':unlocked?'Disponível':'Bloqueada';
         const actionText=done?'Refazer chamado':unlocked?'Iniciar chamado':'Bloqueada';
         const icon=done?'✅':unlocked?'🧰':'🔒';
-        const p=done?100:unlocked?18:0;
+        const p=done?100:0;
         return `<div style="background:linear-gradient(180deg,#0f2846,#0b1f37);border:1px solid ${done?'#4d9c6f':unlocked?'#4f7395':'#5f4a59'};border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:230px;box-shadow:0 10px 24px rgba(0,0,0,.22);opacity:${unlocked?1:.64}">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="color:#8ab8e6;font-size:12px;letter-spacing:1px">CHAMADO ${i+1}</div><b style="font-size:19px;color:#ffb04f">${item[0]}</b></div><div style="font-size:24px">${icon}</div></div>
           <p style="margin:0;color:#dbe8f3;line-height:1.38">${item[1]}</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:12px;background:#173654;color:#d9edff;padding:5px 8px;border-radius:999px;border:1px solid #426989">Peça: ${item[2]}</span><span style="font-size:12px;background:${badgeColor}22;color:${badgeColor};padding:5px 8px;border-radius:999px;border:1px solid ${badgeColor}66">${badgeText}</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:12px;background:${badgeColor}22;color:${badgeColor};padding:5px 8px;border-radius:999px;border:1px solid ${badgeColor}66">${badgeText}</span></div>
           <div><small style="color:#c6d9eb">Progresso do chamado</small>${progressBarHTML(p, done?'#53d28c':unlocked?'#f7b84b':'#6c7480')}</div>
           <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px"><small style="color:#9dbad5">${done?'Pronto para revisão':unlocked?'Aguardando atendimento':'Libera após o anterior'}</small><button id="diag${i}" style="padding:11px 14px" ${unlocked?'':'disabled'}>${actionText}</button></div>
         </div>`;
@@ -739,9 +740,25 @@ function renderComponent(d){
  });
 }
 
+const netEquipment=[
+ ['Switch','Interliga dispositivos na mesma rede local e encaminha quadros Ethernet.','Qual equipamento conecta vários computadores na rede local?',['Switch','Monitor','Fonte'],0],
+ ['Roteador','Interliga redes diferentes e encaminha pacotes IP.','Qual equipamento encaminha pacotes entre redes?',['Patch panel','Roteador','Alicate'],1],
+ ['Patch panel','Organiza e termina os cabos do cabeamento estruturado. É um componente passivo.','Qual equipamento organiza os pontos de cabeamento?',['Servidor','Switch','Patch panel'],2],
+ ['Servidor','Disponibiliza serviços e recursos aos clientes da rede.','Qual equipamento pode oferecer serviços de arquivos?',['Servidor','Conector RJ45','Testador'],0],
+ ['Cabo UTP','Transporta sinais Ethernet por pares de fios trançados.','Qual meio físico utiliza pares trançados?',['HDMI','UTP','Fonte'],1],
+ ['Conector RJ45 (8P8C)','Termina o cabo Ethernet e permite encaixá-lo na porta de rede.','Qual conector é utilizado neste cabo Ethernet?',['USB','VGA','RJ45'],2],
+ ['Testador de cabos','Verifica continuidade e sequência dos condutores.','Qual ferramenta verifica a continuidade dos fios?',['Testador','Roteador','Monitor'],0]
+];
+function openNetMenu(){
+ showMission('Sala de Redes — escolha uma atividade.');
+ const d=createDialog('SALA DE REDES · DIA 4',`<h2>Laboratório de redes</h2><p>Bem-vindo! Conheça os equipamentos do laboratório.</p>${progressBarHTML(state.netDone?20:0)}<p>${state.netDone?'1':'0'}/5 atividades concluídas</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">${['Equipamentos de rede','Crimpagem RJ45','Montagem da rede','Configuração IP','Diagnóstico de rede'].map((name,i)=>`<article style="background:#0b1f37;border:1px solid #52799b;border-radius:12px;padding:14px"><h3>4.${i+1} — ${name}</h3><p>${i===0?(state.diagnosisDone?(state.netDone?'Concluída':'Disponível'):'Conclua o Dia 3 primeiro'):'Em desenvolvimento'}</p><button data-net="${i}" ${i||!state.diagnosisDone?'disabled':''}>${i?'Em breve':state.netDone?'Refazer':'Iniciar'}</button></article>`).join('')}</div><p><button id="net-exit">Voltar ao laboratório</button></p>`);
+ d.style.touchAction='pan-y';d.querySelector('#net-exit').onclick=()=>closeDialog(d);d.querySelector('[data-net="0"]').onclick=()=>{if(!state.diagnosisDone)return;closeDialog(d);netLesson();};
+}
+function netLesson(){let i=0;const d=createDialog('DIA 4.1 — EQUIPAMENTOS DE REDE','');d.style.touchAction='pan-y';function render(){const [name,desc,question,options,answer]=netEquipment[i];d.innerHTML=`<b style="color:#ffb04f">DIA 4.1 · ${i+1}/7</b><h2>${name}</h2>${progressBarHTML(Math.round(i/7*100))}<p>${desc}</p><p><button id="net-listen">Ouvir explicação</button></p><h3>${question}</h3><div style="display:grid;gap:8px">${options.map((o,j)=>`<button data-answer="${j}" style="padding:12px">${o}</button>`).join('')}</div><p id="net-feedback" aria-live="polite"></p><button id="net-next" disabled>${i===6?'Concluir':'Próximo equipamento'}</button> <button id="net-back">Sair</button>`;audio.say('net-'+i,true);window.STJAccess?.update(name+'. '+desc+' '+question);d.querySelector('#net-listen').onclick=()=>audio.say('net-'+i,true);d.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{const ok=Number(b.dataset.answer)===answer;const f=d.querySelector('#net-feedback');f.textContent=ok?'Resposta correta!':'Tente novamente.';window.STJAccess?.update(f.textContent);if(ok){sfxSuccess();d.querySelectorAll('[data-answer]').forEach(x=>x.disabled=true);d.querySelector('#net-next').disabled=false;}else sfxError();});d.querySelector('#net-next').onclick=()=>{if(++i<netEquipment.length)render();else{state.netDone=true;saveProgress();closeDialog(d);openNetMenu();}};d.querySelector('#net-back').onclick=()=>{closeDialog(d);openNetMenu();};}render();}
 function interact(){
   if(!state.running||state.dialog) return;
   if(state.satTI){ openTiMenu(); return; }
+  if(state.enrolled && near(world.marks.netDesk,2.0)){openNetMenu();return;}
   if(near(world.marks.doorman,2.2) && !state.greeted){
     audio.speak();const d=createDialog('PORTEIRO','<p>Bom dia! Seja bem-vindo ao Senac. Posso liberar sua entrada.</p><p><button id="gd" style="padding:12px">Bom dia!</button></p>');
     d.querySelector('#gd').onclick=()=>{ state.greeted=true; audio.say("gate-open"); d.innerHTML='<b style="color:#f7941d">PORTEIRO</b><p>Perfeito! Entrada liberada. Siga pelo corredor até o atendimento para realizar sua matrícula.</p><p><button id="ok" style="padding:12px">Continuar</button></p>'; showMission('Entre no prédio, vá ao atendimento e realize sua matrícula.'); d.querySelector('#ok').onclick=()=>closeDialog(d); };
@@ -768,7 +785,7 @@ function interact(){
 okBtn.onclick=interact;
 const savedGame=readSave();const continueBtn=ui.querySelector('#continue-game'),menuInfo=ui.querySelector('#menu-info');continueBtn.disabled=!savedGame;if(!savedGame){continueBtn.style.opacity='.45';menuInfo.textContent='Nenhum progresso salvo. Inicie uma nova jornada.';}else menuInfo.textContent='Progresso salvo neste navegador · '+savedGame.studentName;
 function launchGame(){audio.start();state.running=true;ui.remove();hud.style.display=hint.style.display='block';if(mobile)controlsWrap.style.display='flex';}
-continueBtn.onclick=()=>{if(!savedGame)return;for(const k of saveFields)if(k in savedGame)state[k]=savedGame[k];if(!Array.isArray(state.diagnosisCases)||state.diagnosisCases.length!==5)state.diagnosisCases=state.diagnosisDone?[true,true,true,true,true]:[false,false,false,false,false];state.diagnosisDone=state.diagnosisCases.every(Boolean)||state.diagnosisDone;state.greeted=true;state.arrivedTI=true;state.satTI=true;player.g.position.set(world.marks.tiSeat.x,-.25,world.marks.tiSeat.z);player.g.rotation.y=Math.PI;player.legs.forEach(l=>l.rotation.x=-Math.PI/2);player.arms.forEach(a=>a.rotation.x=-.65);launchGame();openTiMenu();};
+continueBtn.onclick=()=>{if(!savedGame)return;for(const k of saveFields)if(k in savedGame)state[k]=savedGame[k];if(!Array.isArray(savedGame.diagnosisCases)||savedGame.diagnosisCases.length!==5)state.diagnosisCases=state.diagnosisDone?[true,true,true,true,true]:[false,false,false,false,false];state.diagnosisDone=state.diagnosisCases.every(Boolean)||state.diagnosisDone;state.greeted=true;state.arrivedTI=true;state.satTI=true;player.g.position.set(world.marks.tiSeat.x,-.25,world.marks.tiSeat.z);player.g.rotation.y=Math.PI;player.legs.forEach(l=>l.rotation.x=-Math.PI/2);player.arms.forEach(a=>a.rotation.x=-.65);launchGame();openTiMenu();};
 ui.querySelector('#new-game').onclick=()=>{if(savedGame&&!window.confirm('Iniciar novo jogo e apagar o progresso salvo neste navegador?'))return;try{localStorage.removeItem(SAVE_KEY);}catch(e){}launchGame();};
 ui.querySelector('#credits-game').onclick=()=>{menuInfo.textContent='Senac Tech Journey — projeto educacional de suporte e manutenção. Modelos 3D procedurais em Three.js. Windows e Ubuntu são representações simuladas. '+APP_VERSION;};
 
@@ -802,10 +819,11 @@ function frame(now){
     }
     if(!state.greeted && near(world.marks.doorman,2.3)) hint.textContent=(mobile?'OK: falar com o porteiro':'Pressione E para falar com o porteiro');
     else if(state.greeted && !state.enrolled && (near(world.marks.deskLeft,2.9)||near(world.marks.deskRight,2.9))) hint.textContent=(mobile?'OK: falar no atendimento':'Pressione E para falar no atendimento');
+    else if(state.enrolled && near(world.marks.netDesk,2.0)) hint.textContent=mobile?'OK: abrir laboratório de redes':'Pressione E para abrir o laboratório de redes';
     else if(state.arrivedTI && !state.satTI && near(world.marks.tiSeat,2.0)) hint.textContent=(mobile?'OK: sentar e abrir atividades':'Pressione E para sentar e abrir atividades'); 
     else hint.textContent=(mobile?'Joystick: andar · OK: interagir':'WASD / setas: andar · E: interagir');
   }
-  const indoors=state.running&&((Math.abs(p.x)<=9.25&&Math.abs(p.z)<=8.25)||(p.x<=-9.25&&p.x>=-35.2&&p.z>=-7.2&&p.z<=23.3)||(p.x>=9.25&&p.x<=16.3&&p.z>=1.95&&p.z<=7.4));
+  const indoors=state.running&&((Math.abs(p.x)<=9.25&&Math.abs(p.z)<=8.25)||(p.x<=-9.25&&p.x>=-35.2&&p.z>=-17.2&&p.z<=23.3)||(p.x>=9.25&&p.x<=16.3&&p.z>=1.95&&p.z<=7.4));
   const camHeight=indoors?11.0:6.3, offX=0, offZ=indoors?10.5:state.camDist;
   const target = state.running ? new T.Vector3(p.x+offX, p.y+camHeight, p.z+offZ) : new T.Vector3(17,16,38);
   camera.position.lerp(target,1-Math.exp(-dt*6));
@@ -817,7 +835,7 @@ function frame(now){
   world.updateShadowLight(p,zone,dt,compactGraphics);
   for(const n of outsideNpcs) n.g.visible = (zone==='outside');
   for(const n of receptionNpcs) n.g.visible = (zone==='reception');
-  for(const n of patioNpcs) n.g.visible = (zone==='patio'); professor.g.visible=zone==='ti';
+  for(const n of patioNpcs) n.g.visible = (zone==='patio'); professor.g.visible=zone==='ti'; netProfessor.g.visible=zone==='net';
   let guideTarget=null;
   if(state.running && state.enrolled && !state.satTI && (!state.lessonDone || !state.assemblyDone)){
     if(!state.arrivedTI){
@@ -829,6 +847,7 @@ function frame(now){
       guideTarget=world.marks.tiSeat;
     }
   }
+  if(state.running&&state.enrolled&&state.diagnosisDone&&!state.satTI&&!state.netDone){if(zone==='net')guideTarget=world.marks.netDesk;else if(zone==='ti')guideTarget=world.marks.tiDoor;else if(zone==='patio')guideTarget=p.z>3.5&&p.x<-22.5?{x:-21,z:5}:world.marks.netDoor;else guideTarget=p.x>-9.5?world.marks.corridorEntry:world.marks.patio;}
   if(guideTarget){ guideArrow.visible=true; guideArrow.position.set(guideTarget.x, 2.55 + Math.sin(now*0.006)*0.18, guideTarget.z); } else guideArrow.visible=false;
   renderer.render(scene,camera);
 }

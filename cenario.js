@@ -192,7 +192,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   // Pátio central e dois caminhos contornando a cantina.
   tile(15,14,-26.5,0,0xded9cf);
   for(let x=-33.5;x<-19;x++) for(let z=-6.5;z<7;z++) box(.97,.018,.97,x,.074,z,(Math.floor(x+z)%2)?0xe5e2d9:0xd9d8cf);
-  solid(15,4.5,.2,-26.5,2.25,-7,white);
+  solid(11,4.5,.2,-28.5,2.25,-7,white); solid(1,4.5,.2,-19.5,2.25,-7,white);
   // Parede compartilhada com TI construída uma única vez abaixo.
   for(const z of [-4.9,4.9]) solid(.2,4.5,4.2,-19,2.25,z,white);
   solid(.2,4.5,14,-34,2.25,0,white);
@@ -322,6 +322,37 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
 
   tile(4,9,-12.8,-8.5,0xe0ddcf);
 
+  // Laboratório de redes: acesso pelo caminho leste da cantina.
+  tile(15,10,-26.5,-12,0xd9e2e8);
+  for(let x=-33.5;x<-19;x++)for(let z=-16.5;z<-7;z++)box(.97,.018,.97,x,.074,z,(Math.floor(x+z)%2)?0xdce6eb:0xc6d3de);
+  solid(.2,4.5,10,-34,2.25,-12,white);solid(.2,4.5,10,-19,2.25,-12,white);solid(15,4.5,.2,-26.5,2.25,-17,white);
+  box(3,1.2,.24,-21.5,3.9,-7,white);box(3.12,.14,.3,-21.5,3.25,-7,blue);
+  const netSign=sign('SALA DE REDES',-21.5,4.9,-7,5.5,.8);netSign.userData.alwaysVisible=true;
+  const netBack=sign('LABORATÓRIO DE REDES',-26.5,3.85,-16.8,8,.6);netBack.material.side=T.DoubleSide;
+  const netLeds=[];
+  function netCable(points,color){const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),20,.027,6,false),new T.MeshPhongMaterial({color}));scene.add(m);}
+  for(const x of [-32,-29.5,-27]){
+    solid(1.65,2.95,1.05,x,1.5,-15.8,0x202b36);
+    box(1.48,2.65,.08,x,1.5,-15.22,0x364553);
+    for(let j=0;j<6;j++){
+      const y=.48+j*.39;box(1.37,.29,.12,x,y,-15.14,j===4?0x566775:0x151f29);
+      for(let k=0;k<8;k++){box(.12,.09,.025,x-.56+k*.16,y,-15.06,0x080f16);const led=box(.042,.035,.025,x-.56+k*.16,y+.095,-15.045,0x52e898);led.material=new T.MeshBasicMaterial({color:0x52e898});netLeds.push(led);}
+    }
+    for(let k=0;k<5;k++){const xx=x-.48+k*.22;netCable([[xx,2.04,-15.03],[xx+.12,1.9,-14.84],[xx+.09,1.65,-14.82],[xx,1.65,-15.03]],[0x237bd1,0xffb52e,0x44a968][k%3]);}
+    const label=sign(x===-32?'PATCH / SWITCH':x===-29.5?'SERVIDORES':'RACK 03',x,3.13,-15.12,1.65,.28);label.material.side=T.DoubleSide;
+  }
+  for(const z of [-10,-13.2]){solid(3.6,.15,1.45,-23,1.02,z,0xa77d56);for(const dx of [-1.6,1.6])for(const dz of [-.6,.6])box(.11,.95,.11,-23+dx,.5,z+dz,dark);for(const x of [-24,-22]){deskMonitor(x,1.1,z-.3);box(.62,.06,.26,x,1.12,z+.3,dark);box(.36,.68,.55,x+.6,1.45,z-.2,dark);} }
+  solid(4.8,.15,1.5,-30,1.02,-10,0xa77d56);
+  for(const x of [-32,-28])for(const z of [-10.6,-9.4])box(.12,.95,.12,x,.5,z,dark);
+  // Router com antenas, switch de bancada, testador e ferramentas.
+  box(.85,.18,.55,-31.6,1.2,-10,0x202b36);for(const x of [-31.94,-31.25]){box(.06,.65,.06,x,1.55,-10.2,dark);}
+  box(1.1,.17,.58,-30.2,1.19,-10,0x263747);for(let j=0;j<8;j++)box(.09,.07,.04,-30.65+j*.13,1.2,-9.69,0x0a1118);
+  box(.32,.16,.55,-28.8,1.18,-10,0xf7941d);box(.17,.035,.25,-28.8,1.28,-10,0x15394b);
+  for(const x of [-28.1,-27.94]){const m=box(.12,.07,.5,x,1.15,-9.85,0xc34334);m.rotation.y=(x+28)*2;}
+  for(let j=0;j<5;j++)box(.13,.09,.18,-29.4+j*.16,1.13,-9.5,0xc5e6f0);
+  for(let j=0;j<3;j++)netCable(Array.from({length:15},(_,k)=>[-31.4+Math.cos(k/14*Math.PI*2)*(.28+j*.06),1.15,-9.5+Math.sin(k/14*Math.PI*2)*(.18+j*.04)]),0x237bd1);
+  for(const x of [-31,-25,-21])lamp(x,4.1,-12,'net');
+  for(const x of [-32,-29,-26,-23])box(2.8,.13,.12,x,3.25,-16.82,0x8396a5);
   const marks = {
     doorman:{x:-3.0,z:23.3},
     deskLeft:{x:-5.2,z:-3.25},
@@ -330,7 +361,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     corridorEntry:{x:-9.6,z:0},
     patio:{x:-22.2,z:0},
     tiDoor:{x:-25,z:6.96},
-    tiSeat:{x:-23.62,z:16.62}
+    tiSeat:{x:-23.62,z:16.62}, netDoor:{x:-21.5,z:-7}, netDesk:{x:-26,z:-12}
   };
 
   for(const x of [-20,-12,12,20]) for(const z of [-11,-3,9,17]){ if(x<0) continue; pavilion(x,z); }
@@ -356,6 +387,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     corridor:{minX:-19.3,maxX:-9.25,minZ:-2.35,maxZ:2.35},
     patio:{minX:-34.2,maxX:-19.0,minZ:-7.2,maxZ:7.2},
     ti:{minX:-35.2,maxX:-14.8,minZ:7.2,maxZ:23.3},
+    net:{minX:-34.2,maxX:-19,minZ:-17.2,maxZ:-7.2},
     side:{minX:9.25,maxX:16.3,minZ:1.95,maxZ:7.4}
   };
   const regionAt=(x,z)=>Object.keys(regions).find(k=>{const r=regions[k];return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;})||'outside';
@@ -400,6 +432,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   return {
     marks, applyView, updateShadowLight,
     update(p,dt,running,flags){
+      for(let i=0;i<netLeds.length;i++)netLeds[i].material.color.setHex(Math.sin(performance.now()*.004+i*1.7)>-.5?0x52e898:0x23473a);
       const insideLobby = Math.abs(p.x) < 8.4 && Math.abs(p.z) < 7.2;
       roof.visible = !running || !insideLobby;
       corridorRoofs.forEach(o => o.visible = !running || Math.abs(p.x)>3.4 || p.z<6 || p.z>26);
