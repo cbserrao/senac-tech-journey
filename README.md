@@ -117,3 +117,7 @@ O modo individual continua funcionando no GitHub Pages. Para multiplayer, todos 
 - Presença independente da renderização, com tentativas de reconexão em falhas temporárias.
 - Presença offline após 45 segundos; sessão preservada por até 12 horas de inatividade. Salas expiram após 12 horas sem atividade. Reiniciar o servidor ainda apaga as salas.
 - Atualize todos os clientes e reinicie o servidor.
+
+
+## v4.1.0
+Editor de avatar com categorias, miniaturas vetoriais, paletas, preview 3D com rotação e zoom, aleatório e restaurar. Mantém o catálogo e protocolo multiplayer da v4.0.1.
