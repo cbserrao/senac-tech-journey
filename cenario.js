@@ -148,7 +148,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const shade=new T.Group();shade.position.set(-28.5,2.88,27.3);parking.add(shade);
   for(const side of [-1,1]){const panel=box(8.1,.09,2.8,0,.22,side*1.34,0xe5e7e8,shade);panel.rotation.x=side*.16;}
   const parkingSign=sign('ESTACIONAMENTO',-22,2.4,36.8,5.6,.65);parkingSign.userData.exteriorOnly=true;
-  [[-7,22,0],[7,22,1],[-9,15,1],[9,15,0],[-10,8,0],[10,8,1],[16,18,0],[-10,32,0]].forEach(v=>tree(v[0],v[1],v[2]));
+  [[-7,22,0],[7,22,1],[-9,15,1],[9,15,0],[-10,8,0],[10,8,1],[16,18,0],[29,30,1],[-10,32,0]].forEach(v=>tree(v[0],v[1],v[2]));
   [[-4,24],[4,24],[-12,25],[13,11],[18,22],[9,35],[26,35]].forEach(v=>shrub(v[0],v[1],.95));
 
   // Guarita/portaria
@@ -457,11 +457,9 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const y of [.55,1.48])cb(30,.06,.08,cx,y,cz+8,deep);
   for(let x=cx-13;x<cx+14;x+=1.6){cb(1,.45,.65,x,.25,cz+7.3,0x4a8550);cb(.7,.34,.55,x,.58,cz+7.3,0x6fa567);}
   cb(2.5,2.7,2.4,cx+14,1.35,cz+6,cyan);cb(2.7,.18,2.6,cx+14,2.79,cz+6,deep);cb(1.4,.8,.09,cx+14,1.85,cz+7.23,0x29495b);
-  // Rotate facade toward the side street (+X) and posiciona o SesClin ao lado do Senac, voltado para a rua lateral.
-  const clinicWorld = { x: 59, z: 17 };
-  clinic.rotation.y=Math.PI/2;
-  clinic.position.set(clinicWorld.x,0,clinicWorld.z);
-  const clinicCollider=(x,z,w,d)=>addCollider(clinicWorld.x + (z-cz), clinicWorld.z - (x-cx), d, w);
+  // Rotate facade toward the side street (+X); preserve the clinic behind the school.
+  clinic.rotation.y=Math.PI/2;clinic.position.set(14-cz,0,-35+cx);
+  const clinicCollider=(x,z,w,d)=>addCollider(14+z-cz,-35-(x-cx),d,w);
   clinicCollider(cx,cz-1,27,11);clinicCollider(cx+7,cz+4,11,5.5);clinicCollider(cx,cz+8,31,.25);
 
   // Rua lateral direita: passa pelo Senac e pela fachada do SesClin.
