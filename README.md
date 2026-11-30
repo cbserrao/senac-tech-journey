@@ -176,3 +176,8 @@ Permite requisições de https://senac-rr.my.canva.site em /health e /api/, incl
 - Endereço do carregador: https://senac-tech-journey.onrender.com/carregador-canva.js?v=4.5.0
 - O jogo direto no GitHub e Render continua usando URLs relativas. Dentro do Canva, progresso local e sessões podem ficar isolados do site original. Testar teclado, áudio, Libras, persistência, API POST e dois participantes antes do uso pedagógico real.
 - A compatibilidade de scripts externos com o Canva Code não é garantida pelo teste de saúde. Se o Canva bloquear scripts, não contornar as políticas da plataforma; usar o jogo diretamente no Render.
+
+## v4.5.1 — Menu compacto
+- Título TECH JOURNEY em uma linha, botões compactos e adaptação ao tamanho real do menu.
+- Rolagem do documento interno limitada durante o jogo incorporado; painéis internos mantêm rolagem. O documento pai do Canva controla sua própria altura e não pode ser redimensionado diretamente pelo jogo.
+- O carregador anterior com query v=4.5.0 continua apontando ao mesmo arquivo no Render (Cache-Control: no-cache). Não é necessário republicar o Canva para esta atualização.

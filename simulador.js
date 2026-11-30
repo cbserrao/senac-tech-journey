@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v4.5.0';
+const APP_VERSION='v4.5.1';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -150,10 +150,24 @@ const keys=new Set(); let last=performance.now(), walk=0;
 let moveJoy={x:0,y:0,active:false};
 const mobile = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const ui=document.createElement('div'); ui.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(90deg,#081a32e8,#081a3255);padding:20px;text-align:center'; root.append(ui);
-ui.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#081a32fa 12%,#102849e8 50%,#10284955);padding:24px;overflow:auto;box-sizing:border-box';
-ui.innerHTML=`<div style="width:min(540px,100%);text-align:left"><div style="color:#ffae48;font-weight:bold;letter-spacing:3px">LABORATÓRIO VIRTUAL · SENAC</div><h1 style="font-size:clamp(36px,7vw,78px);line-height:.98;margin:22px 0">TECH<br><span style="color:#f7941d">JOURNEY</span></h1><p style="color:#c6d9eb">Assistente de Suporte e Manutenção de Computadores</p><div style="display:grid;gap:10px;max-width:340px;margin-top:24px"><button id="continue-game">Continuar como aluno</button><button id="new-game">Entrar como aluno · Novo jogo</button><button id="teacher-menu">Entrar como professor</button><button id="avatar-menu">Personalizar avatar</button><button id="credits-game">Créditos</button></div><p id="menu-info" style="color:#c6d9eb;line-height:1.5" aria-live="polite"></p><small>Versão ${APP_VERSION} · Montagem e diagnóstico 3D</small></div>`;
-ui.querySelectorAll('button').forEach((b,i)=>b.style.cssText='padding:14px 20px;text-align:left;border:1px solid #66829b;border-radius:8px;background:'+(i===0?'#f7941d':'#173957')+';color:'+(i===0?'#102849':'white')+';font:bold 17px Arial;cursor:pointer');
+const ui=document.createElement('div'); ui.id='stj-start-menu'; root.append(ui);
+const menuStyle=document.createElement('style');menuStyle.textContent=`
+#stj-start-menu{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(110deg,#081a32fa 12%,#102849e8 50%,#10284955);padding:40px 16px 12px;overflow:auto;box-sizing:border-box;container-type:size;touch-action:pan-y}
+#stj-start-menu .stj-menu-card{width:min(620px,100%);min-width:0;text-align:left;box-sizing:border-box;margin:auto}
+#stj-start-menu .stj-menu-kicker{color:#ffae48;font:bold 12px Arial;letter-spacing:2px}
+#stj-start-menu h1{font:bold clamp(24px,9cqw,64px)/1.04 Arial,sans-serif;white-space:nowrap;margin:8px 0;letter-spacing:-.035em;color:white}
+#stj-start-menu .stj-menu-sub{color:#c6d9eb;font:15px/1.25 Arial;margin:0 0 12px}
+#stj-start-menu .stj-menu-actions{display:grid;gap:6px;width:min(400px,100%)}
+#stj-start-menu button{box-sizing:border-box;width:100%;min-height:36px;padding:8px 13px;text-align:left;border:1px solid #66829b;border-radius:8px;background:#173957;color:white;font:bold 14px/1.2 Arial;cursor:pointer}
+#stj-start-menu button:first-child{background:#f7941d;color:#102849}
+#stj-start-menu #menu-info{font:12px/1.25 Arial;color:#c6d9eb;margin:8px 0 4px;overflow-wrap:anywhere}
+#stj-start-menu small{font:11px/1.2 Arial;color:#c6d9eb}
+#tech-journey:has(#stj-start-menu) #tj-version{display:none}
+@container (max-height:420px) and (min-width:490px){#stj-start-menu .stj-menu-actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}#stj-start-menu h1{font-size:clamp(24px,7cqw,46px)}#stj-start-menu .stj-menu-sub{margin-bottom:7px}}
+@container (max-width:380px){#stj-start-menu h1{font-size:clamp(19px,9cqw,34px)}#stj-start-menu .stj-menu-kicker{letter-spacing:1px;font-size:10px}#stj-start-menu .stj-menu-sub{font-size:12px}}
+@container (max-height:330px){#stj-start-menu h1{margin:4px 0;font-size:clamp(19px,7cqw,36px)}#stj-start-menu button{min-height:30px;padding:5px 9px;font-size:12px}#stj-start-menu .stj-menu-actions{gap:4px}#stj-start-menu .stj-menu-sub{font-size:12px;margin-bottom:5px}}
+`;document.head.append(menuStyle);
+ui.innerHTML=`<div class="stj-menu-card"><div class="stj-menu-kicker">LABORATÓRIO VIRTUAL · SENAC</div><h1>TECH <span style="color:#f7941d">JOURNEY</span></h1><p class="stj-menu-sub">Assistente de Suporte e Manutenção de Computadores</p><div class="stj-menu-actions"><button id="continue-game">Continuar como aluno</button><button id="new-game">Entrar como aluno · Novo jogo</button><button id="teacher-menu">Entrar como professor</button><button id="avatar-menu">Personalizar avatar</button><button id="credits-game">Créditos</button></div><p id="menu-info" aria-live="polite"></p><small>Versão ${APP_VERSION} · Montagem e diagnóstico 3D</small></div>`;
 
 const hud=document.createElement('div'); hud.style.cssText='position:absolute;top:12px;left:12px;right:12px;display:none;pointer-events:none'; hud.innerHTML='<div style="display:inline-block;background:#102849e8;border:2px solid #f7941d;padding:12px;border-radius:8px"><b>MISSÃO 01</b><br><span id="tj-mission">Passe pela portaria, diga bom dia ao porteiro e entre no Senac.</span></div>'; root.append(hud);
 const hint=document.createElement('div'); hint.style.cssText='position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#102849dd;padding:8px 12px;border-radius:6px;display:none;text-align:center'; hint.textContent=(mobile?'Joystick: andar · OK: interagir':'WASD / setas: andar · E: interagir'); root.append(hint);

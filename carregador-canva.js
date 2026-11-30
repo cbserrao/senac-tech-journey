@@ -1,7 +1,7 @@
-/* Senac Tech Journey v4.5.0 — carregador experimental para Canva Code. */
+/* Senac Tech Journey v4.5.1 — carregador experimental para Canva Code. */
 (function(){'use strict';
  const base='https://senac-tech-journey.onrender.com/';
- const version='4.5.0';
+ const version='4.5.1';
  if(window.STJCanvaReady)return;
  window.STJConfig=Object.freeze({apiBase:base,assetBase:base,embedded:true});
  const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#102849;color:white;display:grid;place-content:center;text-align:center;padding:24px;font:16px Arial';document.body.append(status);
@@ -15,7 +15,9 @@
    if(!window.THREE||String(window.THREE.REVISION)!=='160')throw Error('Three.js versão 160 necessária');
    for(const file of ['cenario.js','acessibilidade.js','audio.js','multiplayer.js','simulador.js']){show('Carregando '+file+'…');await load(base+file+'?v='+version);}
    const game=document.getElementById('tech-journey');if(!game||!game.querySelector('canvas')||!window.STJMulti||!window.STJAudio)throw Error('Inicialização incompleta do simulador');
-   document.body.style.margin='0';status.remove();
+   // Limita a rolagem do documento do jogo, sem interferir nos painéis internos.
+   const viewportStyle=document.createElement('style');viewportStyle.textContent=`html:has(#tech-journey:not([hidden])){overflow:hidden!important;height:100%!important}body:has(#tech-journey:not([hidden])){overflow:hidden!important;margin:0!important;height:100%!important;min-height:0!important}#tech-journey{box-sizing:border-box}`;document.head.append(viewportStyle);
+   status.remove();window.dispatchEvent(new Event('resize'));
    window.dispatchEvent(new CustomEvent('stj-canva-ready',{detail:{version}}));
    return game;
   }catch(e){show('Não foi possível iniciar o jogo. '+e.message+' — confira o Console (F12). Recarregue a página para tentar novamente.');window.dispatchEvent(new CustomEvent('stj-canva-error',{detail:String(e)}));throw e;}
