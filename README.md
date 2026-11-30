@@ -188,3 +188,9 @@ Permite requisições de https://senac-rr.my.canva.site em /health e /api/, incl
 - Título com span inline obrigatório para evitar estilos externos.
 - A página externa do Canva e seu rodapé não podem ser controlados pelo documento interno; se fullscreen for bloqueado, utilize o acesso direto ao Render.
 - Não altera CORS nem dados de turma.
+
+## v4.6.0 — acesso direto e tela cheia
+Portal Canva: aponte os três botões para https://cbserrao.github.io/senac-tech-journey/ sem iframe ou carregador externo. O GitHub Pages usa a API do Render; o servidor autoriza explicitamente a origem https://cbserrao.github.io. Acesso direto pelo Render e servidor local preservados. Ao escolher novo jogo, continuar ou professor, o clique solicita Fullscreen; ESC sai, F alterna. Se negado, use F11. Botão Portal retorna ao Canva. O perfil continua sendo escolhido no jogo. Não publique turmas.json nem chaves. O plano gratuito não garante persistência.
+
+## v4.6.1
+Menu inicial redesenhado com logotipo tipográfico SENAC TECH JOURNEY, painel translúcido, ícones SVG, realces azul e laranja e layout responsivo. Mantidos os manipuladores originais e a cena 3D ao fundo.

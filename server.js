@@ -5,6 +5,7 @@ const cloud=process.env.NODE_ENV==='production';
 if(cloud&&(!process.env.TEACHER_KEY||process.env.TEACHER_KEY.length<24))throw Error('Configure TEACHER_KEY com pelo menos 24 caracteres aleatórios');
 if(cloud&&!process.env.DATA_DIR)throw Error('Configure DATA_DIR em disco persistente');
 const allowedOrigins=new Set((process.env.CANVA_ORIGINS||'https://senac-rr.my.canva.site').split(',').map(x=>x.trim()).filter(x=>/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(x)));
+allowedOrigins.add('https://cbserrao.github.io');
 const attempts=new Map();
 function limited(req,route){const now=Date.now(),ip=process.env.RENDER==='true'?String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').at(-1).trim():req.socket.remoteAddress;const k=ip+'|'+route;let a=attempts.get(k);if(!a||now-a.start>60000){a={start:now,count:0};attempts.set(k,a);}return ++a.count>(route==='join'?120:15);}
 setInterval(()=>{for(const [k,v] of attempts)if(Date.now()-v.start>60000)attempts.delete(k);},60000).unref();
