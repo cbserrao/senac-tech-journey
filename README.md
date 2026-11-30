@@ -97,3 +97,6 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 
 ## v3.3.0
 - Atividade 4.4: configuração IPv4 manual e DHCP simulado, quatro PCs, detecção de conflitos, terminal e animação de pacotes. Conclusão após configuração válida e ping ao gateway em cada PC.
+
+## v3.4.0
+Oito chamados de diagnóstico de redes, bancada 3D, comandos simulados, correções e relatório individual salvo.
