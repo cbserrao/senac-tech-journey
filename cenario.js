@@ -426,6 +426,37 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   box(14.8,.43,.32,16,4.25,20.2,facadeOrange,exterior);
   for(const x of [10,12,14,16,18,20,22])shrub(x,23.2,.75);
 
+  // Sesclin: volume ornamental atrás do Senac, fora dos limites jogáveis.
+  const clinic=new T.Group();clinic.userData.exteriorOnly=true;scene.add(clinic);
+  const cb=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c,clinic);
+  const cx=-3, cz=-30, cyan=0x399eb4, deep=0x205d89, pale=0xd8dedd;
+  cb(31,.12,19,cx,.03,cz,0x9bb18a);
+  cb(27,7.8,11,cx,3.9,cz-1,0x63b2c0);
+  cb(27.5,.3,11.5,cx,7.95,cz-1,deep);
+  // Torre frontal alta com moldura ciano e painel central recuado.
+  cb(10,11.5,5,cx+7,5.75,cz+4,pale);
+  cb(.85,11.8,5.4,cx+1.9,5.9,cz+4,cyan);
+  cb(.85,11.8,5.4,cx+12.1,5.9,cz+4,cyan);
+  cb(11,.85,5.5,cx+7,11.45,cz+4,cyan);
+  cb(3.2,10.9,.4,cx+10,5.45,cz+6.7,cyan);
+  const column=new T.Mesh(new T.CylinderGeometry(.78,.78,9.3,16),new T.MeshPhongMaterial({color:0xa7bcc1}));column.position.set(cx+5.4,4.65,cz+6.8);clinic.add(column);
+  for(let y=.35;y<9.3;y+=.38)cb(1.58,.035,.06,cx+5.4,y,cz+7.59,0x7e969f);
+  for(const x of [cx+3.2,cx+7.6])for(const y of [2.4,4.7,7]){cb(1.15,1.25,.12,x,y,cz+6.54,0x29495b);cb(.06,1.25,.14,x,y,cz+6.63,pale);}
+  for(let x=cx-12;x<cx+1;x+=2.6){cb(2.1,5.4,.11,x,4.4,cz+4.56,0x397b96);cb(.17,7.4,.25,x-1.15,3.7,cz+4.67,deep);for(let y=2;y<7;y+=.65)cb(2.1,.035,.13,x,y,cz+4.63,0x8bb9c6);}
+  function clinicLabel(txt,x,y,z,w,h,bg){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle='#ffffff';g.font='bold 76px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,64,490);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));m.position.set(x,y,z);clinic.add(m);}
+  clinicLabel('SesClin',cx+10,9.6,cz+6.94,3.1,.9,'#399eb4');
+  clinicLabel('Sesc • Saúde',cx+10,8.65,cz+6.94,3.1,.55,'#399eb4');
+  clinicLabel('Sesc  Senac',cx+3.6,8.8,cz+6.56,2.4,.65,'#205d89');
+  // Jardim, passeio, guarita fechada e grades sem ações ou portas funcionais.
+  cb(31,.09,2,cx,.10,cz+9,0xc5c6c1);
+  cb(31,.36,.22,cx,.18,cz+8,0xdce1dd);
+  for(let x=cx-15;x<=cx+15;x+=2.5){cb(.22,1.7,.22,x,.85,cz+8,pale);}
+  for(let x=cx-15;x<cx+15;x+=.23)cb(.055,1.25,.07,x,.95,cz+8,deep);
+  for(const y of [.55,1.48])cb(30,.06,.08,cx,y,cz+8,deep);
+  for(let x=cx-13;x<cx+14;x+=1.6){cb(1,.45,.65,x,.25,cz+7.3,0x4a8550);cb(.7,.34,.55,x,.58,cz+7.3,0x6fa567);}
+  cb(2.5,2.7,2.4,cx+14,1.35,cz+6,cyan);cb(2.7,.18,2.6,cx+14,2.79,cz+6,deep);cb(1.4,.8,.09,cx+14,1.85,cz+7.23,0x29495b);
+  addCollider(cx,cz-1,27,11);addCollider(cx+7,cz+4,11,5.5);addCollider(cx,cz+8,31,.25);
+
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
   // Visão por cômodo: geometria visual separada das colisões.

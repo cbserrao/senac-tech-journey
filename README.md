@@ -134,3 +134,6 @@ Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo
 ## v4.1.3
 - Fechamentos com colisão na entrada lateral e fundos; corredor de acesso pela portaria.
 - Camisas e calças separadas (6 estilos de calça); acessórios por grupos combináveis, com migração do perfil anterior e sincronização no servidor.
+
+## v4.1.4
+- SesClin ornamental atrás do Senac, fora dos limites de movimentação, com fachada ciano, torre, janelas, jardim e grades. Sem ações ou missões.
