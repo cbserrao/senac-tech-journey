@@ -194,3 +194,7 @@ Portal Canva: aponte os três botões para https://cbserrao.github.io/senac-tech
 
 ## v4.6.1
 Menu inicial redesenhado com logotipo tipográfico SENAC TECH JOURNEY, painel translúcido, ícones SVG, realces azul e laranja e layout responsivo. Mantidos os manipuladores originais e a cena 3D ao fundo.
+
+
+## v4.6.2 — Acesso do professor
+Opção voluntária para lembrar nome e chave após uma operação administrativa autorizada. Os dados ficam no localStorage do navegador, em texto legível por scripts da mesma origem. Use somente em computador pessoal; não ative em computadores compartilhados. O botão Esquecer chave salva apaga o registro local. A chave continua sendo validada pelo servidor; não é incluída no código público.
