@@ -83,40 +83,71 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     return body;
   }
 
-  function pavilion(x,z){
-    const base=new T.Mesh(new T.CylinderGeometry(3.2,3.2,4.2,16), new T.MeshLambertMaterial({color:white}));
-    base.position.set(x,2.1,z); scene.add(base); addCollider(x,z,6.1,6.1);
-    const ring=new T.Mesh(new T.CylinderGeometry(3.35,3.35,.35,16), new T.MeshLambertMaterial({color:orange})); ring.position.set(x,4.22,z); scene.add(ring);
-    const dome=new T.Mesh(new T.SphereGeometry(3.1,16,8,0,Math.PI*2,0,Math.PI/2), new T.MeshLambertMaterial({color:0x205a92,flatShading:true})); dome.scale.y=.7; dome.position.set(x,4.35,z); scene.add(dome);
-    for(let a=0;a<4;a++){
-      const angle=a*Math.PI/4;
-      for(let j=0;j<12;j++){
-        const t0=j*Math.PI/12, t1=(j+1)*Math.PI/12;
-        const v=t=>new T.Vector3(x+3.12*Math.cos(t)*Math.cos(angle),4.35+2.1*Math.sin(t),z+3.12*Math.cos(t)*Math.sin(angle));
-        const p=v(t0), q=v(t1), mid=p.clone().add(q).multiplyScalar(.5);
-        const rib=box(.2,p.distanceTo(q)+.03,.22,mid.x,mid.y,mid.z,orange); rib.quaternion.setFromUnitVectors(new T.Vector3(0,1,0), q.clone().sub(p).normalize());
-      }
+  // Fachada modular inspirada nas coberturas radiais do Senac Roraima.
+  const facadeOrange=0xe98a48, facadeBlue=0x173e78;
+  const exterior=new T.Group(); exterior.userData.exteriorOnly=true; scene.add(exterior);
+  function domeModule(parent,x,z,y,rx,rz,height){
+    const ring=new T.Mesh(new T.CylinderGeometry(1,1,.46,20),new T.MeshPhongMaterial({color:facadeOrange}));ring.scale.set(rx+.12,1,rz+.12);ring.position.set(x,y,z);parent.add(ring);
+    const cap=new T.Mesh(new T.SphereGeometry(1,24,8,0,Math.PI*2,0,Math.PI/2),new T.MeshPhongMaterial({color:0x315b81,flatShading:true,shininess:45}));cap.scale.set(rx,height,rz);cap.position.set(x,y+.22,z);parent.add(cap);
+    // Arcos em quatro direções e travessas inclinadas, como na referência aérea.
+    for(let a=0;a<4;a++)for(let j=0;j<12;j++){
+      const angle=a*Math.PI/4;const v=t=>new T.Vector3(x+rx*Math.cos(t)*Math.cos(angle),y+.25+height*Math.sin(t),z+rz*Math.cos(t)*Math.sin(angle));
+      const u=v(j*Math.PI/12),v2=v((j+1)*Math.PI/12),mid=u.clone().add(v2).multiplyScalar(.5);
+      const rib=box(.19,u.distanceTo(v2)+.025,.19,mid.x,mid.y,mid.z,facadeOrange,parent);rib.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v2.clone().sub(u).normalize());
     }
-    for(let a=0;a<8;a++){ const ang=a*Math.PI/4; const win=box(.92,1.35,.08, x+3.15*Math.sin(ang),2.2,z+3.15*Math.cos(ang),0x7faab9); win.rotation.y=ang; }
+    for(let a=0;a<8;a++){const angle=a*Math.PI/4+Math.PI/8;const u=new T.Vector3(x+rx*Math.cos(angle),y+.24,z+rz*Math.sin(angle));const v=new T.Vector3(x+rx*.39*Math.cos(angle),y+.25+height*.92,z+rz*.39*Math.sin(angle));const mid=u.clone().add(v).multiplyScalar(.5);const rib=box(.12,u.distanceTo(v),.12,mid.x,mid.y,mid.z,0xefaa72,parent);rib.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().sub(u).normalize());}
+  }
+  function pavilion(x,z){
+    const group=new T.Group();exterior.add(group);
+    const base=new T.Mesh(new T.CylinderGeometry(3.2,3.2,4.2,20),new T.MeshPhongMaterial({color:white}));base.position.set(x,2.1,z);group.add(base);addCollider(x,z,6.1,6.1);
+    domeModule(group,x,z,4.35,3.28,3.28,2.05);
+    for(let a=0;a<8;a++){const ang=a*Math.PI/4;const win=box(1.45,1.65,.10,x+3.18*Math.sin(ang),2.25,z+3.18*Math.cos(ang),0x243f5a,group);win.rotation.y=ang;const frame=box(.065,1.65,.13,win.position.x,2.25,win.position.z,white,group);frame.rotation.y=ang;}
   }
 
-  // Terreno e rua
-  box(110,.22,96,0,-.15,0,0x70985a);
-  box(110,.14,10,0,-.02,34,0x555d66);
-  box(110,.08,2.4,0,.02,28.2,0xbab9b5);
-  for(let x=-50;x<50;x+=5) box(2.1,.02,.14,x,.06,34,0xf3ecd0);
+  // Avenida, canteiro central, calçada e recuo para o estacionamento.
+  box(110,.22,112,0,-.15,5,0x70985a);
+  box(110,.14,11,0,-.02,44,0x50565c);
+  box(110,.08,2.0,0,.02,38.8,0xbab9b5);
+  box(110,.10,.85,0,.055,44,0x6c9350);
+  for(const z of [41.2,46.8])for(let x=-50;x<50;x+=5)box(2.2,.02,.10,x,.061,z,0xf3ecd0);
+  for(const z of [43.48,44.52])box(110,.045,.12,0,.073,z,0xd0cec4);
 
-  // Cercas
-  for(const s of [-1,1]) for(let x=3;x<=50;x+=2.4){ box(.12,1.55,.12,s*x,.78,27.4,gray); if(x<49) box(2.18,.07,.07,s*(x+1.2),1.2,27.4,white); }
-
-  // Caminho externo e cobertura
+  // Grade azul com pilares claros; acesso de pedestres e acesso de veículos separados.
+  for(let x=-35;x<35;x+=2.4){if((x>-24.5&&x<-17)||(x>-4&&x<3))continue;
+    box(.24,1.7,.24,x,.85,37.7,white);box(.30,.10,.30,x,1.75,37.7,0xbcc6cd);
+    for(const y of [.24,1.32])box(2.14,.085,.10,x+1.2,y,37.7,facadeBlue);
+    for(let k=1;k<=11;k++)box(.055,1.45,.075,x+k*.19,.81,37.7,facadeBlue);
+    addCollider(x+1.1,37.7,2.2,.16);
+  }
+  // Entrada principal: pórtico azul, faixa laranja e passeio até a portaria existente.
+  tile(4.6,12,0,32.5,0xdedcd4);
+  for(const side of [-1,1]){solid(.48,4.6,.65,side*2.55,2.3,27.1,facadeBlue);box(.62,.20,.78,side*2.55,.12,27.1,0xc1c5c7);}
+  box(5.65,.95,.9,0,4.62,27.1,facadeBlue);box(5.75,.14,.95,0,5.16,27.1,facadeOrange);
+  sign('Senac',0,4.64,27.58,4.9,.86);
   tile(3.8,20,0,17.5,0xe7e1cf);
-  for(let z=9;z<=25;z+=4){ for(const s of [-1,1]) box(.18,4.2,.18,s*2.15,2.1,z,white); box(4.7,.22,3.6,0,4.26,z,blue); }
-  box(5.2,.7,.4,0,4.45,26.9,blue); sign('SENAC',0,4.46,27.11,4.4,.72);
+  for(let z=9;z<=25;z+=4){for(const side of [-1,1])box(.18,4.2,.18,side*2.15,2.1,z,white);box(4.7,.22,3.6,0,4.26,z,blue);}
 
-  // Árvores e paisagismo melhorados
-  [[-7,22,0],[7,22,1],[-9,15,1],[9,15,0],[-10,8,0],[10,8,1],[16,18,0]].forEach(v=>tree(v[0],v[1],v[2]));
-  [[-4,24],[4,24],[-12,25],[13,11],[18,22]].forEach(v=>shrub(v[0],v[1],.95));
+  // Estacionamento à esquerda de quem chega pela avenida, com vagas e corredor livre.
+  const parking=new T.Group();parking.userData.exteriorOnly=true;scene.add(parking);
+  box(22,.085,13,-22,.055,30.9,0x60676d,parking);
+  box(22,.12,.18,-22,.09,24.48,0xc9c9c2,parking);
+  for(const x of [-31.5,-28.5,-25.5,-22.5,-19.5,-16.5,-13.5]){box(.075,.02,4.8,x,.112,27.35,0xe9e8dc,parking);}
+  box(18,.02,.085,-22.5,.112,29.75,0xe9e8dc,parking);
+  for(const x of [-30,-27,-24,-21,-18,-15])box(1.7,.11,.24,x,.14,25.12,0xbcc1bc,parking);
+  function car(x,z,color){const g=new T.Group();g.position.set(x,0,z);parking.add(g);
+    box(1.65,.55,3.7,0,.53,0,color,g);box(1.55,.13,3.62,0,.31,0,0x222d35,g);
+    box(1.45,.55,1.94,0,1.02,-.18,0x233b50,g);box(1.48,.12,1.8,0,1.34,-.23,color,g);
+    for(const a of [-1,1]){box(.07,.37,1.75,a*.74,1.02,-.18,0x547489,g);box(.09,.36,.08,a*.76,1.02,-.25,color,g);box(.12,.13,.26,a*.91,.94,.51,color,g);for(const b of [-1,1]){const wheel=new T.Mesh(new T.CylinderGeometry(.32,.32,.21,12),new T.MeshPhongMaterial({color:0x1a2025}));wheel.rotation.z=Math.PI/2;wheel.position.set(a*.83,.33,b*1.17);g.add(wheel);const rim=new T.Mesh(new T.CylinderGeometry(.16,.16,.23,12),new T.MeshPhongMaterial({color:0xaab2ba}));rim.rotation.z=Math.PI/2;rim.position.copy(wheel.position);g.add(rim);}box(.38,.16,.08,a*.51,.57,1.86,0xf4f5de,g);box(.31,.14,.08,a*.55,.55,-1.86,0xa63232,g);}
+    box(.52,.15,.08,0,.46,1.88,0xe0e2e3,g);addCollider(x,z,1.85,3.85);
+  }
+  [[-30,27.35,0xe0e4e6],[-27,27.35,0x26333c],[-21,27.35,0xa72f32],[-15,27.35,0xb7bec6]].forEach(v=>car(...v));
+  // Cobertura parcial de vagas, deixando o restante da área aberta para visualização.
+  for(const x of [-32.4,-24.6])for(const z of [24.8,29.8])box(.14,2.8,.14,x,1.4,z,0xd8dce0,parking);
+  const shade=new T.Group();shade.position.set(-28.5,2.88,27.3);parking.add(shade);
+  for(const side of [-1,1]){const panel=box(8.1,.09,2.8,0,.22,side*1.34,0xe5e7e8,shade);panel.rotation.x=side*.16;}
+  const parkingSign=sign('ESTACIONAMENTO',-22,2.4,36.8,5.6,.65);parkingSign.userData.exteriorOnly=true;
+  [[-7,22,0],[7,22,1],[-9,15,1],[9,15,0],[-10,8,0],[10,8,1],[16,18,0],[29,30,1],[-10,32,0]].forEach(v=>tree(v[0],v[1],v[2]));
+  [[-4,24],[4,24],[-12,25],[13,11],[18,22],[9,35],[26,35]].forEach(v=>shrub(v[0],v[1],.95));
 
   // Guarita/portaria
   tile(4.5,4,-5.9,23,0xe1ddd0);
@@ -129,6 +160,13 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   sign('PORTARIA',-5.9,4.15,25.11,2.8,.46);
   marbleDesk(1.35,.95,.7,-5.65,.5,23.2); deskMonitor(-5.65,.5,23.35);
 
+  // Fechamento do acesso lateral entre a fachada de TI e a guarita.
+  solid(7.0,3.2,.26,-11.65,1.6,23.1,white);
+  // Corredor protegido: somente o portão central permite chegar à recepção pela frente.
+  solid(.24,3.2,13.2,-2.35,1.6,14.6,white);
+  solid(.24,3.2,13.2,2.35,1.6,14.6,white);
+  solid(1.15,3.2,.24,-1.78,1.6,21.2,white);
+  solid(1.15,3.2,.24,1.78,1.6,21.2,white);
   // Portão/cancela
   for(const s of [-1,1]){ const g=new T.Group(); g.position.set(s*.55,0,21.2); scene.add(g); box(1.05,2.4,.08,0,1.3,0,0xd3d8dc,g); box(.07,2.48,.1,0.5,1.3,0,gray,g); box(.07,2.48,.1,-0.5,1.3,0,gray,g); gate.leaves.push(g); }
   box(2.6,.18,.26,0,2.56,21.2,blue);
@@ -147,6 +185,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   box(.24,1.0,5.5,-9,5.0,4.45,white);
   solid(.24,recH,.8,-9,recH/2,7.6,white);
   box(.24,1.1,3.4,-9,4.95,0,white);
+  solid(.24,recH,.55,-9,recH/2,-1.85,white);
   // Lado direito volta a ser fechado, preservando a sala envidraçada.
   solid(.24,recH,14,9,recH/2,-1,white);
   solid(.24,recH,3.5,9,recH/2,6.25,white);
@@ -174,7 +213,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     doorFrames.push({z,leaves,open:0,baseX,openDist,blockHalf:1.72});
   }
   doubleDoor(8,'ATENDIMENTO');
-  doubleDoor(-8,'');
+  // Fecha a antiga saída externa dos fundos da recepção.
+  solid(4.4,recH,.24,0,recH/2,-8,white);
 
   // Balcões e objetos
   marbleDesk(3.8,1.08,1.05,-5.2,.56,-2.2); deskMonitor(-5.2,1.18,-1.95);
@@ -189,6 +229,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   solid(7,recH,.2,12.6,recH/2,7.2,white); solid(.2,recH,5.3,16.1,recH/2,4.55,white);
   // Corredor da recepção para a cantina e sala de TI, agora no lado esquerdo do atendimento.
   tile(10.4,4.6,-14,0); for(const z of [-2.3,2.3]) solid(10.4,4.5,.18,-14,2.25,z,white);
+  // Fecha as frestas laterais na junção do corredor com o pátio, sem bloquear a circulação interna.
+  for(const z of [-2.55,2.55])solid(.24,4.5,.62,-19,2.25,z,white);
   // Pátio central e dois caminhos contornando a cantina.
   tile(15,14,-26.5,0,0xded9cf);
   for(let x=-33.5;x<-19;x++) for(let z=-6.5;z<7;z++) box(.97,.018,.97,x,.074,z,(Math.floor(x+z)%2)?0xe5e2d9:0xd9d8cf);
@@ -366,18 +408,23 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
 
   for(const x of [-20,-12,12,20]) for(const z of [-11,-3,9,17]){ if(x<0) continue; pavilion(x,z); }
 
-  const roof = new T.Group(); scene.add(roof);
-  const cap = new T.Mesh(new T.SphereGeometry(1,20,8,0,Math.PI*2,0,Math.PI/2), new T.MeshLambertMaterial({color:0x205a92,flatShading:true}));
-  cap.scale.set(9.3,3.2,8.3); cap.position.y=5.8; roof.add(cap);
-  for(let a=0;a<4;a++){
-    const angle=a*Math.PI/4;
-    for(let j=0;j<12;j++){
-      const t0=j*Math.PI/12, t1=(j+1)*Math.PI/12;
-      const v=t=>new T.Vector3(9.2*Math.cos(t)*Math.cos(angle),5.8+3.25*Math.sin(t),8.2*Math.cos(t)*Math.sin(angle));
-      const p=v(t0), q=v(t1), m=p.clone().add(q).multiplyScalar(.5);
-      const rib=box(.23,p.distanceTo(q)+.05,.23,m.x,m.y,m.z,orange,roof); rib.quaternion.setFromUnitVectors(new T.Vector3(0,1,0), q.clone().sub(p).normalize());
-    }
+  const roof=new T.Group();roof.userData.exteriorOnly=true;scene.add(roof);
+  // Volumes repetidos sobre os ambientes já existentes. Não alteram as colisões internas.
+  for(const x of [-31.8,-25,-18.2])for(const z of [11,19])domeModule(roof,x,z,5.03,3.45,4.05,2.12);
+  for(const x of [-31,-24])domeModule(roof,x,-12,4.9,3.5,4.6,2.0);
+  for(const x of [-4.5,4.5])for(const z of [-4,4])domeModule(roof,x,z,5.8,4.55,4.05,2.45);
+  // Faixa contínua e caixilhos na fachada frontal do laboratório de TI.
+  box(20.25,.52,.35,-25,4.95,23.28,facadeOrange,exterior);
+  box(20.05,.28,.20,-25,.28,23.26,facadeBlue,exterior);
+  for(const x of [-32.7,-29.6,-26.5,-23.4,-20.3,-17.2]){
+    box(1.75,1.85,.13,x,2.8,23.26,0xc8d0d1,exterior);
+    box(1.54,1.62,.09,x,2.8,23.35,0x264863,exterior);
+    for(const dx of [-.28,.28])box(.065,1.66,.11,x+dx,2.8,23.42,white,exterior);
+    box(1.6,.07,.11,x,2.8,23.42,white,exterior);
   }
+  // Ala direita com faixa laranja sobre as janelas e jardim junto à grade.
+  box(14.8,.43,.32,16,4.25,20.2,facadeOrange,exterior);
+  for(const x of [10,12,14,16,18,20,22])shrub(x,23.2,.75);
 
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
@@ -408,7 +455,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(const {l,zone,power} of localLights){l.intensity=zone===activeRegion?power*(activeRegion==='outside'?1:.65):0;l.visible=zone===activeRegion;}
     for(const v of visual){
       const {o,bounds,center,size,memberships,materials}=v;
-      if(o===roof||corridorRoofs.includes(o)){if(inside)o.visible=false;continue;}
+      if(o.userData.exteriorOnly){o.visible=!inside;continue;}
+      if(corridorRoofs.includes(o)){if(inside)o.visible=false;continue;}
       if(o.userData.lightFixture){o.visible=o.userData.lightFixture===activeRegion;continue;}
       if(o.userData && o.userData.alwaysVisible){ o.visible=true; if(camera)o.quaternion.copy(camera.quaternion); o.material.depthTest=false; o.material.depthWrite=false; o.renderOrder=100; continue; }
       const isTIDoor=tiLeaves.includes(o);

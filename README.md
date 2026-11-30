@@ -124,3 +124,13 @@ Editor de avatar com categorias, miniaturas vetoriais, paletas, preview 3D com r
 
 ## v4.1.1
 Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo nenhum). Miniaturas individuais por categoria. Servidor e cliente aceitam os mesmos identificadores.
+
+
+## v4.1.2 — Fachada Senac Roraima
+- Fachada modular com arcos laranja, entrada azul, estacionamento à esquerda e avenida.
+- Estacionamento com vagas, veículos e cobertura parcial. Limite frontal ampliado e sincronizado no servidor.
+- Reconstrução artística baseada nas referências; não é uma planta arquitetônica.
+
+## v4.1.3
+- Fechamentos com colisão na entrada lateral e fundos; corredor de acesso pela portaria.
+- Camisas e calças separadas (6 estilos de calça); acessórios por grupos combináveis, com migração do perfil anterior e sincronização no servidor.
