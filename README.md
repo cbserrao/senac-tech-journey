@@ -137,3 +137,7 @@ Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo
 
 ## v4.1.4
 - SesClin ornamental atrás do Senac, fora dos limites de movimentação, com fachada ciano, torre, janelas, jardim e grades. Sem ações ou missões.
+
+
+## v4.1.5 — Entorno urbano
+- Comércios, imóveis, obra, farmácia e cruzamento decorativos. Posicionamento artístico baseado nas referências, sem acesso ou missões. Limites multiplayer preservados.
