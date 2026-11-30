@@ -458,7 +458,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(let x=cx-13;x<cx+14;x+=1.6){cb(1,.45,.65,x,.25,cz+7.3,0x4a8550);cb(.7,.34,.55,x,.58,cz+7.3,0x6fa567);}
   cb(2.5,2.7,2.4,cx+14,1.35,cz+6,cyan);cb(2.7,.18,2.6,cx+14,2.79,cz+6,deep);cb(1.4,.8,.09,cx+14,1.85,cz+7.23,0x29495b);
   // Rotate facade toward the side street (+X) and posiciona o SesClin ao lado do Senac, voltado para a rua lateral.
-  const clinicWorld = { x: 52, z: 12 };
+  const clinicWorld = { x: 59, z: 17 };
   clinic.rotation.y=Math.PI/2;
   clinic.position.set(clinicWorld.x,0,clinicWorld.z);
   const clinicCollider=(x,z,w,d)=>addCollider(clinicWorld.x + (z-cz), clinicWorld.z - (x-cx), d, w);

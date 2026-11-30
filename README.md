@@ -155,3 +155,9 @@ Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo
 ## v4.1.8
 - Removida a árvore que invadia visualmente a rua lateral do Senac.
 - SesClin reposicionado ao longo da rua lateral, com fachada voltada para a via e presença visual mais próxima da referência.
+
+
+## v4.1.9
+- Reposicionado o prédio do SesClin para não invadir visualmente a área do Senac.
+- Mantida a rua lateral com melhor separação entre os dois prédios.
+- Árvore da rua lateral permanece removida.
