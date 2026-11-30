@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v4.5.1';
+const APP_VERSION='v4.5.2';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -155,7 +155,8 @@ const menuStyle=document.createElement('style');menuStyle.textContent=`
 #stj-start-menu{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(110deg,#081a32fa 12%,#102849e8 50%,#10284955);padding:40px 16px 12px;overflow:auto;box-sizing:border-box;container-type:size;touch-action:pan-y}
 #stj-start-menu .stj-menu-card{width:min(620px,100%);min-width:0;text-align:left;box-sizing:border-box;margin:auto}
 #stj-start-menu .stj-menu-kicker{color:#ffae48;font:bold 12px Arial;letter-spacing:2px}
-#stj-start-menu h1{font:bold clamp(24px,9cqw,64px)/1.04 Arial,sans-serif;white-space:nowrap;margin:8px 0;letter-spacing:-.035em;color:white}
+#stj-start-menu h1{font:bold clamp(24px,9cqw,64px)/1.04 Arial,sans-serif;white-space:nowrap!important;display:block!important;width:auto!important;max-width:none!important;margin:8px 0;letter-spacing:-.035em;color:white}
+#stj-start-menu h1 span{display:inline!important;white-space:nowrap!important;font:inherit!important} 
 #stj-start-menu .stj-menu-sub{color:#c6d9eb;font:15px/1.25 Arial;margin:0 0 12px}
 #stj-start-menu .stj-menu-actions{display:grid;gap:6px;width:min(400px,100%)}
 #stj-start-menu button{box-sizing:border-box;width:100%;min-height:36px;padding:8px 13px;text-align:left;border:1px solid #66829b;border-radius:8px;background:#173957;color:white;font:bold 14px/1.2 Arial;cursor:pointer}
@@ -169,6 +170,13 @@ const menuStyle=document.createElement('style');menuStyle.textContent=`
 `;document.head.append(menuStyle);
 ui.innerHTML=`<div class="stj-menu-card"><div class="stj-menu-kicker">LABORATÓRIO VIRTUAL · SENAC</div><h1>TECH <span style="color:#f7941d">JOURNEY</span></h1><p class="stj-menu-sub">Assistente de Suporte e Manutenção de Computadores</p><div class="stj-menu-actions"><button id="continue-game">Continuar como aluno</button><button id="new-game">Entrar como aluno · Novo jogo</button><button id="teacher-menu">Entrar como professor</button><button id="avatar-menu">Personalizar avatar</button><button id="credits-game">Créditos</button></div><p id="menu-info" aria-live="polite"></p><small>Versão ${APP_VERSION} · Montagem e diagnóstico 3D</small></div>`;
 
+// Fullscreen requires an explicit user gesture and permission from the embedding host.
+const fullBtn=document.createElement('button');fullBtn.type='button';fullBtn.textContent='⛶ Tela cheia';fullBtn.setAttribute('aria-label','Alternar tela cheia');fullBtn.style.cssText='position:absolute;z-index:80;bottom:12px;right:12px;background:#102849;color:white;border:1px solid #f7941d;border-radius:8px;padding:8px 12px;font:600 13px Arial;cursor:pointer;max-width:45%';root.append(fullBtn);
+const fullNotice=document.createElement('div');fullNotice.setAttribute('role','status');fullNotice.style.cssText='position:absolute;z-index:81;bottom:55px;right:12px;max-width:min(340px,85%);background:#102849;color:white;padding:10px;border:1px solid #f7941d;border-radius:8px;font:13px Arial;display:none';root.append(fullNotice);let fullTimer;
+function fullMessage(text){fullNotice.textContent=text;fullNotice.style.display='block';clearTimeout(fullTimer);fullTimer=setTimeout(()=>fullNotice.style.display='none',9000);}
+async function toggleFullscreen(){try{if(document.fullscreenElement){await document.exitFullscreen();}else{if(!document.fullscreenEnabled||!document.documentElement.requestFullscreen)throw Error('Tela cheia não autorizada');await document.documentElement.requestFullscreen();}}catch(e){fullMessage('O navegador ou o Canva não autorizou a tela cheia. Para jogar sem o contêiner do Canva, abra o simulador diretamente no Render.');}}
+fullBtn.onclick=toggleFullscreen;document.addEventListener('fullscreenchange',()=>{fullBtn.textContent=document.fullscreenElement?'⛶ Sair da tela cheia':'⛶ Tela cheia';resize();});
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!state.dialog&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')&&!e.target?.isContentEditable){e.preventDefault();toggleFullscreen();}});
 const hud=document.createElement('div'); hud.style.cssText='position:absolute;top:12px;left:12px;right:12px;display:none;pointer-events:none'; hud.innerHTML='<div style="display:inline-block;background:#102849e8;border:2px solid #f7941d;padding:12px;border-radius:8px"><b>MISSÃO 01</b><br><span id="tj-mission">Passe pela portaria, diga bom dia ao porteiro e entre no Senac.</span></div>'; root.append(hud);
 const hint=document.createElement('div'); hint.style.cssText='position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#102849dd;padding:8px 12px;border-radius:6px;display:none;text-align:center'; hint.textContent=(mobile?'Joystick: andar · OK: interagir':'WASD / setas: andar · E: interagir'); root.append(hint);
 

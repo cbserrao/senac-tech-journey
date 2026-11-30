@@ -181,3 +181,10 @@ Permite requisições de https://senac-rr.my.canva.site em /health e /api/, incl
 - Título TECH JOURNEY em uma linha, botões compactos e adaptação ao tamanho real do menu.
 - Rolagem do documento interno limitada durante o jogo incorporado; painéis internos mantêm rolagem. O documento pai do Canva controla sua própria altura e não pode ser redimensionado diretamente pelo jogo.
 - O carregador anterior com query v=4.5.0 continua apontando ao mesmo arquivo no Render (Cache-Control: no-cache). Não é necessário republicar o Canva para esta atualização.
+
+
+## v4.5.2
+- Botão Tela cheia e atalho F, mediante permissão do navegador e do Canva.
+- Título com span inline obrigatório para evitar estilos externos.
+- A página externa do Canva e seu rodapé não podem ser controlados pelo documento interno; se fullscreen for bloqueado, utilize o acesso direto ao Render.
+- Não altera CORS nem dados de turma.
