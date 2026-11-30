@@ -146,3 +146,7 @@ Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo
 - Câmera externa mais horizontal, com transição suave para a visão interna original por região.
 - Rua decorativa em frente ao SesClin, com calçadas e sinalização; clínica recuada para acomodar a via.
 - Limites jogáveis e multiplayer preservados.
+
+## v4.1.7
+- SesClin girado 90 graus para a rua lateral direita do Senac, com colisões reposicionadas.
+- Rua lateral conectada à avenida, com faixa de pedestres e grade de separação.

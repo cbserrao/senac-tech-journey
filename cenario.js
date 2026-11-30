@@ -113,12 +113,14 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const z of [43.48,44.52])box(110,.045,.12,0,.073,z,0xd0cec4);
 
   // Grade azul com pilares claros; acesso de pedestres e acesso de veículos separados.
-  for(let x=-35;x<35;x+=2.4){if((x>-24.5&&x<-17)||(x>-4&&x<3))continue;
+  for(let x=-35;x<35;x+=2.4){if((x>-24.5&&x<-17)||(x>-4&&x<3)||x>=26)continue;
     box(.24,1.7,.24,x,.85,37.7,white);box(.30,.10,.30,x,1.75,37.7,0xbcc6cd);
     for(const y of [.24,1.32])box(2.14,.085,.10,x+1.2,y,37.7,facadeBlue);
     for(let k=1;k<=11;k++)box(.055,1.45,.075,x+k*.19,.81,37.7,facadeBlue);
     addCollider(x+1.1,37.7,2.2,.16);
   }
+  // Grade lateral separa a instituição da nova rua.
+  for(let z=-18;z<37.7;z+=2.4){box(.24,1.7,.24,25,.85,z,white);for(const y of [.24,1.32])box(.10,.085,2.4,25,y,z+1.2,facadeBlue);for(let k=1;k<=11;k++)box(.075,1.45,.055,25,.81,z+k*.19,facadeBlue);addCollider(25,z+1.2,.16,2.4);}
   // Entrada principal: pórtico azul, faixa laranja e passeio até a portaria existente.
   tile(4.6,12,0,32.5,0xdedcd4);
   for(const side of [-1,1]){solid(.48,4.6,.65,side*2.55,2.3,27.1,facadeBlue);box(.62,.20,.78,side*2.55,.12,27.1,0xc1c5c7);}
@@ -455,19 +457,22 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const y of [.55,1.48])cb(30,.06,.08,cx,y,cz+8,deep);
   for(let x=cx-13;x<cx+14;x+=1.6){cb(1,.45,.65,x,.25,cz+7.3,0x4a8550);cb(.7,.34,.55,x,.58,cz+7.3,0x6fa567);}
   cb(2.5,2.7,2.4,cx+14,1.35,cz+6,cyan);cb(2.7,.18,2.6,cx+14,2.79,cz+6,deep);cb(1.4,.8,.09,cx+14,1.85,cz+7.23,0x29495b);
-  addCollider(cx,cz-1,27,11);addCollider(cx+7,cz+4,11,5.5);addCollider(cx,cz+8,31,.25);
+  // Rotate facade toward the side street (+X); preserve the clinic behind the school.
+  clinic.rotation.y=Math.PI/2;clinic.position.set(14-cz,0,-35+cx);
+  const clinicCollider=(x,z,w,d)=>addCollider(14+z-cz,-35-(x-cx),d,w);
+  clinicCollider(cx,cz-1,27,11);clinicCollider(cx+7,cz+4,11,5.5);clinicCollider(cx,cz+8,31,.25);
 
-  // Rua local em frente ao SesClin: entre a clínica e o fundo do Senac.
-  // A clínica foi recuada cinco unidades para acomodar a via sem invadir o laboratório.
+  // Rua lateral direita: passa pelo Senac e pela fachada do SesClin.
   const clinicRoad=new T.Group();clinicRoad.userData.exteriorOnly=true;scene.add(clinicRoad);
   const rb=(w,h,d,x,y,z,c)=>{const m=box(w,h,d,x,y,z,c,clinicRoad);m.castShadow=false;return m;};
-  rb(108,.14,7,-12,-.015,-22,0x50565c);
-  for(const z of [-26,-18]){rb(108,.10,1,-12,.025,z,0xbfc2bc);rb(108,.12,.16,-12,.04,z+(z< -22?.48:-.48),0xd7d8d0);}
-  for(let x=-58;x<40;x+=4.8)rb(2.3,.025,.10,x,.068,-22,0xf3e3a6);
-  for(const z of [-25.2,-18.8])rb(102,.02,.085,-10,.066,z,0xe4e5db);
-  // Conexão visual à rua lateral existente, sem ampliar os limites jogáveis.
-  rb(9,.14,12,-65,-.018,-19.5,0x50565c);
-  for(const x of [-17,9,29]){rb(.13,4.7,.13,x,2.35,-26.2,0x69747a);rb(.85,.12,.12,x,4.62,-25.82,0x69747a);rb(.38,.12,.45,x,4.56,-25.45,0xe2e5dd);}
+  rb(8,.14,94,31,-.015,-8,0x50565c);
+  for(const x of [26,36]){rb(1.8,.10,94,x,.025,-8,0xbfc2bc);rb(.16,.12,94,x+(x<31?.85:-.85),.04,-8,0xd7d8d0);}
+  for(let z=-52;z<37;z+=4.8)rb(.10,.025,2.3,31,.068,z,0xf3e3a6);
+  for(const x of [27.4,34.6])rb(.085,.02,90,x,.066,-9,0xe4e5db);
+  // Intersection with the main avenue, covering the median only at the junction.
+  rb(8,.12,12,31,.075,44,0x50565c);
+  for(let i=0;i<7;i++)rb(.55,.02,1.8,28+i,.145,37.6,0xf1efe2);
+  for(const z of [-47,-27,-7,13,32]){rb(.13,4.7,.13,36,2.35,z,0x69747a);rb(.85,.12,.12,35.6,4.62,z,0x69747a);rb(.38,.12,.45,35.2,4.56,z,0xe2e5dd);}
 
   // Entorno urbano decorativo, inspirado nas referências fornecidas.
   const neighborhood=new T.Group();neighborhood.userData.exteriorOnly=true;scene.add(neighborhood);
