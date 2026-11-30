@@ -154,3 +154,8 @@ Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo
 
 ## v4.2.0 — Painel do professor (base v4.1.7)
 Crie uma turma com a chave do professor. Feche a janela Turma e clique em Professor. Acompanhe presença, localização e 19 atividades, consulte notas/tempos/erros dos oito chamados de rede, exporte CSV e envie comunicados. Os dados são declarados pelo cliente, não são avaliação certificada; ficam em memória enquanto a sessão existir. Não há bloqueio remoto de atividades nem chat bidirecional nesta versão.
+
+## v4.3.0
+- Turmas persistidas em turmas.json (arquivo local não servido por HTTP); cópia a cada 5 segundos e ao encerrar normalmente. Faça backup e copie este arquivo ao atualizar.
+- Histórico e reabertura com chave atual do professor. Chat com últimas 100 mensagens. Bloqueios de atividades na interface, sem substituir pré-requisitos pedagógicos.
+- Sessão retomada na mesma aba; entrar novamente sem token cria novo registro. Não é autenticação institucional. Progresso informado pelo cliente, não avaliação segura.
