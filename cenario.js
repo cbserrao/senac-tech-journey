@@ -429,7 +429,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   // Sesclin: volume ornamental atrás do Senac, fora dos limites jogáveis.
   const clinic=new T.Group();clinic.userData.exteriorOnly=true;scene.add(clinic);
   const cb=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c,clinic);
-  const cx=-3, cz=-30, cyan=0x399eb4, deep=0x205d89, pale=0xd8dedd;
+  const cx=-3, cz=-35, cyan=0x399eb4, deep=0x205d89, pale=0xd8dedd;
   cb(31,.12,19,cx,.03,cz,0x9bb18a);
   cb(27,7.8,11,cx,3.9,cz-1,0x63b2c0);
   cb(27.5,.3,11.5,cx,7.95,cz-1,deep);
@@ -456,6 +456,18 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(let x=cx-13;x<cx+14;x+=1.6){cb(1,.45,.65,x,.25,cz+7.3,0x4a8550);cb(.7,.34,.55,x,.58,cz+7.3,0x6fa567);}
   cb(2.5,2.7,2.4,cx+14,1.35,cz+6,cyan);cb(2.7,.18,2.6,cx+14,2.79,cz+6,deep);cb(1.4,.8,.09,cx+14,1.85,cz+7.23,0x29495b);
   addCollider(cx,cz-1,27,11);addCollider(cx+7,cz+4,11,5.5);addCollider(cx,cz+8,31,.25);
+
+  // Rua local em frente ao SesClin: entre a clínica e o fundo do Senac.
+  // A clínica foi recuada cinco unidades para acomodar a via sem invadir o laboratório.
+  const clinicRoad=new T.Group();clinicRoad.userData.exteriorOnly=true;scene.add(clinicRoad);
+  const rb=(w,h,d,x,y,z,c)=>{const m=box(w,h,d,x,y,z,c,clinicRoad);m.castShadow=false;return m;};
+  rb(108,.14,7,-12,-.015,-22,0x50565c);
+  for(const z of [-26,-18]){rb(108,.10,1,-12,.025,z,0xbfc2bc);rb(108,.12,.16,-12,.04,z+(z< -22?.48:-.48),0xd7d8d0);}
+  for(let x=-58;x<40;x+=4.8)rb(2.3,.025,.10,x,.068,-22,0xf3e3a6);
+  for(const z of [-25.2,-18.8])rb(102,.02,.085,-10,.066,z,0xe4e5db);
+  // Conexão visual à rua lateral existente, sem ampliar os limites jogáveis.
+  rb(9,.14,12,-65,-.018,-19.5,0x50565c);
+  for(const x of [-17,9,29]){rb(.13,4.7,.13,x,2.35,-26.2,0x69747a);rb(.85,.12,.12,x,4.62,-25.82,0x69747a);rb(.38,.12,.45,x,4.56,-25.45,0xe2e5dd);}
 
   // Entorno urbano decorativo, inspirado nas referências fornecidas.
   const neighborhood=new T.Group();neighborhood.userData.exteriorOnly=true;scene.add(neighborhood);

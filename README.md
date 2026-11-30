@@ -141,3 +141,8 @@ Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo
 
 ## v4.1.5 — Entorno urbano
 - Comércios, imóveis, obra, farmácia e cruzamento decorativos. Posicionamento artístico baseado nas referências, sem acesso ou missões. Limites multiplayer preservados.
+
+## v4.1.6
+- Câmera externa mais horizontal, com transição suave para a visão interna original por região.
+- Rua decorativa em frente ao SesClin, com calçadas e sinalização; clínica recuada para acomodar a via.
+- Limites jogáveis e multiplayer preservados.

@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v4.1.5';
+const APP_VERSION='v4.1.6';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1284,6 +1284,7 @@ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase())); window.add
 function blocked(x,z){ return Math.abs(x)>35 || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
 function resize(){ const w=root.clientWidth,h=root.clientHeight; if(!w||!h) return; camera.aspect=w/h; camera.updateProjectionMatrix(); const rh=Math.min(h,540); renderer.setSize(Math.round(rh*w/h),rh,false); }
 window.addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObserver(resize).observe(root); resize();
+const mainCameraAim=new T.Vector3(0,2.5,19);
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min((now-last)/1000,.05); last=now;
@@ -1313,11 +1314,13 @@ function frame(now){
     else if(state.arrivedTI && !state.satTI && near(world.marks.tiSeat,2.0)) hint.textContent=(mobile?'OK: sentar e abrir atividades':'Pressione E para sentar e abrir atividades'); 
     else hint.textContent=(mobile?'Joystick: andar · OK: interagir':'WASD / setas: andar · E: interagir');
   }
-  const indoors=state.running&&((Math.abs(p.x)<=9.25&&Math.abs(p.z)<=8.25)||(p.x<=-9.25&&p.x>=-35.2&&p.z>=-17.2&&p.z<=23.3)||(p.x>=9.25&&p.x<=16.3&&p.z>=1.95&&p.z<=7.4));
-  const camHeight=indoors?11.0:6.3, offX=0, offZ=indoors?10.5:state.camDist;
-  const target = state.running ? new T.Vector3(p.x+offX, p.y+camHeight, p.z+offZ) : new T.Vector3(17,24,52);
-  camera.position.lerp(target,1-Math.exp(-dt*6));
-  camera.lookAt(state.running?p.x:0, state.running?1.6:2.5, state.running?p.z:19);
+  const indoors=state.running&&world.regionAt(p.x,p.z)!=='outside';
+  const camHeight=indoors?11.0:4.6, offZ=indoors?10.5:9.8;
+  const target=state.running?new T.Vector3(p.x,p.y+camHeight,p.z+offZ):new T.Vector3(17,24,52);
+  const aim=state.running?new T.Vector3(p.x,indoors?1.6:2.9,p.z-(indoors?0:1.6)):new T.Vector3(0,2.5,19);
+  const cameraBlend=1-Math.exp(-dt*6);
+  camera.position.lerp(target,cameraBlend);
+  mainCameraAim.lerp(aim,cameraBlend);camera.lookAt(mainCameraAim);
   const zone=world.applyView(p,state.running,camera); if(state.running)audio.environment(zone,p.x,p.z,state.dialog);
   const inside=zone!=='outside';
   ambient.intensity=T.MathUtils.lerp(ambient.intensity,inside?.72:1.15,1-Math.exp(-dt*5));
