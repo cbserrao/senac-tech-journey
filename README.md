@@ -169,3 +169,10 @@ Render: New > Web Service, conecte o repositório, runtime Node, build `npm inst
 
 ## v4.4.1 — Teste CORS Canva
 Permite requisições de https://senac-rr.my.canva.site em /health e /api/, inclusive OPTIONS. CANVA_ORIGINS pode definir uma lista de origens HTTPS exatas separadas por vírgula. Não permite origem null ou wildcard. O Canva pode usar uma origem de sandbox diferente; verificar DevTools. Não integra ainda o jogo ao Canva.
+
+## v4.5.0 — Integração experimental Canva Code
+- Carregador externo executa os scripts originais na ordem correta, usando o Render como origem dos recursos e API. Não utiliza iframe adicional. O portal deve ocultar sua interface antes de carregar o script, em uma página publicada de teste. Não carregar a cena de demonstração simultaneamente.
+- Origem real do Canva Code deve continuar na lista CANVA_ORIGINS; se mudar após republicar, verificar o Console e autorizar exclusivamente a nova origem. Não use `*` ou `null`.
+- Endereço do carregador: https://senac-tech-journey.onrender.com/carregador-canva.js?v=4.5.0
+- O jogo direto no GitHub e Render continua usando URLs relativas. Dentro do Canva, progresso local e sessões podem ficar isolados do site original. Testar teclado, áudio, Libras, persistência, API POST e dois participantes antes do uso pedagógico real.
+- A compatibilidade de scripts externos com o Canva Code não é garantida pelo teste de saúde. Se o Canva bloquear scripts, não contornar as políticas da plataforma; usar o jogo diretamente no Render.
