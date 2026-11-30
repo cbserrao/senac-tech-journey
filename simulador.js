@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v3.4.0';
+const APP_VERSION='v4.0.0';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -34,7 +34,7 @@ configureSurfaces(scene);
 
 function detailedPerson(x,z,style){
   const g=new T.Group(); g.position.set(x,.1,z); scene.add(g);
-  const skin=style.skin || 0xc9956e, shirt=style.shirt || 0xf7941d, pants=style.pants || 0x253956, shoes=style.shoes || 0x222b36, hair=style.hair || 0x38291f;
+  const skin=style.skin ?? 0xc9956e, shirt=style.shirt ?? 0xf7941d, pants=style.pants ?? 0x253956, shoes=style.shoes || 0x222b36, hair=style.hair ?? 0x38291f;
   const accent = style.accent || 0xffffff, badge = style.badge || false, tie = style.tie || false, cap = style.cap || false;
 
   // torso + camisa detalhada
@@ -50,8 +50,22 @@ function detailedPerson(x,z,style){
   box(.6,.58,.58,0,1.9,0,skin,g);
   box(.1,.1,.04,-.14,1.92,.29,0x252525,g); box(.1,.1,.04,.14,1.92,.29,0x252525,g);
   box(.18,.05,.04,0,1.75,.29,0xa35f50,g);
-  // cabelo
-  box(.68,.16,.64,0,2.2,0,hair,g); box(.08,.24,.56,-.3,2.02,0,hair,g); box(.08,.24,.56,.3,2.02,0,hair,g);
+  // Cabelo e acessórios personalizáveis (modelos voxel).
+  const hs=style.hairStyle||'short';
+  if(hs!=='bald'){
+    if(hs==='mohawk'){box(.18,.35,.6,0,2.29,0,hair,g);}
+    else{box(.68,.16,.64,0,2.2,0,hair,g);box(.08,.24,.56,-.3,2.02,0,hair,g);box(.08,.24,.56,.3,2.02,0,hair,g);}
+    if(hs==='long'){box(.65,.74,.17,0,1.86,-.31,hair,g);for(const side of [-1,1])box(.12,.53,.43,side*.32,1.88,-.05,hair,g);}
+    if(hs==='curly')for(let i=0;i<5;i++)for(let j=0;j<4;j++)box(.17,.17,.17,(i-2)*.14,2.28+((i+j)%2)*.06,(j-1.5)*.15,hair,g);
+    if(hs==='bun')box(.34,.3,.32,0,2.36,-.25,hair,g);
+  }
+  if(style.accessory==='glasses'){for(const side of [-1,1]){box(.23,.14,.035,side*.145,1.93,.322,0x243344,g);box(.17,.09,.04,side*.145,1.93,.347,0x7098af,g);}box(.1,.035,.04,0,1.94,.34,0x243344,g);}
+  if(style.accessory==='cap'){box(.73,.12,.68,0,2.29,0,shirt,g);box(.48,.05,.3,0,2.24,.43,shirt,g);}
+  if(style.accessory==='headphones'){box(.72,.07,.15,0,2.34,0,0x222b36,g);for(const side of [-1,1])box(.15,.32,.3,side*.37,2.02,0,0x222b36,g);}
+  if(style.accessory==='backpack'){box(.57,.65,.27,0,1.15,-.35,0x253b52,g);for(const side of [-1,1])box(.08,.65,.04,side*.22,1.16,.25,0x253b52,g);}
+  if(style.outfit==='hoodie'){box(.46,.26,.26,0,1.48,-.25,shirt,g);box(.34,.18,.055,0,.99,.25,shirt,g);}
+  if(style.outfit==='jacket'){box(.065,.7,.04,0,1.15,.25,0xd5dbe0,g);for(const side of [-1,1])box(.17,.11,.04,side*.19,1.02,.25,0x253b52,g);}
+  if(style.outfit==='uniform'){box(.15,.15,.05,.2,1.34,.26,0xffffff,g);}
   if(cap){ box(.72,.12,.68,0,2.24,0,accent,g); box(.45,.05,.22,0,2.16,.33,accent,g); }
 
   const legs=[],arms=[];
@@ -68,7 +82,7 @@ function sodaCan(x,y,z,parent=scene){ box(.16,.28,.16,x,y,z,0xdce4ea,parent); bo
 function burger(x,y,z,parent=scene){ box(.32,.08,.28,x,y,z,0xe8bb73,parent); box(.24,.11,.2,x,y+.08,z,0x7c4a27,parent); box(.32,.04,.28,x,y+.15,z,0xe8bb73,parent); }
 function floatingArrow(){ const g=new T.Group(); scene.add(g); const shaft=box(.12,.75,.12,0,.42,0,0xffd34a,g); const head=new T.Mesh(new T.ConeGeometry(.34,.52,4),new T.MeshLambertMaterial({color:0xffd34a})); head.position.y=1.0; head.rotation.y=Math.PI/4; g.add(head); const ring=new T.Mesh(new T.TorusGeometry(.3,.05,6,12),new T.MeshLambertMaterial({color:0xfff0a5})); ring.rotation.x=Math.PI/2; ring.position.y=.05; g.add(ring); g.visible=false; return g; }
 
-const player=detailedPerson(0,31,{shirt:0xf7941d,pants:0x274564,shoes:0x1d232d,hair:0x3b2a1e,accent:0x102849,badge:true});
+let player=detailedPerson(0,31,{shirt:0xf7941d,pants:0x274564,shoes:0x1d232d,hair:0x3b2a1e,accent:0x102849,badge:true});
 const doorman=detailedPerson(world.marks.doorman.x, world.marks.doorman.z,{shirt:0x164d7d,pants:0x23364d,shoes:0x18202a,hair:0x222015,accent:0xf7d25c,badge:true,cap:true});
 const npc=detailedPerson(world.marks.deskLeft.x, world.marks.deskLeft.z,{shirt:0x0f4d92,pants:0x24374f,shoes:0x1d232d,hair:0x31241b,accent:0xffffff,badge:true,tie:true});
 const npc2=detailedPerson(world.marks.deskRight.x, world.marks.deskRight.z,{shirt:0x0f4d92,pants:0x24374f,shoes:0x1d232d,hair:0x4a2f22,accent:0xffffff,badge:true,tie:true});
@@ -104,7 +118,7 @@ const mobile = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|
 
 const ui=document.createElement('div'); ui.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(90deg,#081a32e8,#081a3255);padding:20px;text-align:center'; root.append(ui);
 ui.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#081a32fa 12%,#102849e8 50%,#10284955);padding:24px;overflow:auto;box-sizing:border-box';
-ui.innerHTML=`<div style="width:min(540px,100%);text-align:left"><div style="color:#ffae48;font-weight:bold;letter-spacing:3px">LABORATÓRIO VIRTUAL · SENAC</div><h1 style="font-size:clamp(36px,7vw,78px);line-height:.98;margin:22px 0">TECH<br><span style="color:#f7941d">JOURNEY</span></h1><p style="color:#c6d9eb">Assistente de Suporte e Manutenção de Computadores</p><div style="display:grid;gap:10px;max-width:340px;margin-top:24px"><button id="continue-game">Continuar</button><button id="new-game">Novo jogo</button><button id="credits-game">Créditos</button></div><p id="menu-info" style="color:#c6d9eb;line-height:1.5" aria-live="polite"></p><small>Versão ${APP_VERSION} · Montagem e diagnóstico 3D</small></div>`;
+ui.innerHTML=`<div style="width:min(540px,100%);text-align:left"><div style="color:#ffae48;font-weight:bold;letter-spacing:3px">LABORATÓRIO VIRTUAL · SENAC</div><h1 style="font-size:clamp(36px,7vw,78px);line-height:.98;margin:22px 0">TECH<br><span style="color:#f7941d">JOURNEY</span></h1><p style="color:#c6d9eb">Assistente de Suporte e Manutenção de Computadores</p><div style="display:grid;gap:10px;max-width:340px;margin-top:24px"><button id="continue-game">Continuar</button><button id="new-game">Novo jogo</button><button id="avatar-menu">Personalizar avatar</button><button id="credits-game">Créditos</button></div><p id="menu-info" style="color:#c6d9eb;line-height:1.5" aria-live="polite"></p><small>Versão ${APP_VERSION} · Montagem e diagnóstico 3D</small></div>`;
 ui.querySelectorAll('button').forEach((b,i)=>b.style.cssText='padding:14px 20px;text-align:left;border:1px solid #66829b;border-radius:8px;background:'+(i===0?'#f7941d':'#173957')+';color:'+(i===0?'#102849':'white')+';font:bold 17px Arial;cursor:pointer');
 
 const hud=document.createElement('div'); hud.style.cssText='position:absolute;top:12px;left:12px;right:12px;display:none;pointer-events:none'; hud.innerHTML='<div style="display:inline-block;background:#102849e8;border:2px solid #f7941d;padding:12px;border-radius:8px"><b>MISSÃO 01</b><br><span id="tj-mission">Passe pela portaria, diga bom dia ao porteiro e entre no Senac.</span></div>'; root.append(hud);
@@ -136,6 +150,31 @@ function showMission(text){ root.querySelector('#tj-mission').textContent=text; 
 function createDialog(title, html){ state.dialog=true; keys.clear(); resetJoys(); const d=document.createElement('div'); d.style.cssText='position:absolute;left:10%;right:10%;bottom:8%;background:#102849;border:3px solid #f7941d;border-radius:10px;padding:20px;max-height:70%;overflow:auto;z-index:10'; d.innerHTML='<b style="color:#f7941d">'+title+'</b>'+html; root.append(d); return d; }
 function closeDialog(d){ if(d&&d.remove) d.remove(); state.dialog=false; audio.stopSpeech(); audio.fan(false); saveProgress(); }
 function near(pos,dist){ return Math.hypot(player.g.position.x-pos.x, player.g.position.z-pos.z) < dist; }
+
+// Avatar e presença multiplayer. Atividades continuam individuais.
+const multi=window.STJMulti;let avatarStyle=multi.load(), localLabel=null, session=null, syncing=false, lastSync=0, remote=new Map(), onlineCount=0, netStatus='Modo individual';
+function disposePerson(person){scene.remove(person.g);person.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
+function nameTag(person,name,teacher=false){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle=teacher?'#8c4c0d':'#102849';ctx.fillRect(0,8,512,80);ctx.strokeStyle=teacher?'#ffb04f':'#87b5dd';ctx.lineWidth=4;ctx.strokeRect(2,10,508,76);ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name.slice(0,40)+(teacher?' · Prof.':''),256,48,480);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:true,transparent:true}));sprite.position.set(0,2.85,0);sprite.scale.set(2.8,.52,1);person.g.add(sprite);return sprite;}
+function refreshName(){if(localLabel){player.g.remove(localLabel);localLabel.material.map.dispose();localLabel.material.dispose();localLabel=null;}if(state.enrolled)localLabel=nameTag(player,state.studentName,session?.teacher);}
+function applyAvatar(a){avatarStyle=multi.normalize(a);multi.save(avatarStyle);const pos=player.g.position.clone(),rot=player.g.rotation.y;disposePerson(player);localLabel=null;player=detailedPerson(pos.x,pos.z,{...avatarStyle,accent:0x102849});player.g.position.copy(pos);player.g.rotation.y=rot;if(state.satTI){player.legs.forEach(l=>l.rotation.x=-Math.PI/2);player.arms.forEach(l=>l.rotation.x=-.65);}refreshName();}
+const social=document.createElement('div');social.style.cssText='position:absolute;right:12px;top:102px;z-index:9;display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:230px';social.innerHTML='<button id="av-edit">👤 Avatar</button><button id="mp-room">👥 Turma</button><small id="mp-status" style="display:block;background:#102849e8;border-radius:6px;padding:6px;width:100%;text-align:right">Modo individual</small>';root.append(social);social.querySelectorAll('button').forEach(b=>b.style.cssText='background:#173957;color:white;border:1px solid #f7941d;border-radius:7px;padding:8px;font-weight:bold;cursor:pointer');
+function updateSocial(){social.querySelector('#mp-status').textContent=netStatus;}
+function openAvatar(){if(state.dialog)return;const d=createDialog('PERSONALIZAÇÃO DO AVATAR','');d.style.cssText='position:absolute;inset: max(55px,8%) 5% 5%;z-index:25;background:#102849;border:2px solid #f7941d;border-radius:14px;padding:18px;overflow:auto;touch-action:pan-y';let draft={...avatarStyle};d.innerHTML=`<h2>Crie seu personagem</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px"><div id="av-preview" style="height:300px;background:#19344d;border-radius:12px;overflow:hidden"></div><div id="av-fields" style="display:grid;gap:10px"></div></div><p><button id="av-save">Salvar avatar</button> <button id="av-cancel">Cancelar</button></p>`;
+const fields=d.querySelector('#av-fields'),labels={skin:'Cor de pele',hair:'Cor do cabelo',shirt:'Cor da roupa',pants:'Cor da calça',hairStyle:'Estilo de cabelo',accessory:'Acessório',outfit:'Roupa'};const names={short:'Curto',long:'Longo',curly:'Cacheado',mohawk:'Moicano',bald:'Sem cabelo',bun:'Coque',none:'Nenhum',glasses:'Óculos',cap:'Boné',headphones:'Fones',backpack:'Mochila',tee:'Camiseta',hoodie:'Moletom',jacket:'Jaqueta',uniform:'Uniforme'};
+for(const k of Object.keys(draft)){const row=document.createElement('label');row.style.cssText='display:flex;justify-content:space-between;gap:12px;align-items:center';row.textContent=labels[k];const el=document.createElement(multi.choices[k]?'select':'input');if(multi.choices[k]){for(const v of multi.choices[k]){const opt=document.createElement('option');opt.value=v;opt.textContent=names[v];el.append(opt);}el.value=draft[k];}else{el.type='color';el.value='#'+draft[k].toString(16).padStart(6,'0');}el.oninput=()=>{draft[k]=multi.choices[k]?el.value:parseInt(el.value.slice(1),16);preview();};row.append(el);fields.append(row);}
+let pr,ps,pc,person,raf=0,closed=false;const host=d.querySelector('#av-preview');try{pr=new T.WebGLRenderer({antialias:true});pr.setPixelRatio(Math.min(devicePixelRatio,1.5));host.append(pr.domElement);pr.domElement.style.cssText='width:100%;height:100%';ps=new T.Scene();ps.background=new T.Color(0x19344d);pc=new T.PerspectiveCamera(34,1,.1,30);pc.position.set(3,2.1,5);pc.lookAt(0,1.2,0);ps.add(new T.HemisphereLight(0xffffff,0x6c8296,2));const l=new T.DirectionalLight(0xffffff,2);l.position.set(3,5,4);ps.add(l);}catch{host.textContent='Prévia 3D indisponível.';}
+function preview(){if(!ps)return;if(person){ps.remove(person.g);disposePerson(person);}person=detailedPerson(0,0,{...draft,accent:0x102849});ps.add(person.g);}
+function draw(){if(closed||!pr)return;const w=host.clientWidth,h=host.clientHeight;if(w&&h){pr.setSize(w,h,false);pc.aspect=w/h;pc.updateProjectionMatrix();if(person)person.g.rotation.y+=.012;pr.render(ps,pc);}raf=requestAnimationFrame(draw);}preview();draw();function finish(yes){closed=true;cancelAnimationFrame(raf);if(person){ps.remove(person.g);disposePerson(person);}pr?.dispose();if(yes)applyAvatar(draft);closeDialog(d);}d.querySelector('#av-save').onclick=()=>finish(true);d.querySelector('#av-cancel').onclick=()=>finish(false);}
+function clearRemote(){for(const r of remote.values())disposePerson(r.person);remote.clear();}
+async function leaveRoom(){const old=session;session=null;clearRemote();refreshName();netStatus='Modo individual';updateSocial();if(old)try{await multi.api('leave',{code:old.code,token:old.token});}catch{}}
+function openRoom(){if(state.dialog)return;if(!state.enrolled){const d=createDialog('TURMA MULTIPLAYER','<p>Realize sua matrícula no atendimento antes de entrar em uma turma.</p><button id="room-ok">Continuar</button>');d.querySelector('#room-ok').onclick=()=>closeDialog(d);return;}const d=createDialog('TURMA MULTIPLAYER','');d.style.touchAction='pan-y';d.innerHTML='<h2>Laboratório compartilhado</h2><p>Use o endereço do servidor do professor. Seu nome de matrícula e avatar ficarão visíveis para a turma.</p><div id="room-content"></div><p id="room-msg" role="status"></p><button id="room-close">Voltar ao jogo</button>';const c=d.querySelector('#room-content'),msg=d.querySelector('#room-msg');d.querySelector('#room-close').onclick=()=>closeDialog(d);if(session){const p=document.createElement('p');p.textContent=session.room+' · Código: '+session.code+' · '+onlineCount+' online';c.append(p);const b=document.createElement('button');b.textContent='Sair da turma';b.onclick=()=>{leaveRoom();closeDialog(d);};c.append(b);return;}
+c.innerHTML='<form id="join-room"><label>Código da turma <input required maxlength="6" placeholder="ABC123" style="text-transform:uppercase"></label> <button>Entrar</button></form><hr><form id="create-room"><h3>Professor — criar turma</h3><p><label>Nome da turma <input required maxlength="40" placeholder="Turma de Redes"></label></p><p><label>Chave do professor <input required type="password"></label></p><button>Criar sala</button></form>';let pending=false;
+async function join(code,owner){const v=await multi.api('join',{code,name:state.studentName,avatar:avatarStyle,owner});session={...v,teacher:!!owner};netStatus='Turma '+v.code+' · conectando';updateSocial();refreshName();msg.textContent='Conectado! Código da turma: '+v.code;const info=document.createElement('p');info.textContent='Compartilhe o código '+v.code+' com os alunos. Clique em Voltar ao jogo.';c.replaceChildren(info);}
+const run=async fn=>{if(pending)return;pending=true;try{await fn();}catch(e){msg.textContent=e.message;}finally{pending=false;}};c.querySelector('#join-room').onsubmit=e=>{e.preventDefault();run(()=>join(e.currentTarget.querySelector('input').value));};c.querySelector('#create-room').onsubmit=e=>{e.preventDefault();const [room,key]=[...e.currentTarget.querySelectorAll('input')].map(x=>x.value);run(async()=>{const v=await multi.api('create',{room,key});await join(v.code,v.owner);});};}
+social.querySelector('#av-edit').onclick=openAvatar;social.querySelector('#mp-room').onclick=openRoom;ui.querySelector('#avatar-menu').onclick=openAvatar;
+function syncWorld(now,dt,zone){social.style.display=state.running&&!state.dialog?'flex':'none';if(!session)return;for(const r of remote.values()){const p=r.person.g.position;p.lerp(r.target,1-Math.exp(-dt*12));const delta=Math.atan2(Math.sin(r.rot-r.person.g.rotation.y),Math.cos(r.rot-r.person.g.rotation.y));r.person.g.rotation.y+=delta*Math.min(1,dt*12);r.person.g.visible=world.regionAt(p.x,p.z)===zone;r.person.legs.forEach((l,i)=>l.rotation.x=r.seated?-Math.PI/2:r.walking?Math.sin(now*.01+i*Math.PI)*.55:0);r.person.arms.forEach((l,i)=>l.rotation.x=r.seated?-.65:r.walking?-Math.sin(now*.01+i*Math.PI)*.45:0);}
+if(syncing||now-lastSync<150)return;lastSync=now;syncing=true;const current=session,p=player.g.position;multi.api('sync',{code:current.code,token:current.token,x:p.x,y:p.y,z:p.z,rot:player.g.rotation.y,walking:!state.dialog&&!state.satTI&&Math.abs(player.legs[0].rotation.x)>.01,seated:state.satTI,avatar:avatarStyle}).then(v=>{if(session!==current)return;onlineCount=v.count;netStatus='Turma '+current.code+' · '+v.count+' online';updateSocial();const seen=new Set();for(const q of v.players){seen.add(q.id);const sig=JSON.stringify(q.avatar);let r=remote.get(q.id);if(!r||r.sig!==sig){if(r)disposePerson(r.person);const person=detailedPerson(q.x,q.z,{...multi.normalize(q.avatar),accent:0x102849});nameTag(person,q.name,q.role==='Professor');r={person,target:new T.Vector3(q.x,q.y,q.z),sig};person.g.position.copy(r.target);remote.set(q.id,r);}r.target.set(q.x,q.y,q.z);r.rot=q.rot;r.walking=q.walking;r.seated=q.seated;}for(const [id,r] of remote)if(!seen.has(id)){disposePerson(r.person);remote.delete(id);}}).catch(e=>{if(session!==current)return;netStatus='Turma '+current.code+' · conexão interrompida';updateSocial();if(/expirada|encerrada/.test(e.message))leaveRoom();}).finally(()=>syncing=false);}
+applyAvatar(avatarStyle);
 
 const components=[
  ['Placa-mãe','Conecta os componentes e permite a comunicação entre eles.','Qual peça interliga os componentes?',['Fonte','Placa-mãe','SSD'],1],
@@ -1119,7 +1158,7 @@ function interact(){
     d.querySelector('#mat').onclick=()=>{
       audio.say("reception-name");d.innerHTML='<b style="color:#f7941d">MATRÍCULA</b><form id="f"><p>Informe seu nome:</p><input id="name" required maxlength="60" minlength="2" style="font-size:16px;padding:10px;width:85%" placeholder="Nome do aluno"><p><button style="padding:10px">Confirmar matrícula</button></p></form>';
       const f=d.querySelector('#f'), input=d.querySelector('#name'); input.focus();
-      f.onsubmit=e=>{ e.preventDefault(); const name=input.value.trim(); if(name.length<2) return; state.studentName=name; state.enrolled=true; audio.say("reception-done"); d.innerHTML='<b style="color:#f7941d">MATRÍCULA CONCLUÍDA</b><p>Bem-vindo, '+name.replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))+'! Sua matrícula simulada foi concluída. Siga pelo corredor à esquerda da recepção, no lado do bebedouro. Passe pela cantina e encontre a sala de TI.</p><p><button id="cont" style="padding:12px">Continuar</button></p>'; showMission('Matrícula concluída! Siga à esquerda, no lado do bebedouro, passe pela cantina e encontre a sala de TI.'); d.querySelector('#cont').onclick=()=>closeDialog(d); };
+      f.onsubmit=e=>{ e.preventDefault(); const name=input.value.trim(); if(name.length<2) return; state.studentName=name; state.enrolled=true; refreshName(); audio.say("reception-done"); d.innerHTML='<b style="color:#f7941d">MATRÍCULA CONCLUÍDA</b><p>Bem-vindo, '+name.replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))+'! Sua matrícula simulada foi concluída. Siga pelo corredor à esquerda da recepção, no lado do bebedouro. Passe pela cantina e encontre a sala de TI.</p><p><button id="cont" style="padding:12px">Continuar</button></p>'; showMission('Matrícula concluída! Siga à esquerda, no lado do bebedouro, passe pela cantina e encontre a sala de TI.'); d.querySelector('#cont').onclick=()=>closeDialog(d); };
     };
     return;
   }
@@ -1127,7 +1166,7 @@ function interact(){
 okBtn.onclick=interact;
 const savedGame=readSave();const continueBtn=ui.querySelector('#continue-game'),menuInfo=ui.querySelector('#menu-info');continueBtn.disabled=!savedGame;if(!savedGame){continueBtn.style.opacity='.45';menuInfo.textContent='Nenhum progresso salvo. Inicie uma nova jornada.';}else menuInfo.textContent='Progresso salvo neste navegador · '+savedGame.studentName;
 function launchGame(){audio.start();state.running=true;ui.remove();hud.style.display=hint.style.display='block';if(mobile)controlsWrap.style.display='flex';}
-continueBtn.onclick=()=>{if(!savedGame)return;for(const k of saveFields)if(k in savedGame)state[k]=savedGame[k];if(!Array.isArray(savedGame.diagnosisCases)||savedGame.diagnosisCases.length!==5)state.diagnosisCases=state.diagnosisDone?[true,true,true,true,true]:[false,false,false,false,false];state.diagnosisDone=state.diagnosisCases.every(Boolean)||state.diagnosisDone;state.greeted=true;state.arrivedTI=true;state.satTI=true;player.g.position.set(world.marks.tiSeat.x,-.25,world.marks.tiSeat.z);player.g.rotation.y=Math.PI;player.legs.forEach(l=>l.rotation.x=-Math.PI/2);player.arms.forEach(a=>a.rotation.x=-.65);launchGame();openTiMenu();};
+continueBtn.onclick=()=>{if(!savedGame)return;for(const k of saveFields)if(k in savedGame)state[k]=savedGame[k];if(!Array.isArray(savedGame.diagnosisCases)||savedGame.diagnosisCases.length!==5)state.diagnosisCases=state.diagnosisDone?[true,true,true,true,true]:[false,false,false,false,false];state.diagnosisDone=state.diagnosisCases.every(Boolean)||state.diagnosisDone;state.greeted=true;state.arrivedTI=true;state.satTI=true;player.g.position.set(world.marks.tiSeat.x,-.25,world.marks.tiSeat.z);player.g.rotation.y=Math.PI;player.legs.forEach(l=>l.rotation.x=-Math.PI/2);player.arms.forEach(a=>a.rotation.x=-.65);refreshName();launchGame();openTiMenu();};
 ui.querySelector('#new-game').onclick=()=>{if(savedGame&&!window.confirm('Iniciar novo jogo e apagar o progresso salvo neste navegador?'))return;try{localStorage.removeItem(SAVE_KEY);}catch(e){}launchGame();};
 ui.querySelector('#credits-game').onclick=()=>{menuInfo.textContent='Senac Tech Journey — projeto educacional de suporte e manutenção. Modelos 3D procedurais em Three.js. Windows e Ubuntu são representações simuladas. '+APP_VERSION;};
 
@@ -1191,7 +1230,7 @@ function frame(now){
   }
   if(state.running&&state.enrolled&&state.diagnosisDone&&!state.satTI&&!state.ipDone){if(zone==='net')guideTarget=world.marks.netDesk;else if(zone==='ti')guideTarget=world.marks.tiDoor;else if(zone==='patio')guideTarget=p.z>3.5&&p.x<-22.5?{x:-21,z:5}:world.marks.netDoor;else guideTarget=p.x>-9.5?world.marks.corridorEntry:world.marks.patio;}
   if(guideTarget){ guideArrow.visible=true; guideArrow.position.set(guideTarget.x, 2.55 + Math.sin(now*0.006)*0.18, guideTarget.z); } else guideArrow.visible=false;
-  renderer.render(scene,camera);
+  syncWorld(now,dt,zone);renderer.render(scene,camera);
 }
 camera.position.set(17,16,38); requestAnimationFrame(frame);
 })();

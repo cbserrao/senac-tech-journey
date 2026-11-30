@@ -430,7 +430,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     return activeRegion;
   }
   return {
-    marks, applyView, updateShadowLight,
+    marks, regionAt, applyView, updateShadowLight,
     update(p,dt,running,flags){
       for(let i=0;i<netLeds.length;i++)netLeds[i].material.color.setHex(Math.sin(performance.now()*.004+i*1.7)>-.5?0x52e898:0x23473a);
       const insideLobby = Math.abs(p.x) < 8.4 && Math.abs(p.z) < 7.2;

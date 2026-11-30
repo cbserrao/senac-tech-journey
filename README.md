@@ -100,3 +100,15 @@ Vista superior em todas as etapas de crimpagem, enquadramento adaptativo, oito p
 
 ## v3.4.0
 Oito chamados de diagnóstico de redes, bancada 3D, comandos simulados, correções e relatório individual salvo.
+
+## v4.0.0 — Avatares e turmas multiplayer
+Editor 3D de avatar no menu inicial e durante a exploração. Nome da matrícula acima do personagem, posição, direção e caminhada sincronizadas. Atividades individuais e progresso local preservados.
+
+### Abrir uma turma na rede local (Windows)
+1. Instale Node.js LTS no computador do professor e extraia o ZIP.
+2. Execute `iniciar-servidor.bat` (ou `node server.js` no terminal da pasta). Deixe a janela aberta. Se solicitado, autorize acesso somente na rede privada no firewall.
+3. Professor: abra `http://localhost:8080`, personalize o avatar, faça a matrícula (ou continue). Na exploração, clique em Turma > Professor — criar turma, informe nome da turma e chave mostrada no terminal. Não compartilhe essa chave.
+4. Alunos: conectados à mesma rede local, abram o endereço `http://IP-DO-PROFESSOR:8080` mostrado no terminal. Personalizem o avatar, façam a matrícula no atendimento e cliquem em Turma para informar o código de seis caracteres. Nome e avatar ficam visíveis aos colegas da turma.
+5. Para sair, clique em Turma > Sair da turma. Ao fechar a página, a presença expira em cerca de 30 segundos.
+
+O modo individual continua funcionando no GitHub Pages. Para multiplayer, todos devem usar o mesmo servidor Node.js. Não há dependências npm. Salas e presença ficam em memória e são perdidas ao reiniciar o servidor. O progresso e avatar são locais ao navegador, não centralizados. Limite programado de 60 participantes por sala, sem teste de carga. Matrícula e chave local são controles didáticos, não autenticação institucional. Use em rede privada confiável, não exponha a porta HTTP à internet. Para acesso externo, hospede com HTTPS, autenticação e proteção adequada. Three.js e VLibras continuam dependendo de recursos externos via internet. Use nomes de exibição ou nomes autorizados.
