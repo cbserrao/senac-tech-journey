@@ -159,3 +159,7 @@ Crie uma turma com a chave do professor. Feche a janela Turma e clique em Profes
 - Turmas persistidas em turmas.json (arquivo local não servido por HTTP); cópia a cada 5 segundos e ao encerrar normalmente. Faça backup e copie este arquivo ao atualizar.
 - Histórico e reabertura com chave atual do professor. Chat com últimas 100 mensagens. Bloqueios de atividades na interface, sem substituir pré-requisitos pedagógicos.
 - Sessão retomada na mesma aba; entrar novamente sem token cria novo registro. Não é autenticação institucional. Progresso informado pelo cliente, não avaliação segura.
+
+## v4.3.1 — Entrada do professor
+- Menu inicial separado para aluno e professor. Professor informa nome de exibição e chave do servidor, cria ou reabre turma antes de entrar. Portaria liberada; sem matrícula ou atividades de aluno. E/OK abre painel administrativo.
+- Aluno entra por matrícula e código; progresso local do aluno não é sobrescrito pelo professor. Preserve turmas.json ao atualizar.
