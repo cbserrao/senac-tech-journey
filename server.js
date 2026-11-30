@@ -4,7 +4,7 @@ const PORT=Number(process.env.PORT||8080), teacherKey=process.env.TEACHER_KEY||c
 const token=()=>crypto.randomBytes(24).toString('hex');
 const cleanName=v=>typeof v==='string'?v.trim().slice(0,40):'';
 const color=(v,d)=>Number.isInteger(v)&&v>=0&&v<=0xffffff?v:d;
-function avatar(v={}){v=v||{};return {skin:color(v.skin,0xc9956e),shirt:color(v.shirt,0xf7941d),pants:color(v.pants,0x274564),hair:color(v.hair,0x38291f),hairStyle:['short','long','curly','mohawk','bald','bun'].includes(v.hairStyle)?v.hairStyle:'short',accessory:['none','glasses','cap','headphones','backpack'].includes(v.accessory)?v.accessory:'none',outfit:['tee','hoodie','jacket','uniform'].includes(v.outfit)?v.outfit:'tee'};}
+function avatar(v={}){v=v||{};return {skin:color(v.skin,0xc9956e),shirt:color(v.shirt,0xf7941d),pants:color(v.pants,0x274564),hair:color(v.hair,0x38291f),hairStyle:['short','long','curly','mohawk','bald','bun','fade','sidepart','afro','bob','ponytail','braids','spiky','fringe'].includes(v.hairStyle)?v.hairStyle:'short',accessory:['none','glasses','cap','headphones','backpack','sunglasses','beanie','headband','necklace','scarf','mask','earrings','watch','badge'].includes(v.accessory)?v.accessory:'none',outfit:['tee','hoodie','jacket','uniform','polo','social','suit','labcoat','vest','sport','striped','sweater'].includes(v.outfit)?v.outfit:'tee'};}
 function prune(){const now=Date.now();for(const [code,r] of rooms){for(const [id,p] of r.players)if(now-p.seen>12*3600000)r.players.delete(id);if(now-r.touched>12*3600000)rooms.delete(code);}}
 setInterval(prune,10000).unref();
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mp3':'audio/mpeg','.wav':'audio/wav','.png':'image/png','.css':'text/css'};

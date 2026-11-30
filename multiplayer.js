@@ -1,6 +1,6 @@
 (function(){'use strict';
 const defaults={skin:0xc9956e,shirt:0xf7941d,pants:0x274564,hair:0x38291f,hairStyle:'short',accessory:'none',outfit:'tee'};
-const choices={hairStyle:['short','long','curly','mohawk','bald','bun'],accessory:['none','glasses','cap','headphones','backpack'],outfit:['tee','hoodie','jacket','uniform']};
+const choices={hairStyle:['short','long','curly','mohawk','bald','bun','fade','sidepart','afro','bob','ponytail','braids','spiky','fringe'],accessory:['none','glasses','cap','headphones','backpack','sunglasses','beanie','headband','necklace','scarf','mask','earrings','watch','badge'],outfit:['tee','hoodie','jacket','uniform','polo','social','suit','labcoat','vest','sport','striped','sweater']};
 function normalize(v){const a={...defaults};for(const k of ['skin','shirt','pants','hair'])if(Number.isInteger(v?.[k])&&v[k]>=0&&v[k]<=0xffffff)a[k]=v[k];for(const k in choices)if(choices[k].includes(v?.[k]))a[k]=v[k];return a;}
 function load(){try{return normalize(JSON.parse(localStorage.getItem('stj-avatar')));}catch{return {...defaults};}}
 function save(a){try{localStorage.setItem('stj-avatar',JSON.stringify(a));}catch{}}

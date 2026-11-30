@@ -121,3 +121,6 @@ O modo individual continua funcionando no GitHub Pages. Para multiplayer, todos 
 
 ## v4.1.0
 Editor de avatar com categorias, miniaturas vetoriais, paletas, preview 3D com rotação e zoom, aleatório e restaurar. Mantém o catálogo e protocolo multiplayer da v4.0.1.
+
+## v4.1.1
+Catálogo ampliado: 14 cabelos, 12 roupas, 14 opções de acessórios (incluindo nenhum). Miniaturas individuais por categoria. Servidor e cliente aceitam os mesmos identificadores.
