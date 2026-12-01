@@ -204,3 +204,6 @@ Opção voluntária para lembrar nome e chave após uma operação administrativ
 - Migração: uma chave anteriormente lembrada na v4.6.2 é trocada pela credencial no próximo acesso autorizado e removida do armazenamento.
 - Atualize server.js e os arquivos do cliente juntos. Sem novas variáveis no Render. A credencial permanece válida entre reinicializações se TEACHER_KEY permanecer igual.
 - Use apenas no computador pessoal: a credencial é um token de portador armazenado no navegador, não é vinculada criptograficamente ao hardware; quem a extrair pode usá-la até expirar. Esquecer autorização apaga a cópia local, não revoga cópias externas. Alterar TEACHER_KEY invalida todas as credenciais de navegador emitidas antes da troca (não encerra sessões de turma já existentes).
+
+## v4.6.4 — Recuperação automática
+A abertura da tela verifica a credencial existente no servidor e migra a chave antiga automaticamente. Para um navegador novo, informe a chave uma vez e clique Autorizar este navegador, sem precisar criar turma. Atualize cliente e server.js juntos. O armazenamento é por origem e perfil do navegador: use sempre o mesmo endereço GitHub Pages. O prazo de chamadas administrativas remotas é de 90 segundos para acomodar a inicialização do Render. Falhas de rede não apagam a credencial; rejeição 403 exige nova autorização.
