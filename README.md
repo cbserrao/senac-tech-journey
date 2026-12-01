@@ -218,3 +218,8 @@ Menu responsivo com arte ilustrativa do campus, seis áreas de aprendizagem, tr�
 
 ## v4.6.7 — Senac Tech Journey Metaverso
 Nova identidade visual baseada na arte aprovada: logo transparente, campus ilustrativo, seis cards de aprendizagem e três modos funcionais. Navegação Início, Como funciona e Missões. Sem óculos RV, ranking ou recompensas no portal. A atividade de eletricidade permanece prevista. Removido o card duplicado RJ48 da referência. Servidor e lógica de jogo preservados.
+
+
+## v4.6.8 — Refinamento visual
+
+Renderização com antialiasing e resolução adaptada à tela; sombras externas de 2048 no desktop; avatares com chanfros, feições, costuras e acessórios detalhados; texturas procedurais de gramado, asfalto e calçada; cúpulas suavizadas, árvores e paisagismo. Mantidas as colisões, missões, menu e servidor da versão anterior. Nenhuma dependência nova.

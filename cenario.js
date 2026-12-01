@@ -2,6 +2,17 @@
 window.criarCenarioTech = function(T, scene, box, walls, sign){
   const blue=0x07529b, orange=0xf7941d, white=0xe7e5df, gray=0x9ea5ab, dark=0x263747;
   const doorFrames=[];
+  // Texturas procedurais locais, sem downloads externos.
+  function groundTexture(kind,rx,rz){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');
+    let seed=731;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,256,256);
+    for(let i=0;i<6500;i++){const v=kind==='grass'?190+Math.floor(rand()*65):212+Math.floor(rand()*43);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(rand()*256,rand()*256,kind==='grass'?2:1+rand()*2,kind==='grass'?3:1+rand()*2);}
+    if(kind==='pavers'){ctx.strokeStyle='#a5a5a5';ctx.lineWidth=2;for(let j=0;j<=4;j++){ctx.beginPath();ctx.moveTo(0,j*64);ctx.lineTo(256,j*64);ctx.stroke();if(j<4)for(let i=-1;i<=4;i++){const x=i*64+(j%2)*32;ctx.beginPath();ctx.moveTo(x,j*64);ctx.lineTo(x,(j+1)*64);ctx.stroke();}}}
+    const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(rx,rz);tex.anisotropy=4;return tex;
+  }
+  function textureFloor(mesh,kind,w,d){mesh.material.map=groundTexture(kind,Math.max(1,w/3),Math.max(1,d/3));mesh.material.needsUpdate=true;return mesh;}
+
   const localLights=[];
   // Um único mapa de sombra interno, reutilizado entre as luminárias.
   const shadowLamp=new T.SpotLight(0xe2efff,0,18,Math.PI/3,.55,2);
@@ -49,6 +60,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     box(1.15,.9,1.15,x,3.25,z, variant%2 ? 0x5da75f : 0x5b9958);
     box(.82,.7,.82,x,3.85,z, variant%2 ? 0x75bd73 : 0x6eb36b);
     box(1.05,.55,.62,x+.42,3.05,z+.12,0x5fa35d); box(1.0,.52,.6,x-.42,2.95,z-.1,0x5a9759);
+    for(let i=0;i<12;i++){const angle=i*2.39996;const r=.45+(i%3)*.22;const h=2.7+(i%4)*.26;box(.48+(i%2)*.16,.42,.51,x+Math.cos(angle)*r,h,z+Math.sin(angle)*r,[0x45844b,0x639c50,0x83b75d,0x387449][i%4]);}
+    for(const side of [-1,1]){const branch=box(.14,.75,.14,x+side*.2,2.0,z,0x795633);branch.rotation.z=-side*.55;}
     shrub(x+.9,z+.9,.75); shrub(x-.85,z-.7,.62);
   }
 
@@ -88,7 +101,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const exterior=new T.Group(); exterior.userData.exteriorOnly=true; scene.add(exterior);
   function domeModule(parent,x,z,y,rx,rz,height){
     const ring=new T.Mesh(new T.CylinderGeometry(1,1,.46,20),new T.MeshPhongMaterial({color:facadeOrange}));ring.scale.set(rx+.12,1,rz+.12);ring.position.set(x,y,z);parent.add(ring);
-    const cap=new T.Mesh(new T.SphereGeometry(1,24,8,0,Math.PI*2,0,Math.PI/2),new T.MeshPhongMaterial({color:0x315b81,flatShading:true,shininess:45}));cap.scale.set(rx,height,rz);cap.position.set(x,y+.22,z);parent.add(cap);
+    const cap=new T.Mesh(new T.SphereGeometry(1,48,16,0,Math.PI*2,0,Math.PI/2),new T.MeshPhongMaterial({color:0x315b81,flatShading:false,shininess:85,specular:0x789bb7}));cap.scale.set(rx,height,rz);cap.position.set(x,y+.22,z);parent.add(cap);
     // Arcos em quatro direções e travessas inclinadas, como na referência aérea.
     for(let a=0;a<4;a++)for(let j=0;j<12;j++){
       const angle=a*Math.PI/4;const v=t=>new T.Vector3(x+rx*Math.cos(t)*Math.cos(angle),y+.25+height*Math.sin(t),z+rz*Math.cos(t)*Math.sin(angle));
@@ -99,14 +112,14 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   }
   function pavilion(x,z){
     const group=new T.Group();exterior.add(group);
-    const base=new T.Mesh(new T.CylinderGeometry(3.2,3.2,4.2,20),new T.MeshPhongMaterial({color:white}));base.position.set(x,2.1,z);group.add(base);addCollider(x,z,6.1,6.1);
+    const base=new T.Mesh(new T.CylinderGeometry(3.2,3.2,4.2,40),new T.MeshPhongMaterial({color:white}));base.position.set(x,2.1,z);group.add(base);addCollider(x,z,6.1,6.1);
     domeModule(group,x,z,4.35,3.28,3.28,2.05);
     for(let a=0;a<8;a++){const ang=a*Math.PI/4;const win=box(1.45,1.65,.10,x+3.18*Math.sin(ang),2.25,z+3.18*Math.cos(ang),0x243f5a,group);win.rotation.y=ang;const frame=box(.065,1.65,.13,win.position.x,2.25,win.position.z,white,group);frame.rotation.y=ang;}
   }
 
   // Avenida, canteiro central, calçada e recuo para o estacionamento.
-  box(110,.22,112,0,-.15,5,0x70985a);
-  box(110,.14,11,0,-.02,44,0x50565c);
+  textureFloor(box(110,.22,112,0,-.15,5,0x70985a),"grass",110,112);
+  textureFloor(box(110,.14,11,0,-.02,44,0x50565c),"asphalt",110,11);
   box(110,.08,2.0,0,.02,38.8,0xbab9b5);
   box(110,.10,.85,0,.055,44,0x6c9350);
   for(const z of [41.2,46.8])for(let x=-50;x<50;x+=5)box(2.2,.02,.10,x,.061,z,0xf3ecd0);
@@ -122,11 +135,11 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   // Grade lateral separa a instituição da nova rua.
   for(let z=-18;z<37.7;z+=2.4){box(.24,1.7,.24,25,.85,z,white);for(const y of [.24,1.32])box(.10,.085,2.4,25,y,z+1.2,facadeBlue);for(let k=1;k<=11;k++)box(.075,1.45,.055,25,.81,z+k*.19,facadeBlue);addCollider(25,z+1.2,.16,2.4);}
   // Entrada principal: pórtico azul, faixa laranja e passeio até a portaria existente.
-  tile(4.6,12,0,32.5,0xdedcd4);
+  textureFloor(tile(4.6,12,0,32.5,0xdedcd4),"pavers",4.6,12);
   for(const side of [-1,1]){solid(.48,4.6,.65,side*2.55,2.3,27.1,facadeBlue);box(.62,.20,.78,side*2.55,.12,27.1,0xc1c5c7);}
   box(5.65,.95,.9,0,4.62,27.1,facadeBlue);box(5.75,.14,.95,0,5.16,27.1,facadeOrange);
   sign('Senac',0,4.64,27.58,4.9,.86);
-  tile(3.8,20,0,17.5,0xe7e1cf);
+  textureFloor(tile(3.8,20,0,17.5,0xe7e1cf),"pavers",3.8,20);
   for(let z=9;z<=25;z+=4){for(const side of [-1,1])box(.18,4.2,.18,side*2.15,2.1,z,white);box(4.7,.22,3.6,0,4.26,z,blue);}
 
   // Estacionamento à esquerda de quem chega pela avenida, com vagas e corredor livre.
@@ -502,6 +515,16 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const [x,z] of [[-51,38],[-39,38],[-27,52],[32,52],[-57,51]]){ub(.42,2.9,.42,x,1.45,z,0x775b40);for(const [dx,dy,dz,s] of [[0,3,0,2.2],[.65,3.6,0,1.8],[-.55,3.5,.25,1.7],[0,4.25,0,1.3]])ub(s,1.15,s,x+dx,dy,z+dz,0x538651);}
   for(const x of [-52,-28,4,31]){ub(.13,5.2,.13,x,2.6,51,0x747a7e);ub(1.05,.13,.15,x,5.1,50.6,0x747a7e);ub(.38,.14,.55,x+.48,5.05,50.6,0xe0e4e2);}
 
+  // Acabamento paisagístico e iluminação visual da entrada, sem novas colisões.
+  const details=new T.Group();details.userData.exteriorOnly=true;scene.add(details);
+  const db=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c,details);
+  for(const side of [-1,1]){
+    for(let z=28.5;z<=36;z+=1.5){
+      db(.68,.12,.85,side*3.0,.08,z,0x9ba29e);db(.55,.12,.72,side*3,.15,z,0x564a35);
+      for(let i=0;i<5;i++){const x=side*3+(i%3-1)*.15,zz=z+(i%2-.5)*.25;db(.10,.25,.10,x,.32,zz,0x477f40);db(.16,.11,.16,x,.47,zz,[0xf4ba35,0xd9634e,0xf4e0ab][i%3]);}
+    }
+    for(const z of [29,35.5]){db(.18,.68,.18,side*2.65,.34,z,0x344c60);const lens=db(.21,.19,.21,side*2.65,.77,z,0xffe0a0);lens.material=new T.MeshBasicMaterial({color:0xffe4ad});db(.26,.045,.26,side*2.65,.89,z,0x23394a);}
+  }
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
   // Visão por cômodo: geometria visual separada das colisões.

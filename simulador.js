@@ -1,12 +1,12 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v4.6.7';
+const APP_VERSION='v4.6.8';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
 const scene=new T.Scene(); scene.background=new T.Color(0x9ec9ed); scene.fog=new T.Fog(0x9ec9ed,45,95);
-const camera=new T.PerspectiveCamera(48,1,.1,140), renderer=new T.WebGLRenderer({antialias:false});
-renderer.domElement.style.cssText='width:100%;height:100%;image-rendering:pixelated;display:block'; root.append(renderer.domElement);
+const camera=new T.PerspectiveCamera(48,1,.1,140), renderer=new T.WebGLRenderer({antialias:true});
+renderer.domElement.style.cssText='width:100%;height:100%;image-rendering:auto;display:block'; root.append(renderer.domElement);
 const versionBadge=document.createElement('div'); versionBadge.id='tj-version'; versionBadge.textContent='Versão '+APP_VERSION; versionBadge.style.cssText='position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:8;background:#102849e8;border:1px solid #f7941d;color:#fff;padding:5px 10px;border-radius:999px;font:12px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:none'; root.append(versionBadge);
 // Sombras e reflexos: mapa de sombra localizado e ambiente refletido procedural.
 const compactGraphics=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)|| (navigator.maxTouchPoints>1 && innerWidth<1100);
@@ -14,9 +14,9 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.outputColorSpace=T.SRGBColorSpace;
 const ambient=new T.HemisphereLight(0xffffff,0x778599,1.4); scene.add(ambient);
 const sun=new T.DirectionalLight(0xffefd2,2.15); scene.add(sun,sun.target);
-sun.castShadow=true; sun.shadow.mapSize.set(compactGraphics?512:1024,compactGraphics?512:1024);
+sun.castShadow=true; sun.shadow.mapSize.set(compactGraphics?512:2048,compactGraphics?512:2048);
 Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:.5,far:65});
-sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias=-.00035; sun.shadow.normalBias=.035;
+sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias=-.00035; sun.shadow.normalBias=.022;
 // Cubemap sintético: painéis claros, céu e chão. Não exige imagens externas.
 function reflectionMap(){const faces=Array.from({length:6},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const grad=g.createLinearGradient(0,0,0,128);grad.addColorStop(0,i===2?'#eef6ff':'#91abc1');grad.addColorStop(.55,'#64788a');grad.addColorStop(1,'#303943');g.fillStyle=grad;g.fillRect(0,0,128,128);if(i!==3){g.fillStyle='#e9f3ff';g.fillRect(12,14,30,67);g.fillStyle='#b9d3e5';g.fillRect(75,10,35,46);}return c;});const tex=new T.CubeTexture(faces);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;return tex;}
 const reflectedEnvironment=reflectionMap();
@@ -33,6 +33,15 @@ const world=window.criarCenarioTech(T,scene,box,walls,sign);
 configureSurfaces(scene);
 
 function detailedPerson(x,z,style){
+  const rawBox=box;
+  function box(w,h,d,x,y,z,c,parent){
+    const m=rawBox(w,h,d,x,y,z,c,parent);
+    if(!compactGraphics&&Math.min(w,h,d)>=.16){
+      const b=Math.min(.035,w*.09,h*.09,d*.09), shape=new T.Shape();
+      shape.moveTo(-w/2+b,-h/2+b);shape.lineTo(w/2-b,-h/2+b);shape.lineTo(w/2-b,h/2-b);shape.lineTo(-w/2+b,h/2-b);shape.closePath();
+      const geo=new T.ExtrudeGeometry(shape,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:1,steps:1,curveSegments:1});geo.translate(0,0,-d/2+b);m.geometry.dispose();m.geometry=geo;
+    }return m;
+  }
   const g=new T.Group(); g.position.set(x,.1,z); scene.add(g);
   const skin=style.skin ?? 0xc9956e, shirt=style.shirt ?? 0xf7941d, pants=style.pants ?? 0x253956, shoes=style.shoes || 0x222b36, hair=style.hair ?? 0x38291f;
   const accent = style.accent || 0xffffff, badge = style.badge || false, tie = style.tie || false, cap = style.cap || false;
@@ -48,8 +57,24 @@ function detailedPerson(x,z,style){
   // pescoço e cabeça
   box(.16,.12,.16,0,1.55,0,skin,g);
   box(.6,.58,.58,0,1.9,0,skin,g);
-  box(.1,.1,.04,-.14,1.92,.29,0x252525,g); box(.1,.1,.04,.14,1.92,.29,0x252525,g);
-  box(.18,.05,.04,0,1.75,.29,0xa35f50,g);
+  const shade=(c,k)=>new T.Color(c).multiplyScalar(k).getHex();
+  for(const side of [-1,1]){
+    box(.15,.15,.025,side*.145,1.94,.298,0xfff5e8,g);
+    box(.077,.113,.026,side*.145,1.94,.315,0x18232e,g);
+    box(.025,.035,.012,side*.145-.015,1.968,.332,0xffffff,g);
+    box(.16,.045,.035,side*.145,2.05,.302,hair,g);
+    box(.095,.18,.16,side*.325,1.89,0,skin,g);
+    box(.035,.09,.085,side*.375,1.89,.015,shade(skin,.78),g);
+  }
+  box(.087,.085,.075,0,1.855,.323,skin,g);
+  box(.15,.025,.028,0,1.77,.305,0x744238,g);
+  for(const side of [-1,1])box(.038,.027,.025,side*.08,1.787,.303,0x744238,g);
+  box(.72,.07,.47,0,.79,0,shade(pants,.65),g);
+  box(.12,.08,.035,0,.79,.25,0xabb4bb,g);
+  if(!['striped','labcoat','suit','vest'].includes(style.outfit))for(const side of [-1,1]){
+    box(.19,.14,.025,side*.21,1.13,.244,shade(shirt,.78),g);
+    box(.19,.028,.03,side*.21,1.20,.26,shade(shirt,1.15),g);
+  }
   // Cabelo e acessórios personalizáveis (modelos voxel).
   const hs=style.hairStyle||'short';
   const equipped=new Set(Array.isArray(style.accessories)?style.accessories:[style.accessory]);
@@ -60,6 +85,7 @@ function detailedPerson(x,z,style){
     if(hs==='curly')for(let i=0;i<5;i++)for(let j=0;j<4;j++)box(.17,.17,.17,(i-2)*.14,2.28+((i+j)%2)*.06,(j-1.5)*.15,hair,g);
     if(hs==='bun')box(.34,.3,.32,0,2.36,-.25,hair,g);
   }
+  if(['short','sidepart','fade'].includes(hs))for(let i=0;i<5;i++){const xx=(i-2)*.115;box(.13,.10+(i%3)*.035,.20,xx,2.26,.19,shade(hair,1.03+(i%3)*.09),g);}
   if(hs==='fade'){box(.59,.12,.57,0,2.28,0,hair,g);}
   if(hs==='sidepart'){box(.38,.15,.61,-.13,2.3,0,hair,g);box(.27,.08,.61,.18,2.27,0,hair,g);}
   if(hs==='afro')for(let i=0;i<5;i++)for(let j=0;j<5;j++){box(.19,.23,.19,(i-2)*.16,2.30+.10*(1-Math.abs(i-2)/2),(j-2)*.15,hair,g);}
@@ -105,9 +131,9 @@ function detailedPerson(x,z,style){
     if(ps==='cargo')box(.10,.24,.28,s*.17,-.29,0,pants,leg);
     if(ps==='jeans')box(.035,.49,.025,s*.135,-.29,.175,0x7890a5,leg);
     if(ps==='socialPants')box(.018,.50,.025,0,-.3,.18,0x87909a,leg);
-    if(ps==='jogger')box(.055,.53,.025,s*.115,-.3,.18,0xe3e5e7,leg); box(.34,.18,.48,0,-.72,.08,shoes,leg); legs.push(leg);
+    if(ps==='jogger')box(.055,.53,.025,s*.115,-.3,.18,0xe3e5e7,leg); box(.34,.18,.48,0,-.72,.08,shoes,leg); box(.35,.045,.49,0,-.79,.08,0x343d47,leg);box(.23,.035,.10,0,-.62,.18,0xb9c1c7,leg); legs.push(leg);
     const arm=new T.Group(); arm.position.set(s*.5,1.44,0); g.add(arm);
-    box(.24,.22,.28,0,.02,0,shirt,arm); box(.22,.26,.26,0,-.22,0,accent,arm); box(.22,.24,.26,0,-.5,0,skin,arm); if(equipped.has('watch')&&s===-1){box(.25,.075,.29,0,-.39,0,0x252c36,arm);box(.13,.11,.045,0,-.39,.16,0x9ac4da,arm);} arms.push(arm);
+    box(.24,.22,.28,0,.02,0,shirt,arm); box(.22,.26,.26,0,-.22,0,accent,arm); box(.22,.24,.26,0,-.5,0,skin,arm); if(equipped.has('watch')&&s===-1){box(.25,.075,.29,0,-.39,0,0x252c36,arm);box(.13,.11,.045,0,-.39,.16,0x9ac4da,arm);} box(.245,.055,.29,0,-.075,0,shade(shirt,.72),arm);box(.065,.12,.14,-s*.105,-.49,.06,skin,arm); arms.push(arm);
   }
   return {g,legs,arms};
 }
@@ -1361,7 +1387,7 @@ ui.querySelector('#credits-game').onclick=()=>{menuInfo.textContent='Senac Tech 
 window.addEventListener('keydown',e=>{ if(!state.running||state.dialog) return; const k=e.key.toLowerCase(); if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(k)){ e.preventDefault(); keys.add(k); if(k==='e'&&!e.repeat) interact(); }});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase())); window.addEventListener('blur',()=>{ keys.clear(); resetJoys(); });
 function blocked(x,z){ return Math.abs(x)>35 || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
-function resize(){ const w=root.clientWidth,h=root.clientHeight; if(!w||!h) return; camera.aspect=w/h; camera.updateProjectionMatrix(); const rh=Math.min(h,540); renderer.setSize(Math.round(rh*w/h),rh,false); }
+function resize(){ const w=root.clientWidth,h=root.clientHeight; if(!w||!h) return; camera.aspect=w/h; camera.updateProjectionMatrix(); const rh=Math.min(h*(compactGraphics?1:Math.min(devicePixelRatio,1.35)),compactGraphics?720:1440); renderer.setSize(Math.round(rh*w/h),rh,false); }
 window.addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObserver(resize).observe(root); resize();
 const mainCameraAim=new T.Vector3(0,2.5,19);
 function frame(now){
@@ -1403,7 +1429,7 @@ function frame(now){
   mainCameraAim.lerp(aim,cameraBlend);camera.lookAt(mainCameraAim);
   const zone=world.applyView(p,state.running,camera); if(state.running)audio.environment(zone,p.x,p.z,state.dialog);
   const inside=zone!=='outside';
-  ambient.intensity=T.MathUtils.lerp(ambient.intensity,inside?.72:1.15,1-Math.exp(-dt*5));
+  ambient.intensity=T.MathUtils.lerp(ambient.intensity,inside?.82:1.32,1-Math.exp(-dt*5));
   sun.visible=!inside; sun.target.position.set(p.x,0,p.z);sun.position.set(p.x-12,20,p.z+10);sun.target.updateMatrixWorld();
   world.updateShadowLight(p,zone,dt,compactGraphics);
   for(const n of outsideNpcs) n.g.visible = (zone==='outside');
