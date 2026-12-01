@@ -255,3 +255,6 @@ Credencial digitada prevalece sobre a salva. Removido reaproveitamento de sessã
 
 ## v4.9.3 — Retorno do professor pelo código
 Na área do professor, informe o mesmo nome e credencial pessoal (ou utilize a autorização salva), digite o código original e clique em Entrar em turma existente. O último código é lembrado no navegador; o histórico continua disponível. Não cria nova turma. A API existente verifica a propriedade. Preserve TEACHER_KEY e DATA_DIR persistente no Render.
+
+## v4.9.4 — Consulta de credenciais
+Professor pode consultar e copiar a credencial individual da turma, sob demanda. AES-256-GCM derivado de TEACHER_KEY; mantenha a chave estável e os dados persistentes. Credenciais antigas só ficam disponíveis após login com credencial válida ou redefinição. Não reutilize senhas de outros serviços. Não inclui credenciais no ranking, sincronização ou CSV.
