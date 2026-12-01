@@ -230,3 +230,7 @@ Corrige recursão infinita na criação de personagens detalhados: a referência
 
 ## v4.7.0 — Voxel HD
 Modelos procedurais facetados, membros articulados, detalhes de roupas e calçados, quatro estilos de barba sincronizados pelo servidor. Mantém o cenário, as missões e o menu 4.6.9. Atualize cliente e servidor.
+
+
+## v4.7.1 — Voxel facetado
+Modelagem procedural com anéis octogonais no rosto, tronco, braços, pernas e tênis; olhos com íris e reflexos, cabelo em mechas, gola, botões, cinto e mochila detalhada. Preserva as opções de avatar e articulações da versão 4.7.0.
