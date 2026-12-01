@@ -211,3 +211,10 @@ A abertura da tela verifica a credencial existente no servidor e migra a chave a
 
 ## v4.6.5 — Acesso experimental aberto
 Qualquer pessoa pode criar uma identidade de professor usando nome e credencial pessoal de 6–128 caracteres. Não há verificação de vínculo institucional. O histórico e a reabertura são limitados à identidade derivada do nome e da credencial; turmas anteriores continuam acessíveis somente via API administrativa legada. Use credenciais fortes e dados fictícios. O servidor mantém TEACHER_KEY como segredo de assinatura; alterá-la invalida tokens e muda as identidades experimentais, portanto mantenha-a estável. O modo pode ser desativado com OPEN_TEACHER_MODE=false no Render (não encerra sessões já abertas). Dados dependem de armazenamento persistente. Atualize GitHub e Render juntos.
+
+## v4.6.6 — Portal inicial gamificado
+
+Menu responsivo com arte ilustrativa do campus, seis áreas de aprendizagem, três modos de acesso e botões de progresso/avatar/créditos. O card de energia é uma prévia de conteúdo futuro, não uma nova atividade jogável. Entrada em turma solicita nome e código e efetua matrícula simulada para o aluno. O acesso experimental do professor permanece igual à v4.6.5. Envie também assets/portal/ ao GitHub e deixe o Render atualizar server.js.
+
+## v4.6.7 — Senac Tech Journey Metaverso
+Nova identidade visual baseada na arte aprovada: logo transparente, campus ilustrativo, seis cards de aprendizagem e três modos funcionais. Navegação Início, Como funciona e Missões. Sem óculos RV, ranking ou recompensas no portal. A atividade de eletricidade permanece prevista. Removido o card duplicado RJ48 da referência. Servidor e lógica de jogo preservados.
