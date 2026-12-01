@@ -237,3 +237,11 @@ Modelagem procedural com anéis octogonais no rosto, tronco, braços, pernas e t
 
 ## v4.8.0 — Celular virtual TechZap
 Após a matrícula, o aluno recebe mensagem de boas-vindas. Ao entrar em turma, recebe convite local para o grupo. Abra o celular pelo botão ou tecla P. O professor também pode abrir o celular. O chat compartilha mensagens com o chat anterior; fotos são capturas da cena 3D, comprimidas em JPEG, carregadas sob demanda e restritas à turma autenticada. A galeria local dura a sessão; o servidor guarda até 100 mensagens e 20 fotos por turma, sujeito à persistência do Render. Não é WhatsApp real. Modo experimental: use dados fictícios, não há identidade institucional nem moderação de conteúdo. Atualize GitHub e Render juntos.
+
+## v4.9.0 — Gestão de turmas e ranking
+- Turmas permanecem no arquivo de dados até exclusão explícita pelo professor proprietário (ou administrador). Excluir remove os registros e mensagens; confirme antes.
+- Alunos entram com código, mesmo nome e credencial pessoal (mín. 6 caracteres); no navegador já autorizado a credencial pode ser omitida. Guarde-a para entrar em outro dispositivo. Registros antigos sem credencial exigem o token anterior; se perdido, o professor pode remover o registro e o aluno cadastrar-se novamente (perde progresso antigo). Não há recuperação administrativa de senha nesta versão.
+- Progresso por aluno e turma, sem retroceder atividades concluídas; XP = 100 por atividade inédita (até 1900). Bronze 500, Prata 1000, Ouro 1900; empates compartilham posição. Dados de desempenho são declarados pelo cliente, não certificados.
+- Painel do professor mostra alunos offline, ranking e remoção de registros. Bloqueio manual removido; permanece a sequência pedagógica.
+- TechZap é exclusivamente interno ao jogo, sem integração com WhatsApp.
+- **Persistência em produção:** DATA_DIR deve apontar para um disco persistente real. O serviço gratuito do Render tem armazenamento efêmero; para manter os dados após deploy/reinício, configure disco persistente em serviço compatível e backups. Não publique turmas.json no GitHub. Mantenha TEACHER_KEY estável. Modo professor experimental: use dados fictícios.
