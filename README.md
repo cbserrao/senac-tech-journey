@@ -234,3 +234,6 @@ Modelos procedurais facetados, membros articulados, detalhes de roupas e calçad
 
 ## v4.7.1 — Voxel facetado
 Modelagem procedural com anéis octogonais no rosto, tronco, braços, pernas e tênis; olhos com íris e reflexos, cabelo em mechas, gola, botões, cinto e mochila detalhada. Preserva as opções de avatar e articulações da versão 4.7.0.
+
+## v4.8.0 — Celular virtual TechZap
+Após a matrícula, o aluno recebe mensagem de boas-vindas. Ao entrar em turma, recebe convite local para o grupo. Abra o celular pelo botão ou tecla P. O professor também pode abrir o celular. O chat compartilha mensagens com o chat anterior; fotos são capturas da cena 3D, comprimidas em JPEG, carregadas sob demanda e restritas à turma autenticada. A galeria local dura a sessão; o servidor guarda até 100 mensagens e 20 fotos por turma, sujeito à persistência do Render. Não é WhatsApp real. Modo experimental: use dados fictícios, não há identidade institucional nem moderação de conteúdo. Atualize GitHub e Render juntos.
