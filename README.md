@@ -245,3 +245,6 @@ Após a matrícula, o aluno recebe mensagem de boas-vindas. Ao entrar em turma, 
 - Painel do professor mostra alunos offline, ranking e remoção de registros. Bloqueio manual removido; permanece a sequência pedagógica.
 - TechZap é exclusivamente interno ao jogo, sem integração com WhatsApp.
 - **Persistência em produção:** DATA_DIR deve apontar para um disco persistente real. O serviço gratuito do Render tem armazenamento efêmero; para manter os dados após deploy/reinício, configure disco persistente em serviço compatível e backups. Não publique turmas.json no GitHub. Mantenha TEACHER_KEY estável. Modo professor experimental: use dados fictícios.
+
+## v4.9.1 — Recuperação de acesso
+No painel do professor, selecione Redefinir acesso na linha do aluno. Confirme e copie a nova credencial gerada pelo servidor. O token anterior é revogado e o progresso, avatar, ID e XP permanecem. O aluno entra com o mesmo nome e código da turma e a nova credencial. A credencial antiga não é recuperável. Atualize também o servidor Render.
