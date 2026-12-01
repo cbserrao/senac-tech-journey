@@ -198,3 +198,9 @@ Menu inicial redesenhado com logotipo tipográfico SENAC TECH JOURNEY, painel tr
 
 ## v4.6.2 — Acesso do professor
 Opção voluntária para lembrar nome e chave após uma operação administrativa autorizada. Os dados ficam no localStorage do navegador, em texto legível por scripts da mesma origem. Use somente em computador pessoal; não ative em computadores compartilhados. O botão Esquecer chave salva apaga o registro local. A chave continua sendo validada pelo servidor; não é incluída no código público.
+
+## v4.6.3 — Autorização do navegador do professor
+- Primeiro acesso: informe TEACHER_KEY. O servidor entrega uma credencial assinada, individual, com validade de 30 dias. Nos próximos acessos o campo é somente leitura e contém apenas uma máscara visual. A chave mestra não é guardada pelo novo cliente.
+- Migração: uma chave anteriormente lembrada na v4.6.2 é trocada pela credencial no próximo acesso autorizado e removida do armazenamento.
+- Atualize server.js e os arquivos do cliente juntos. Sem novas variáveis no Render. A credencial permanece válida entre reinicializações se TEACHER_KEY permanecer igual.
+- Use apenas no computador pessoal: a credencial é um token de portador armazenado no navegador, não é vinculada criptograficamente ao hardware; quem a extrair pode usá-la até expirar. Esquecer autorização apaga a cópia local, não revoga cópias externas. Alterar TEACHER_KEY invalida todas as credenciais de navegador emitidas antes da troca (não encerra sessões de turma já existentes).
