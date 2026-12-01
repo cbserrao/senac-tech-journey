@@ -258,3 +258,16 @@ Na área do professor, informe o mesmo nome e credencial pessoal (ou utilize a a
 
 ## v4.9.4 — Consulta de credenciais
 Professor pode consultar e copiar a credencial individual da turma, sob demanda. AES-256-GCM derivado de TEACHER_KEY; mantenha a chave estável e os dados persistentes. Credenciais antigas só ficam disponíveis após login com credencial válida ou redefinição. Não reutilize senhas de outros serviços. Não inclui credenciais no ranking, sincronização ou CSV.
+
+## v4.9.5 — Persistência Supabase
+
+Antes de publicar, preserve qualquer backup de `turmas.json` que ainda exista. Um novo deploy no Render gratuito pode apagar o arquivo antigo. A integração não recupera dados já apagados.
+
+1. Crie um projeto em https://supabase.com/dashboard. No SQL Editor, execute o conteúdo de `supabase.sql` (Data API habilitada). A tabela `stj_rooms` usa JSONB por turma e RLS, sem acesso para anon/authenticated.
+2. No painel do Supabase, obtenha a Project URL e a chave secreta `sb_secret_...` (Settings > API Keys). No Render, em Environment, configure `SUPABASE_URL` e `SUPABASE_SECRET_KEY`. É aceito também o formato legado `SUPABASE_SERVICE_ROLE_KEY`. Não coloque chaves no GitHub, no Canva ou no navegador. Mantenha exatamente a `TEACHER_KEY` existente, pois ela deriva as identidades dos professores e a criptografia das credenciais.
+3. Se existir um backup válido `turmas.json` em `DATA_DIR` na primeira inicialização do banco, configure `STJ_IMPORT_LOCAL=true` para importá-lo. Remova esta variável após confirmar a importação. Se o backup estiver fora do Render, é necessário transferi-lo por meio privado para o servidor antes da inicialização; não publique o arquivo no repositório. Se não houver backup, o banco começa vazio. Em banco já inicializado, o arquivo local nunca sobrescreve o conteúdo remoto.
+4. Publique todos os arquivos da versão 4.9.5 (incluindo `persistencia.js`), reinicie o Render e confira os logs `Supabase conectado: ... turmas recuperadas`. `/health` deve retornar `{ "ok": true, "storage": "supabase" }`. Crie uma turma de teste, entre como aluno, conclua uma atividade, reinicie o serviço e confirme que a turma e o XP continuam.
+
+A versão online exige Supabase por padrão; `STJ_ALLOW_LOCAL_STORAGE=true` permite explicitamente modo local em produção (não usar no disco efêmero do Render). Execução local sem Supabase continua disponível. Use apenas uma instância Render, sem escalonamento horizontal; o estado multiplayer ao vivo permanece na memória e as revisões dos registros evitam sobrescritas concorrentes. Em caso de falha de gravação, o servidor retorna 503 e interrompe operações até reinicialização; não cria um banco local vazio como alternativa. Alterações de progresso, avatar, chat, fotos, avisos e gestão são confirmadas após a gravação; a posição em tempo real não é gravada a cada movimento. O limite atual de 100 turmas permanece. Backups independentes e políticas de retenção ainda são necessários. O acesso experimental não comprova identidade institucional; use dados fictícios até implementar autenticação adequada.
+
+Teste local: `node test-persistencia.js` usa uma API REST simulada e verifica criação, reinício, histórico, retorno do aluno, XP, chat, isolamento, exclusão e falhas de gravação. Não substitui o teste real no Supabase e Render.
