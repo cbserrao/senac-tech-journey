@@ -271,3 +271,7 @@ Antes de publicar, preserve qualquer backup de `turmas.json` que ainda exista. U
 A versão online exige Supabase por padrão; `STJ_ALLOW_LOCAL_STORAGE=true` permite explicitamente modo local em produção (não usar no disco efêmero do Render). Execução local sem Supabase continua disponível. Use apenas uma instância Render, sem escalonamento horizontal; o estado multiplayer ao vivo permanece na memória e as revisões dos registros evitam sobrescritas concorrentes. Em caso de falha de gravação, o servidor retorna 503 e interrompe operações até reinicialização; não cria um banco local vazio como alternativa. Alterações de progresso, avatar, chat, fotos, avisos e gestão são confirmadas após a gravação; a posição em tempo real não é gravada a cada movimento. O limite atual de 100 turmas permanece. Backups independentes e políticas de retenção ainda são necessários. O acesso experimental não comprova identidade institucional; use dados fictícios até implementar autenticação adequada.
 
 Teste local: `node test-persistencia.js` usa uma API REST simulada e verifica criação, reinício, histórico, retorno do aluno, XP, chat, isolamento, exclusão e falhas de gravação. Não substitui o teste real no Supabase e Render.
+
+
+## v4.9.6 — Sair do jogo
+Botão de saída com confirmação, sincronização final aguardada, presença offline e retorno ao menu inicial. Não exclui turma nem credenciais. Feche painéis e atividades antes de sair. Em caso de erro de gravação, permanece no jogo para tentar novamente.
