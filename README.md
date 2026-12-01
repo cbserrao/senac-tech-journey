@@ -286,3 +286,11 @@ Teste local: `node test-persistencia.js` usa uma API REST simulada e verifica cr
 
 ## v4.9.6 — Sair do jogo
 Botão de saída com confirmação, sincronização final aguardada, presença offline e retorno ao menu inicial. Não exclui turma nem credenciais. Feche painéis e atividades antes de sair. Em caso de erro de gravação, permanece no jogo para tentar novamente.
+
+## v5.0.1 — Ala Maker integrada ao prédio
+- Sala Maker permanece no lado direito, com os seis computadores e a arena existentes.
+- Entrada externa frontal fechada; acesso agora pela porta interna na parede oeste da Sala Maker.
+- Corredor coberto em L ligado à recepção, com duas salas multiuso abertas para futura expansão, piso, luminárias e sinalização.
+- Atalho Maker e retorno após bloqueio apontam para o corredor interno, não mais para o jardim.
+- Controle do professor e limites da arena no servidor preservados; sem alteração no Supabase.
+- Validação: sintaxe JavaScript e teste local `node test-maker.js`; renderização e percurso no navegador ainda não verificados.
