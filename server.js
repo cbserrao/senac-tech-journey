@@ -29,9 +29,9 @@ const canManage=(a,r)=>!!a&&(a.admin||r.teacherScope===a.scope);
 
 const cleanName=v=>typeof v==='string'?v.trim().slice(0,40):'';
 const color=(v,d)=>Number.isInteger(v)&&v>=0&&v<=0xffffff?v:d;
-const defaults={skin:0xc9956e,shirt:0xf7941d,pants:0x274564,hair:0x38291f,hairStyle:'short',accessory:'none',accessories:[],pantsStyle:'jeans',outfit:'tee'};
+const defaults={skin:0xc9956e,shirt:0xf7941d,pants:0x274564,hair:0x38291f,hairStyle:'short',beardStyle:'clean',accessory:'none',accessories:[],pantsStyle:'jeans',outfit:'tee'};
 const groups={glasses:['glasses','sunglasses'],head:['cap','beanie','headband'],audio:['headphones'],back:['backpack'],face:['mask'],neck:['necklace','scarf','badge'],ears:['earrings'],wrist:['watch']};
-const choices={pantsStyle:['jeans','socialPants','cargo','jogger','shorts','chino'],hairStyle:['short','long','curly','mohawk','bald','bun','fade','sidepart','afro','bob','ponytail','braids','spiky','fringe'],accessory:['none','glasses','cap','headphones','backpack','sunglasses','beanie','headband','necklace','scarf','mask','earrings','watch','badge'],outfit:['tee','hoodie','jacket','uniform','polo','social','suit','labcoat','vest','sport','striped','sweater']};
+const choices={beardStyle:['clean','stubble','full','goatee'],pantsStyle:['jeans','socialPants','cargo','jogger','shorts','chino'],hairStyle:['short','long','curly','mohawk','bald','bun','fade','sidepart','afro','bob','ponytail','braids','spiky','fringe'],accessory:['none','glasses','cap','headphones','backpack','sunglasses','beanie','headband','necklace','scarf','mask','earrings','watch','badge'],outfit:['tee','hoodie','jacket','uniform','polo','social','suit','labcoat','vest','sport','striped','sweater']};
 function avatar(v){const a={...defaults};for(const k of ['skin','shirt','pants','hair'])if(Number.isInteger(v?.[k])&&v[k]>=0&&v[k]<=0xffffff)a[k]=v[k];for(const k in choices)if(choices[k].includes(v?.[k]))a[k]=v[k];const items=Array.isArray(v?.accessories)?v.accessories:[a.accessory];a.accessories=Object.values(groups).map(g=>g.find(x=>items.includes(x))).filter(Boolean);a.accessory=a.accessories[0]||'none';return a;}
 const dataDir=process.env.DATA_DIR?path.resolve(process.env.DATA_DIR):__dirname;fs.mkdirSync(dataDir,{recursive:true});
 const db=path.join(dataDir,'turmas.json');
