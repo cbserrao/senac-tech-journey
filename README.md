@@ -252,3 +252,6 @@ No painel do professor, selecione Redefinir acesso na linha do aluno. Confirme e
 
 ## v4.9.2 — Presença multiplayer
 Credencial digitada prevalece sobre a salva. Removido reaproveitamento de sessão de outro nome. Homônimos podem criar registro separado com credencial distinta e opção explícita. Uma mesma identidade continua contando uma vez; o contador distingue professores e alunos. Avatares próximos aparecem mesmo na transição de regiões. Atualize GitHub e Render.
+
+## v4.9.3 — Retorno do professor pelo código
+Na área do professor, informe o mesmo nome e credencial pessoal (ou utilize a autorização salva), digite o código original e clique em Entrar em turma existente. O último código é lembrado no navegador; o histórico continua disponível. Não cria nova turma. A API existente verifica a propriedade. Preserve TEACHER_KEY e DATA_DIR persistente no Render.
