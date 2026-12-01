@@ -1,7 +1,7 @@
-/* Senac Tech Journey v4.9.6 — carregador experimental para Canva Code. */
+/* Senac Tech Journey v5.0.0 — carregador experimental para Canva Code. */
 (function(){'use strict';
  const base='https://senac-tech-journey.onrender.com/';
- const version='4.9.6';
+ const version='5.0.0';
  if(window.STJCanvaReady)return;
  window.STJConfig=Object.freeze({apiBase:base,assetBase:base,embedded:true});
  const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#102849;color:white;display:grid;place-content:center;text-align:center;padding:24px;font:16px Arial';document.body.append(status);
@@ -13,7 +13,7 @@
    const r=await fetch(base+'health',{cache:'no-store',signal:AbortSignal.timeout(90000)});if(!r.ok||!(await r.json()).ok)throw Error('Servidor indisponível');
    if(!window.THREE){show('Carregando motor 3D…');await load('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js');}
    if(!window.THREE||String(window.THREE.REVISION)!=='160')throw Error('Three.js versão 160 necessária');
-   for(const file of ['cenario.js','acessibilidade.js','audio.js','multiplayer.js','celular.js','simulador.js']){show('Carregando '+file+'…');await load(base+file+'?v='+version);}
+   for(const file of ['cenario.js','acessibilidade.js','audio.js','multiplayer.js','celular.js','maker.js','simulador.js']){show('Carregando '+file+'…');await load(base+file+'?v='+version);}
    const game=document.getElementById('tech-journey');if(!game||!game.querySelector('canvas')||!window.STJMulti||!window.STJAudio)throw Error('Inicialização incompleta do simulador');
    // Limita a rolagem do documento do jogo, sem interferir nos painéis internos.
    const viewportStyle=document.createElement('style');viewportStyle.textContent=`html:has(#tech-journey:not([hidden])){overflow:hidden!important;height:100%!important}body:has(#tech-journey:not([hidden])){overflow:hidden!important;margin:0!important;height:100%!important;min-height:0!important}#tech-journey{box-sizing:border-box}`;document.head.append(viewportStyle);

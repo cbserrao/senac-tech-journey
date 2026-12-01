@@ -525,6 +525,30 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     }
     for(const z of [29,35.5]){db(.18,.68,.18,side*2.65,.34,z,0x344c60);const lens=db(.21,.19,.21,side*2.65,.77,z,0xffe0a0);lens.material=new T.MeshBasicMaterial({color:0xffe4ad});db(.26,.045,.26,side*2.65,.89,z,0x23394a);}
   }
+  // Sala Maker: anexo físico no jardim direito, seis estações e entrada central.
+  tile(13,9,16,29,0x7e8b9c);
+  for(let x=10;x<=22;x++)for(let z=25;z<=33;z++)box(.98,.018,.98,x,.074,z,(x+z)%2?0xc6d0d8:0xb3c0ca);
+  solid(13,4.2,.24,16,2.1,24.5,0xe7e5df);
+  for(const x of [9.5,22.5])solid(.24,4.2,9,x,2.1,29,0xe7e5df);
+  for(const x of [12,20])solid(5,4.2,.24,x,2.1,33.5,0xe7e5df);
+  box(3,.85,.28,16,3.8,33.5,0x07529b);
+  box(13,.22,.35,16,4.3,33.5,0xf7941d);
+  const ms=sign('SALA MAKER',16,4.65,33.65,4.6,.65);ms.userData.makerSign=true;
+  const makerDoor=glass(2.85,3.25,.12,16,1.65,33.5);
+  const makerRoof=box(13.35,.22,9.35,16,4.32,29,0x07529b);makerRoof.userData.exteriorOnly=true;
+  marks.makerDoor={x:16,z:34.8};marks.makerPCs=[];
+  for(let i=0;i<6;i++){
+    const x=11.7+(i%3)*4.3,z=i<3?26:30;
+    solid(2.2,.13,1.05,x,.85,z,0x344b60);
+    for(const dx of [-.9,.9])for(const dz of [-.38,.38])box(.11,.8,.11,x+dx,.4,z+dz,0x223341);
+    deskMonitor(x,.85,z);box(.45,.62,.64,x+.76,.45,z,0x182838);
+    box(.035,.12,.36,x+.99,.55,z,0x36aaff);
+    chair(x,z+1.15);
+    const label=sign('PC '+(i+1)+(i===0?' · ARENA':''),x,1.8,z,1.9,.32);
+    marks.makerPCs.push({x,z:z+2.05});
+  }
+  for(const x of [12,16,20])lamp(x,3.95,29,'maker');
+  textureFloor(tile(2.8,4,16,35.5,0xc7c5bd),'pavers',2.8,4);
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
   // Visão por cômodo: geometria visual separada das colisões.
@@ -534,6 +558,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     patio:{minX:-34.2,maxX:-19.0,minZ:-7.2,maxZ:7.2},
     ti:{minX:-35.2,maxX:-14.8,minZ:7.2,maxZ:23.3},
     net:{minX:-34.2,maxX:-19,minZ:-17.2,maxZ:-7.2},
+    maker:{minX:9.5,maxX:22.5,minZ:24.5,maxZ:33.5},
     side:{minX:9.25,maxX:16.3,minZ:1.95,maxZ:7.4}
   };
   const regionAt=(x,z)=>Object.keys(regions).find(k=>{const r=regions[k];return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;})||'outside';
@@ -554,6 +579,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(const {l,zone,power} of localLights){l.intensity=zone===activeRegion?power*(activeRegion==='outside'?1:.65):0;l.visible=zone===activeRegion;}
     for(const v of visual){
       const {o,bounds,center,size,memberships,materials}=v;
+      if(o.userData.makerSign){o.visible=!inside||activeRegion==='maker';continue;}
       if(o.userData.exteriorOnly){o.visible=!inside;continue;}
       if(corridorRoofs.includes(o)){if(inside)o.visible=false;continue;}
       if(o.userData.lightFixture){o.visible=o.userData.lightFixture===activeRegion;continue;}
@@ -578,6 +604,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   }
   return {
     marks, regionAt, applyView, updateShadowLight,
+    makerDoor,
     update(p,dt,running,flags){
       for(let i=0;i<netLeds.length;i++)netLeds[i].material.color.setHex(Math.sin(performance.now()*.004+i*1.7)>-.5?0x52e898:0x23473a);
       const insideLobby = Math.abs(p.x) < 8.4 && Math.abs(p.z) < 7.2;

@@ -1,3 +1,14 @@
+# v5.0.0 — Sala Maker e Tech Arena
+
+- Sala Maker 3D no jardim direito, com seis estações. PC 01: arena 2D online de laser tag com robôs; PC 02–06 reservados.
+- Professor: painel > Sala Maker > Liberar/Fechar. Alunos: botão Maker para chegar à entrada; caminhe até o PC 01 e pressione E/OK.
+- Somente alunos autenticados da mesma turma podem jogar, com liberação validada no servidor. Até 16 participantes; rodadas de 3 minutos, WASD/setas, mouse e clique/espaço, controles de toque.
+- A liberação é persistida no registro existente da turma. A partida e seus pontos são temporários, não alteram XP acadêmico. Fechar a sala encerra a arena.
+- Atualize todos os arquivos no GitHub e aguarde deploy Render. Não é necessário mudar o SQL ou as variáveis do Supabase.
+- Testes locais: `node test-maker.js`, `node test-persistencia.js`, `node --check` nos scripts. Interface 3D e latência online ainda precisam de teste no navegador.
+
+---
+
 # Senac Tech Journey 2.0.0
 
 Bancada lowpoly procedural: chave Phillips, seis parafusos da placa-mãe, tampa lateral e quatro parafusos. Clique na chave e depois nos pontos amarelos quatro vezes cada. Conexões externas e POST anteriores preservados. BIOS e instalador ficam para versões futuras.
