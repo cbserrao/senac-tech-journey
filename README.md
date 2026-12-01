@@ -248,3 +248,7 @@ Após a matrícula, o aluno recebe mensagem de boas-vindas. Ao entrar em turma, 
 
 ## v4.9.1 — Recuperação de acesso
 No painel do professor, selecione Redefinir acesso na linha do aluno. Confirme e copie a nova credencial gerada pelo servidor. O token anterior é revogado e o progresso, avatar, ID e XP permanecem. O aluno entra com o mesmo nome e código da turma e a nova credencial. A credencial antiga não é recuperável. Atualize também o servidor Render.
+
+
+## v4.9.2 — Presença multiplayer
+Credencial digitada prevalece sobre a salva. Removido reaproveitamento de sessão de outro nome. Homônimos podem criar registro separado com credencial distinta e opção explícita. Uma mesma identidade continua contando uma vez; o contador distingue professores e alunos. Avatares próximos aparecem mesmo na transição de regiões. Atualize GitHub e Render.
