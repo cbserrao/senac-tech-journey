@@ -207,3 +207,7 @@ Opção voluntária para lembrar nome e chave após uma operação administrativ
 
 ## v4.6.4 — Recuperação automática
 A abertura da tela verifica a credencial existente no servidor e migra a chave antiga automaticamente. Para um navegador novo, informe a chave uma vez e clique Autorizar este navegador, sem precisar criar turma. Atualize cliente e server.js juntos. O armazenamento é por origem e perfil do navegador: use sempre o mesmo endereço GitHub Pages. O prazo de chamadas administrativas remotas é de 90 segundos para acomodar a inicialização do Render. Falhas de rede não apagam a credencial; rejeição 403 exige nova autorização.
+
+
+## v4.6.5 — Acesso experimental aberto
+Qualquer pessoa pode criar uma identidade de professor usando nome e credencial pessoal de 6–128 caracteres. Não há verificação de vínculo institucional. O histórico e a reabertura são limitados à identidade derivada do nome e da credencial; turmas anteriores continuam acessíveis somente via API administrativa legada. Use credenciais fortes e dados fictícios. O servidor mantém TEACHER_KEY como segredo de assinatura; alterá-la invalida tokens e muda as identidades experimentais, portanto mantenha-a estável. O modo pode ser desativado com OPEN_TEACHER_MODE=false no Render (não encerra sessões já abertas). Dados dependem de armazenamento persistente. Atualize GitHub e Render juntos.
