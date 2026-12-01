@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v4.6.8';
+const APP_VERSION='v4.6.9';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -32,8 +32,9 @@ function sign(txt,x,y,z,w,h){const c=document.createElement('canvas'); c.width=5
 const world=window.criarCenarioTech(T,scene,box,walls,sign);
 configureSurfaces(scene);
 
+const rawPersonBox=box;
 function detailedPerson(x,z,style){
-  const rawBox=box;
+  const rawBox=rawPersonBox;
   function box(w,h,d,x,y,z,c,parent){
     const m=rawBox(w,h,d,x,y,z,c,parent);
     if(!compactGraphics&&Math.min(w,h,d)>=.16){

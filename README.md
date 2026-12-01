@@ -223,3 +223,7 @@ Nova identidade visual baseada na arte aprovada: logo transparente, campus ilust
 ## v4.6.8 — Refinamento visual
 
 Renderização com antialiasing e resolução adaptada à tela; sombras externas de 2048 no desktop; avatares com chanfros, feições, costuras e acessórios detalhados; texturas procedurais de gramado, asfalto e calçada; cúpulas suavizadas, árvores e paisagismo. Mantidas as colisões, missões, menu e servidor da versão anterior. Nenhuma dependência nova.
+
+
+## v4.6.9
+Corrige recursão infinita na criação de personagens detalhados: a referência à função original de geometria agora é capturada fora do escopo da função local. Mantém as melhorias gráficas da v4.6.8.
