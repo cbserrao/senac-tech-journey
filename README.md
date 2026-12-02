@@ -334,3 +334,6 @@ Trilha visual de cinco fases, plataformas ativadas por um parceiro, decoração 
 - Cinco paletas temáticas, racks detalhados, plataformas com acabamento, componentes iluminados e fundo em cache.
 - Mantidas as cinco missões, física e mecânicas cooperativas da versão 5.2.2; sem chat.
 - `node test-coop-all-stages.js`: percorre as cinco fases pela API com comandos de movimento, ativação de plataformas, coleta, terminais e saída. Não substitui teste visual no navegador.
+
+## v5.2.4 — Circuito Tech Pixel Art
+Renderização em resolução interna de 480 × 240 com ampliação sem suavização, sprites procedurais e laboratórios temáticos. Física e servidor inalterados.
