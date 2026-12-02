@@ -322,3 +322,6 @@ Mapa original inspirado na planta aprovada, 60 × 56 unidades, pátios e corredo
 
 ## v5.2.0 — Circuito Tech (PC 02)
 Plataforma 2D cooperativa original, cinco fases, pareamento automático de dois alunos da mesma turma. A/D ou setas e espaço; controles de toque. Cada participante coleta o componente da sua função, e ambos chegam à saída. Partidas em memória, não geram XP pedagógico; sair ou perder a conexão por 25 segundos encerra a dupla. Fechar Maker encerra todas as duplas. Sem novas tabelas no Supabase.
+
+## v5.2.1 — Circuito Tech: movimento e cooperação
+Previsão local em passos de 60 Hz, comandos numerados, reconciliação com o servidor e interpolação do parceiro. Dupla ativa dois terminais simultaneamente após coletar os componentes; a saída então abre. Tempo de fase e medalha final recreativa, sem chat adicional ou alteração de XP. A renderização principal permanece suspensa no minigame.

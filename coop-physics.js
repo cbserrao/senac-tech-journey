@@ -1,0 +1,14 @@
+/* Física compartilhada: previsão local e validação no servidor. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.STJCoopPhysics=factory();})(typeof window==='object'?window:this,function(){
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function step(q,st,gate,dir,jump,dt){
+  if(jump&&!q.jumpHeld&&q.ground){q.vy=-440;q.ground=false;}q.jumpHeld=jump;
+  for(let t=dt;t>0.000001;){const d=Math.min(t,1/120);t-=d;const prev=q.y;const nx=clamp(q.x+dir*220*d,18,942);q.x=gate?nx:Math.min(nx,850);q.vy+=980*d;q.y+=q.vy*d;q.ground=false;
+   for(const [x,y,w] of [...st[3],[0,450,960]])if(q.vy>=0&&prev<=y&&q.y>=y&&q.x>x-10&&q.x<x+w+10){q.y=y;q.vy=0;q.ground=true;break;}
+   if(q.y>480){q.y=450;q.x=45+q.role*48;q.vy=0;q.ground=true;}
+  }
+ }
+ const pads=[755,820];
+ function onPad(q){return q.collected&&Math.abs(q.x-pads[q.role])<24&&q.y>440&&q.ground;}
+ return {step,pads,onPad,clamp};
+});
