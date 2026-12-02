@@ -556,7 +556,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(const dx of [-.78,.78])for(const dz of [-.4,.4])box(.11,.8,.11,x+dx,.4,z+dz,0x223341);
     deskMonitor(x,.85,z);box(.42,.66,.72,x+.68,.46,z,0x182838);
     box(.035,.12,.38,x+.92,.55,z,0x36aaff);chair(x,z+1.15);
-    sign('PC '+(i+1)+(i===0?' · ARENA':''),x,1.8,z,1.9,.32);
+    sign('PC '+(i+1)+(i===0?' · ARENA':i===1?' · COOP':''),x,1.8,z,1.9,.32);
     marks.makerPCs.push({x,z:z+2.05});
   }
   // Duas bancadas frontais deixam a entrada central e o acesso aos PCs livres.

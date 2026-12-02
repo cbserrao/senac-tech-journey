@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.1.5';
+const APP_VERSION='v5.2.0';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1502,10 +1502,10 @@ function resize(){ const w=root.clientWidth,h=root.clientHeight; if(!w||!h) retu
 window.addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObserver(resize).observe(root); resize();
 async function openMakerPC(i){
  if(!session||session.teacher||!makerOpen){fullMessage('A Sala Maker precisa ser liberada pelo professor.');return;}
- if(i!==0){const d=createDialog('SALA MAKER · PC '+(i+1),'<p>Estação reservada para um futuro minigame.</p><button>Voltar</button>');d.querySelector('button').onclick=()=>closeDialog(d);return;}
- const d=createDialog('SALA MAKER','<p>Conectando ao PC 01…</p>');d.dataset.makerArena='true';const current=session;try{while(syncing)await new Promise(r=>setTimeout(r,50));if(session!==current)throw Error('Sessão encerrada');const p=player.g.position;await multi.api('sync',{code:current.code,token:current.token,x:p.x,y:p.y,z:p.z,avatar:avatarStyle,progress:Object.fromEntries(saveFields.filter(k=>k!=='studentName').map(k=>[k,state[k]]))});if(session!==current||!d.isConnected)throw Error('Sessão encerrada');window.STJMaker.play({dialog:d,api:multi.api,session:current,close:()=>closeDialog(d)});}catch(e){closeDialog(d);fullMessage(e.message);}
+ if(i!==0&&i!==1){const d=createDialog('SALA MAKER · PC '+(i+1),'<p>Estação reservada para um futuro minigame.</p><button>Voltar</button>');d.querySelector('button').onclick=()=>closeDialog(d);return;}
+ const d=createDialog('SALA MAKER','<p>Conectando ao minigame…</p>');d.dataset.makerArena='true';const current=session;try{while(syncing)await new Promise(r=>setTimeout(r,50));if(session!==current)throw Error('Sessão encerrada');const p=player.g.position;await multi.api('sync',{code:current.code,token:current.token,x:p.x,y:p.y,z:p.z,avatar:avatarStyle,progress:Object.fromEntries(saveFields.filter(k=>k!=='studentName').map(k=>[k,state[k]]))});if(session!==current||!d.isConnected)throw Error('Sessão encerrada');(i===1?window.STJCoop:window.STJMaker).play({dialog:d,api:multi.api,session:current,close:()=>closeDialog(d)});}catch(e){closeDialog(d);fullMessage(e.message);}
 }
-social.querySelector('#mp-maker').onclick=()=>{if(!session||state.dialog)return;if(!session.teacher&&!makerOpen){fullMessage('Aguarde a liberação da Sala Maker pelo professor.');return;}state.satTI=false;player.g.position.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);player.legs.forEach(l=>l.rotation.x=0);player.arms.forEach(l=>l.rotation.x=0);fullMessage('Sala Maker: entre pela porta interna. PC 01 — Arena Laser.');};
+social.querySelector('#mp-maker').onclick=()=>{if(!session||state.dialog)return;if(!session.teacher&&!makerOpen){fullMessage('Aguarde a liberação da Sala Maker pelo professor.');return;}state.satTI=false;player.g.position.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);player.legs.forEach(l=>l.rotation.x=0);player.arms.forEach(l=>l.rotation.x=0);fullMessage('Sala Maker: entre pela porta interna. PC 01 — Arena Laser · PC 02 — Circuito Tech.');};
 const phone=window.STJPhone({root,state,api:multi.api,getSession:()=>session,join:openRoom,pause:()=>{state.dialog=true;keys.clear();resetJoys();},resume:()=>{state.dialog=false;keys.clear();resetJoys();},capture:()=>{renderer.render(scene,camera);const src=renderer.domElement,c=document.createElement('canvas');const ratio=Math.min(1,640/src.width,480/src.height);c.width=Math.max(1,Math.round(src.width*ratio));c.height=Math.max(1,Math.round(src.height*ratio));c.getContext('2d').drawImage(src,0,0,c.width,c.height);let out=c.toDataURL('image/jpeg',.72);if(out.length>180000)out=c.toDataURL('image/jpeg',.45);if(out.length>180000)throw Error('Foto muito grande');return out;}});
 setInterval(()=>phone.tick(),350);
 window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')){if(root.querySelector('#stj-phone'))phone.close();else if(!state.dialog)phone.open();}if(e.key==='Escape'&&root.querySelector('#stj-phone'))phone.close();});
@@ -1534,7 +1534,7 @@ function frame(now){
       player.legs.forEach(l=>l.rotation.x=0);
       player.arms.forEach(a=>a.rotation.x=0);
     }
-    if(world.regionAt(p.x,p.z)==='maker'&&!session?.teacher)hint.textContent='E / OK: usar computador · PC 01: Arena Laser';
+    if(world.regionAt(p.x,p.z)==='maker'&&!session?.teacher)hint.textContent='E / OK: usar computador · PC 01: Arena Laser · PC 02: Circuito Tech';
     else if(state.teacherMode)hint.textContent=mobile?'Joystick: andar · OK: painel da turma':'WASD / setas: andar · E: painel da turma';
     else if(!state.greeted && near(world.marks.doorman,2.3)) hint.textContent=(mobile?'OK: falar com o porteiro':'Pressione E para falar com o porteiro');
     else if(state.greeted && !state.enrolled && (near(world.marks.deskLeft,2.9)||near(world.marks.deskRight,2.9))) hint.textContent=(mobile?'OK: falar no atendimento':'Pressione E para falar no atendimento');

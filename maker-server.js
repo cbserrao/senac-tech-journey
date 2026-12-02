@@ -21,7 +21,7 @@ function trace(o,d,targets,now,team){let dist=45,hit=null,zone=null;for(const [x
 const damageFor=zone=>zone==='head'?100:zone==='body'?34:20;
 async function handle({route,r,p,b,persist,code,json,res}){
  const now=Date.now();
- if(route==='maker-control'){if(p.role!=='Professor')return json(res,403,{error:'Somente o professor pode liberar a Sala Maker'});if(typeof b.open!=='boolean')return json(res,400,{error:'Estado inválido'});r.makerOpen=b.open;if(!b.open)arenas.delete(r);await persist(code);return json(res,200,{open:r.makerOpen});}
+ if(route==='maker-control'){if(p.role!=='Professor')return json(res,403,{error:'Somente o professor pode liberar a Sala Maker'});if(typeof b.open!=='boolean')return json(res,400,{error:'Estado inválido'});r.makerOpen=b.open;if(!b.open){arenas.delete(r);require('./coop-server').clear(r);}await persist(code);return json(res,200,{open:r.makerOpen});}
  if(route==='maker-status')return json(res,200,{open:r.makerOpen===true});
  if(route==='maker-score'&&p.role==='Professor'){const a=arenas.get(r);return json(res,200,{remaining:a?Math.max(0,a.end-now):0,players:a?[...a.players.values()].map(({name,score,team})=>({name,score,team})):[]});}
  if(p.role!=='Aluno'||r.makerOpen!==true||now-p.seen>=45000)return json(res,403,{error:'Sala Maker fechada ou acesso não autorizado'});

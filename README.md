@@ -319,3 +319,6 @@ Correções de posição suaves somente durante movimento; ao parar, uma sincron
 
 ## v5.1.5 — Arena desértica
 Mapa original inspirado na planta aprovada, 60 × 56 unidades, pátios e corredores conectados, minimapa atualizado. Sem objetivos de bomba ou novas missões; equipes e regras anteriores mantidas. Geometria plana, sem escadas transitáveis. Atualizar frontend e servidor.
+
+## v5.2.0 — Circuito Tech (PC 02)
+Plataforma 2D cooperativa original, cinco fases, pareamento automático de dois alunos da mesma turma. A/D ou setas e espaço; controles de toque. Cada participante coleta o componente da sua função, e ambos chegam à saída. Partidas em memória, não geram XP pedagógico; sair ou perder a conexão por 25 segundos encerra a dupla. Fechar Maker encerra todas as duplas. Sem novas tabelas no Supabase.
