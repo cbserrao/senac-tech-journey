@@ -313,3 +313,6 @@ O PC 01 abre um lobby com o nome autenticado, código da turma e escolha de equi
 
 ## v5.1.3 — Câmera FPS
 Captura do mouse solicitada no clique de entrada no lobby; alternativa por movimento livre do cursor sobre a arena, sem segurar botão. Clique esquerdo dispara; Esc libera a captura; toque mantém controle por arraste.
+
+## v5.1.4 — Estabilidade da câmera FPS
+Correções de posição suaves somente durante movimento; ao parar, uma sincronização autoritativa única evita deriva contínua. Limite mínimo para correções pequenas, limpeza dos controles ao perder foco e salto por acionamento individual. Sem alterações no servidor.
