@@ -528,16 +528,16 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   }
   // Ala direita horizontal: três salas lado a lado, entrada pela recepção.
   const corridorTile=(w,d,x,z)=>textureFloor(tile(w,d,x,z,0xded9cf),'pavers',w,d);
-  corridorTile(15.5,3.6,16.75,0);
-  solid(15.5,4.2,.24,16.75,2.1,1.8,white);
-  solid(.24,4.2,3.6,24.5,2.1,0,white);
-  const hallRoof=box(15.75,.22,3.84,16.75,4.32,0,blue);hallRoof.userData.exteriorOnly=true;
-  for(const x of [11,15,19,23])lamp(x,3.95,0,'makerCorridor');
+  corridorTile(22.5,3.6,20.25,0);
+  solid(22.5,4.2,.24,20.25,2.1,1.8,white);
+  solid(.24,4.2,3.6,31.5,2.1,0,white);
+  const hallRoof=box(22.75,.22,3.84,20.25,4.32,0,blue);hallRoof.userData.exteriorOnly=true;
+  for(const x of [11,15,19,23,27,31])lamp(x,3.95,0,'makerCorridor');
   const wingSign=sign('ALA MAKER',9.18,3.95,0,3.1,.45);wingSign.rotation.y=-Math.PI/2;wingSign.material.side=T.DoubleSide;wingSign.userData.makerSign=true;
-  const rooms=[{a:9,b:13,n:'SALA MULTIUSO 01',zone:'makerRoom1',door:11},{a:13,b:17,n:'SALA MULTIUSO 02',zone:'makerRoom2',door:15},{a:17,b:24.5,n:'SALA MAKER',zone:'maker',door:20.75}];
-  const back=-12,front=-1.8,depth=front-back,mid=(back+front)/2;
+  const rooms=[{a:9,b:13,n:'SALA MULTIUSO 01',zone:'makerRoom1',door:11},{a:13,b:17,n:'SALA MULTIUSO 02',zone:'makerRoom2',door:15},{a:17,b:31.5,n:'SALA MAKER',zone:'maker',door:24.25}];
+  const back=-14.5,front=-1.8,depth=front-back,mid=(back+front)/2;
   for(const r of rooms){
-    const w=r.b-r.a,x=(r.a+r.b)/2,gap=r.zone==='maker'?2.8:1.8;
+    const w=r.b-r.a,x=(r.a+r.b)/2,gap=r.zone==='maker'?3.4:1.8;
     corridorTile(w,depth,x,mid);
     solid(w,4.2,.24,x,2.1,back,white);
     solid(.24,4.2,depth,r.b,2.1,mid,white);
@@ -546,23 +546,42 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     solid(right,4.2,.24,r.b-right/2,2.1,front,white);
     box(gap,.8,.24,r.door,3.8,front,white);
     box(gap+.15,.15,.3,r.door,3.34,front,orange);
-    const label=sign(r.n,r.door,3.75,front+.16,Math.min(w-.2,3.5),.42);label.material.side=T.DoubleSide;label.userData.makerSign=true;
+    const label=sign(r.n,r.door,3.75,front+.16,Math.min(w-.2,4.2),.42);label.material.side=T.DoubleSide;label.userData.makerSign=true;
     const cover=box(w+.12,.22,depth+.12,x,4.32,mid,blue);cover.userData.exteriorOnly=true;
-    lamp(x,3.95,-4.4,r.zone);lamp(x,3.95,-9.3,r.zone);
+    lamp(x,3.95,-4.7,r.zone);lamp(x,3.95,-9.0,r.zone);lamp(x,3.95,-12.7,r.zone);
   }
-  solid(.24,4.2,4,9,2.1,-10,white);
-  const makerDoor=glass(2.68,3.25,.12,20.75,1.65,front);
-  marks.makerDoor={x:20.75,z:-.65};marks.makerEntry={x:20.75,z:.1};marks.makerPCs=[];
-  for(let i=0;i<6;i++){
-    const x=18.35+(i%3)*2.4,z=i<3?-10.4:-6.3;
-    solid(1.85,.13,1.05,x,.85,z,0x344b60);
-    for(const dx of [-.75,.75])for(const dz of [-.38,.38])box(.11,.8,.11,x+dx,.4,z+dz,0x223341);
-    deskMonitor(x,.85,z);box(.38,.62,.64,x+.65,.45,z,0x182838);
-    box(.035,.12,.36,x+.85,.55,z,0x36aaff);
+  solid(.24,4.2,4,9,2.1,-11.2,white);
+  const makerDoor=glass(3.8,3.25,.12,24.25,1.65,front);
+  marks.makerDoor={x:24.25,z:-.65};marks.makerEntry={x:24.25,z:.1};marks.makerPCs=[];
+
+  // Sala Maker ampliada: mais PCs, bancada central e decoração simples.
+  for(let i=0;i<10;i++){
+    const x=19.2+(i%5)*2.55,z=i<5?-12.2:-7.6;
+    solid(1.95,.13,1.08,x,.85,z,0x344b60);
+    for(const dx of [-.78,.78])for(const dz of [-.4,.4])box(.11,.8,.11,x+dx,.4,z+dz,0x223341);
+    deskMonitor(x,.85,z);
+    box(.42,.66,.72,x+.68,.46,z,0x182838);
+    box(.035,.12,.38,x+.92,.55,z,0x36aaff);
     chair(x,z+1.15);
-    sign('PC '+(i+1)+(i===0?' · ARENA':''),x,1.8,z,1.75,.32);
+    sign('PC '+(i+1)+(i===0?' · ARENA':''),x,1.8,z,1.9,.32);
     marks.makerPCs.push({x,z:z+2.05});
   }
+
+  // Bancada maker central.
+  solid(8.8,.16,1.35,24.25,.92,-9.95,0x8f643e);
+  for(const lx of [20.35,22.85,25.65,28.15]){box(.12,.85,.12,lx,.43,-10.45,0x273949);box(.12,.85,.12,lx,.43,-9.45,0x273949);}
+  for(const x of [21.2,23.2,25.3,27.3]){box(.55,.28,.55,x,1.16,-9.95,0x4f81c7);box(.28,.08,.28,x,1.38,-9.95,0xeff6ff);}
+
+  // Prateleiras e caixas para dar mais vida à sala.
+  for(const x of [19.5,24.25,29.0]){box(2.1,.09,.42,x,2.2,-14.15,0x9a6d41);box(2.1,.09,.42,x,2.75,-14.15,0x9a6d41);}
+  for(const [x,z,c] of [[18.7,-13.9,0x36aaff],[20.0,-13.9,0xffb54a],[23.5,-13.9,0x43c678],[24.9,-13.9,0xff6f61],[28.4,-13.9,0x36aaff],[29.6,-13.9,0xf4d35e]]){box(.38,.38,.38,x,2.42,z,c);box(.38,.38,.38,x,2.97,z,c);}
+  sign('PROTÓTIPOS',19.7,3.45,-14.08,2.4,.28);
+  sign('ROBÓTICA',24.25,3.45,-14.08,2.1,.28);
+  sign('ELETRÔNICA',28.8,3.45,-14.08,2.4,.28);
+  box(1.2,.75,.1,17.45,2.25,-10.2,0x1a3550);
+  for(const z of [-10.55,-10.2,-9.85])box(.18,.18,.04,17.95,2.25,z,0x36aaff);
+  box(1.2,.75,.1,31.05,2.25,-10.2,0x1a3550);
+  for(const z of [-10.55,-10.2,-9.85])box(.18,.18,.04,30.55,2.25,z,0xffb54a);
 
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
@@ -573,10 +592,10 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     patio:{minX:-34.2,maxX:-19.0,minZ:-7.2,maxZ:7.2},
     ti:{minX:-35.2,maxX:-14.8,minZ:7.2,maxZ:23.3},
     net:{minX:-34.2,maxX:-19,minZ:-17.2,maxZ:-7.2},
-    makerCorridor:{minX:9,maxX:24.5,minZ:-1.8,maxZ:1.8},
+    makerCorridor:{minX:9,maxX:31.5,minZ:-1.8,maxZ:1.8},
     makerRoom1:{minX:9,maxX:13,minZ:-12,maxZ:-1.8},
     makerRoom2:{minX:13,maxX:17,minZ:-12,maxZ:-1.8},
-    maker:{minX:17,maxX:24.5,minZ:-12,maxZ:-1.8},
+    maker:{minX:17,maxX:31.5,minZ:-14.5,maxZ:-1.8},
     side:{minX:9.25,maxX:16.3,minZ:1.95,maxZ:7.4}
   };
   const regionAt=(x,z)=>Object.keys(regions).find(k=>{const r=regions[k];return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;})||'outside';

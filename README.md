@@ -295,5 +295,5 @@ Botão de saída com confirmação, sincronização final aguardada, presença o
 - Controle do professor e limites da arena no servidor preservados; sem alteração no Supabase.
 - Validação: sintaxe JavaScript e teste local `node test-maker.js`; renderização e percurso no navegador ainda não verificados.
 
-## v5.0.2 — Ala Maker horizontal
+## v5.0.4 — Ala Maker horizontal
 Corredor à direita do atendimento, salas Multiuso 01 e 02 e Maker lado a lado. Entrada interna pela parede leste da recepção. Limites da arena atualizados no servidor. Atualize cliente e servidor juntos.
