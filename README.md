@@ -300,3 +300,6 @@ Corredor à direita do atendimento, salas Multiuso 01 e 02 e Maker lado a lado. 
 
 ## v5.0.5 — Sala Maker dentro do terreno
 Removidas as duas salas multiuso. Sala Maker única (x=9 a 23,5; z=-14,5 a -1,8), antes da cerca x=25 e da rua x=27 a 35. Mantidos dez PCs, acesso pelo corredor interno e decoração; duas bancadas frontais deixam passagem central livre. Limites da API Maker atualizados. Árvore e arbusto que invadiam a rua foram deslocados. Atualizar GitHub e Render juntos.
+
+## v5.1.0 — Tech Arena 3D
+PC 01: arena laser tag em primeira pessoa, mapa com obstáculos, energia, recarga, retorno após cinco segundos, placar por turma e rodadas de cinco minutos. O servidor valida movimento, colisões, disparos horizontais e pontuação. Mouse (captura ao clicar), WASD, Shift, espaço e R; controles de toque disponíveis. Modo todos contra todos; equipes, plataformas elevadas transitáveis, mira vertical efetiva e configuração de duração ficam para evolução futura. O professor pode consultar o placar e abrir/fechar a sala. Atualize GitHub e Render juntos; sem mudança de banco.
