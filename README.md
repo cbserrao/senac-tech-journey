@@ -310,3 +310,6 @@ Predição visual local com correção do servidor, interpolação dos robôs, s
 
 ## v5.1.2 — Lobby e equipes Tech Arena
 O PC 01 abre um lobby com o nome autenticado, código da turma e escolha de equipe. O servidor valida o equilíbrio e impede dano entre colegas de equipe. A câmera usa captura explícita do mouse ou arraste como alternativa. Os robôs virtuais recebem impactos por volumes 3D (cabeça 100, tronco 34, membros 20), com faíscas sem sangue. Atualize cliente e servidor juntos. Teste cada aluno em seu próprio perfil de navegador ou dispositivo; uma única identidade não representa dois jogadores.
+
+## v5.1.3 — Câmera FPS
+Captura do mouse solicitada no clique de entrada no lobby; alternativa por movimento livre do cursor sobre a arena, sem segurar botão. Clique esquerdo dispara; Esc libera a captura; toque mantém controle por arraste.
