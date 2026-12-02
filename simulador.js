@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.2.7';
+const APP_VERSION='v5.2.8';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1097,11 +1097,27 @@ function startLesson(){if(!allowed(0))return openTiMenu();
 function renderComponent(d){
  disposePartViewer();
  const c=components[lessonIndex]; audio.say('lesson-'+lessonIndex); window.STJAccess?.update(c[0]+'. '+c[1]+' '+c[2]);
- d.innerHTML=`<b style="color:#f7941d">DIA 1 · COMPONENTE ${lessonIndex+1}/${components.length}</b><div class="part-view" style="height:clamp(140px,30vh,300px);width:100%"></div><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:5px 0">${[["left","←"],["right","→"],["up","↑"],["down","↓"],["plus","+"],["minus","−"],["reset","Restaurar"]].map(([k,t])=>`<button data-view="${k}" type="button" style="padding:8px">${t}</button>`).join("")}</div><small>Arraste a peça para girar em 3D. Use + e − para aproximar.</small><h2 style="margin:6px 0">${c[0]}</h2><p>${c[1]}</p><b>${c[2]}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">${c[3].map((a,i)=>`<button data-answer="${i}" style="padding:10px;border-radius:6px">${a}</button>`).join('')}</div><p class="feedback" aria-live="polite"></p>`;
- activityExit(d,()=>{disposePartViewer();closeDialog(d);openTiMenu();});mountPartViewer(d.querySelector(".part-view"),lessonIndex); const replay=document.createElement('button');replay.textContent='🔊 Ouvir explicação';replay.onclick=()=>audio.say('lesson-'+lessonIndex,true);d.querySelector('.part-view').after(replay);
+ d.innerHTML=`<style>
+ .stj-component-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+ .stj-component-left,.stj-component-right{min-width:0;box-sizing:border-box}
+ .stj-component-right{background:#17354f;border:1px solid #456580;border-radius:12px;padding:clamp(12px,2vw,22px);line-height:1.5}
+ .stj-component-left .part-view{height:clamp(160px,47vh,440px);width:100%;overflow:hidden;border-radius:10px;background:#14263a}
+ .stj-component-grid button{background:#244763;color:#fff;border:1px solid #66849c;border-radius:7px;padding:9px 12px;cursor:pointer;font-weight:600}
+ .stj-component-grid button[data-answer]{width:100%;text-align:left;min-height:38px}
+ .stj-component-grid button[data-answer]:disabled{opacity:1;cursor:default}
+ .stj-component-grid button[data-answer].correct{background:#175b46;border-color:#64dca0;color:#d8ffeb}
+ .stj-component-grid button[data-answer].muted{opacity:.65}
+ .stj-component-grid .feedback{min-height:24px;margin:10px 0;color:#ffcf81}
+ .stj-component-grid .feedback.correct{color:#7ae5aa}
+ @media(max-width:760px){.stj-component-grid{grid-template-columns:1fr}.stj-component-left .part-view{height:clamp(140px,32vh,260px)}}
+ @media(min-width:761px) and (max-height:650px){.stj-component-left .part-view{height:clamp(140px,40vh,270px)}.stj-component-right{padding:12px;line-height:1.3}.stj-component-grid button{padding:7px 10px}}
+ </style><b style="display:block;color:#f7941d;margin-bottom:12px">DIA 1 · COMPONENTE ${lessonIndex+1}/${components.length}</b>
+ <div class="stj-component-grid"><div class="stj-component-left"><div class="part-view"></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0">${[["left","←"],["right","→"],["up","↑"],["down","↓"],["plus","+"],["minus","−"],["reset","Restaurar"]].map(([k,t])=>`<button data-view="${k}" type="button">${t}</button>`).join("")}</div><button type="button" class="stj-replay">🔊 Ouvir explicação</button><p style="font-size:12px;color:#bfd3e4;margin:8px 0">Arraste a peça para girar em 3D. Use + e − para aproximar.</p></div>
+ <section class="stj-component-right"><h2 style="margin:0 0 8px;color:#ffb04f">${c[0]}</h2><p style="margin:0 0 16px">${c[1]}</p><b>${c[2]}</b><div style="display:grid;gap:8px;margin:12px 0">${c[3].map((a,i)=>`<button type="button" data-answer="${i}">${a}</button>`).join('')}</div><p class="feedback" aria-live="polite"></p><div class="stj-next-slot"></div></section></div>`;
+ activityExit(d,()=>{disposePartViewer();closeDialog(d);openTiMenu();});mountPartViewer(d.querySelector(".part-view"),lessonIndex);d.querySelector('.stj-replay').onclick=()=>audio.say('lesson-'+lessonIndex,true);d.scrollTop=0;
  d.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
  const feedback=d.querySelector('.feedback');if(Number(b.dataset.answer)!==c[4]){sfxError();feedback.textContent='Tente novamente. Leia a função da peça.';window.STJAccess?.update(feedback.textContent);return;}
- sfxSuccess();d.querySelectorAll('[data-answer]').forEach(a=>a.disabled=true);feedback.textContent='Resposta correta!';window.STJAccess?.update(feedback.textContent);const next=document.createElement('button');next.textContent=lessonIndex===components.length-1?'Concluir aula':'Próximo componente';next.style.cssText='padding:12px;background:#f7941d;border:0;border-radius:6px';d.append(next);next.onclick=()=>{sfxClick();lessonIndex++;if(lessonIndex<components.length){renderComponent(d);return;}disposePartViewer();state.lessonDone=true;saveProgress();showMission('Dia 1 concluído! O Dia 2 — montagem do computador — está disponível.');d.innerHTML='<b style="color:#f7941d">DIA 1 CONCLUÍDO</b><p>Parabéns! Você identificou os sete componentes. Você pode escolher qualquer atividade no painel.</p><button style="padding:12px">Voltar ao painel de atividades</button>';d.querySelector('button').onclick=()=>{sfxClick();closeDialog(d);openTiMenu();};};
+ sfxSuccess();d.querySelectorAll('[data-answer]').forEach(a=>{a.disabled=true;a.classList.add(a===b?'correct':'muted');});feedback.classList.add('correct');feedback.textContent='Resposta correta!';window.STJAccess?.update(feedback.textContent);const next=document.createElement('button');next.textContent=lessonIndex===components.length-1?'Concluir aula':'Próximo componente';next.style.cssText='width:100%;padding:12px;background:#f7941d;color:#102849;border:0;border-radius:7px;font-weight:bold';d.querySelector('.stj-next-slot').append(next);next.onclick=()=>{sfxClick();lessonIndex++;if(lessonIndex<components.length){renderComponent(d);return;}disposePartViewer();state.lessonDone=true;saveProgress();showMission('Dia 1 concluído! O Dia 2 — montagem do computador — está disponível.');d.innerHTML='<b style="color:#f7941d">DIA 1 CONCLUÍDO</b><p>Parabéns! Você identificou os sete componentes. Você pode escolher qualquer atividade no painel.</p><button style="padding:12px">Voltar ao painel de atividades</button>';d.querySelector('button').onclick=()=>{sfxClick();closeDialog(d);openTiMenu();};};
  });
 }
 

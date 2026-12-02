@@ -355,3 +355,7 @@ Renderização em resolução interna de 480 × 240 com ampliação sem suaviza�
 - Saída da aula de componentes e bancada, inclusive durante BIOS e instalação; saídas existentes de Redes e diagnóstico identificadas. Atividades concluídas são preservadas; tentativas incompletas recomeçam.
 - Rótulos clicáveis posicionados lateralmente na bancada e limpeza de recursos gráficos ao sair.
 - Sem alteração no servidor, no Supabase ou nos minigames Maker. Testes locais de regressão e sintaxe executados; inspeção visual no navegador ainda necessária.
+
+
+## v5.2.8 — Aula de componentes em duas colunas
+Visualizador 3D à esquerda; descrição, respostas, feedback e avanço à direita. Layout responsivo, botão de saída preservado e resposta correta destacada. Sem alteração da API.
