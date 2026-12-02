@@ -306,3 +306,7 @@ PC 01: arena laser tag em primeira pessoa, mapa com obstáculos, energia, recarg
 
 ## v5.1.1 — Fluidez da arena
 Predição visual local com correção do servidor, interpolação dos robôs, suspensão da renderização principal durante a arena, sombras estáticas e resolução reduzida. A presença na turma continua ativa. Atualize cliente e servidor juntos.
+
+
+## v5.1.2 — Lobby e equipes Tech Arena
+O PC 01 abre um lobby com o nome autenticado, código da turma e escolha de equipe. O servidor valida o equilíbrio e impede dano entre colegas de equipe. A câmera usa captura explícita do mouse ou arraste como alternativa. Os robôs virtuais recebem impactos por volumes 3D (cabeça 100, tronco 34, membros 20), com faíscas sem sangue. Atualize cliente e servidor juntos. Teste cada aluno em seu próprio perfil de navegador ou dispositivo; uma única identidade não representa dois jogadores.

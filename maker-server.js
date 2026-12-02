@@ -7,25 +7,29 @@ const blocked=(x,z)=>Math.abs(x)>19.5||Math.abs(z)>15.5||blocks.some(([a,b,w,h,d
 function spawn(a){return spawnPoints.map(([x,z])=>({x,z})).sort((u,v)=>distance(v)-distance(u))[0];function distance(s){return Math.min(999,...[...a.players.values()].map(p=>Math.hypot(p.x-s.x,p.z-s.z)));}}
 function get(r,now){let a=arenas.get(r);if(!a||now>=a.end+15000){a={end:now+300000,players:new Map(),beams:[]};arenas.set(r,a);}for(const [id,v] of a.players)if(now-v.last>10000||![...r.players.values()].some(p=>p.id===id&&p.role==='Aluno'&&now-p.seen<45000))a.players.delete(id);a.beams=a.beams.filter(b=>now-b.time<400);return a;}
 function wallDistance(x,z,ux,uz){for(let t=.08;t<45;t+=.08){if(blocked(x+ux*t,z+uz*t))return t;}return 45;}
+// Volumes de colisão dos robôs virtuais, no mesmo sistema de coordenadas da cena.
+function rayBox(o,d,center,half){let near=0,far=45;for(let i=0;i<3;i++){const lo=center[i]-half[i],hi=center[i]+half[i];if(Math.abs(d[i])<1e-8){if(o[i]<lo||o[i]>hi)return Infinity;continue;}let a=(lo-o[i])/d[i],b=(hi-o[i])/d[i];if(a>b)[a,b]=[b,a];near=Math.max(near,a);far=Math.min(far,b);if(near>far)return Infinity;}return near;}
+function trace(o,d,targets,now,team){let dist=45,hit=null,zone=null;for(const [x,z,w,h,dep] of blocks)dist=Math.min(dist,rayBox(o,d,[x,h/2,z],[w/2,h/2,dep/2]));for(const [x,z,w,h,dep] of [[-20.5,0,1,5,34],[20.5,0,1,5,34],[0,-16.5,42,5,1],[0,16.5,42,5,1],[0,0,40,.3,32]])dist=Math.min(dist,rayBox(o,d,[x,dep===32?-.15:h/2,z],[w/2,h/2,dep/2]));for(const q of targets){if(q.respawn||q.protect>now||q.team===team)continue;const j=q.jump&&now-q.jump<1000?Math.sin(Math.PI*(now-q.jump)/1000)*.6:0;const ang=-(q.yaw||0),c=Math.cos(ang),sn=Math.sin(ang);const x=o[0]-q.x,z=o[2]-q.z;const ro=[c*x-sn*z,o[1]-j,sn*x+c*z],rd=[c*d[0]-sn*d[2],d[1],sn*d[0]+c*d[2]];for(const [part,center,half] of [['head',[0,1.72,0],[.31,.25,.275]],['body',[0,1.08,0],[.35,.34,.21]],...[-1,1].flatMap(k=>[['limb',[k*.47,1.02,0],[.11,.315,.125]],['limb',[k*.22,.37,0],[.11,.32,.125]],['limb',[k*.22,.09,-.08],[.14,.075,.21]]])]){const t=rayBox(ro,rd,center,half);if(t<dist){dist=t;hit=q;zone=part;}}}return {dist,hit,zone};}
+const damageFor=zone=>zone==='head'?100:zone==='body'?34:20;
 async function handle({route,r,p,b,persist,code,json,res}){
  const now=Date.now();
  if(route==='maker-control'){if(p.role!=='Professor')return json(res,403,{error:'Somente o professor pode liberar a Sala Maker'});if(typeof b.open!=='boolean')return json(res,400,{error:'Estado inválido'});r.makerOpen=b.open;if(!b.open)arenas.delete(r);await persist(code);return json(res,200,{open:r.makerOpen});}
  if(route==='maker-status')return json(res,200,{open:r.makerOpen===true});
- if(route==='maker-score'&&p.role==='Professor'){const a=arenas.get(r);return json(res,200,{remaining:a?Math.max(0,a.end-now):0,players:a?[...a.players.values()].map(({name,score})=>({name,score})):[]});}
+ if(route==='maker-score'&&p.role==='Professor'){const a=arenas.get(r);return json(res,200,{remaining:a?Math.max(0,a.end-now):0,players:a?[...a.players.values()].map(({name,score,team})=>({name,score,team})):[]});}
  if(p.role!=='Aluno'||r.makerOpen!==true||now-p.seen>=45000)return json(res,403,{error:'Sala Maker fechada ou acesso não autorizado'});
  if(route==='maker-leave'){arenas.get(r)?.players.delete(p.id);return json(res,200,{ok:true});}
- if(route!=='maker-play')return json(res,404,{error:'Rota Maker inválida'});
+ if(route!=='maker-play'&&route!=='maker-lobby')return json(res,404,{error:'Rota Maker inválida'});
  if(p.x<9.2||p.x>23.3||p.z<-14.3||p.z>-2)return json(res,403,{error:'Entre na Sala Maker primeiro'});
- const a=get(r,now);let v=a.players.get(p.id);
- if(!v){if(a.players.size>=16)return json(res,409,{error:'Arena cheia (16 jogadores)'});v={id:p.id,name:p.name,...spawn(a),hp:100,score:0,last:now,shot:0,protect:now+1500,yaw:0,ammo:24,reload:0,respawn:0,jump:0};a.players.set(p.id,v);}
+ const a=get(r,now);let v=a.players.get(p.id);const counts={police:0,terror:0};for(const q of a.players.values())counts[q.team]++;if(route==='maker-lobby')return json(res,200,{name:p.name,team:v?.team||null,counts,remaining:Math.max(0,a.end-now)});
+ if(!v){if(!['police','terror'].includes(b.team))return json(res,400,{error:'Escolha uma equipe'});if(counts[b.team]>counts[b.team==='police'?'terror':'police'])return json(res,409,{error:'Equipe com mais jogadores. Escolha a outra equipe.'});if(a.players.size>=16)return json(res,409,{error:'Arena cheia (16 jogadores)'});if(!a.players.size)a.end=now+300000;v={id:p.id,name:p.name,team:b.team,...spawn(a),hp:100,score:0,last:now,shot:0,protect:now+1500,yaw:0,ammo:24,reload:0,respawn:0,jump:0};a.players.set(p.id,v);}
  const elapsed=clamp((now-v.last)/1000,0,.35);v.last=now;v.yaw=num(b.yaw)%(Math.PI*2);
  if(now<a.end){if(v.respawn&&now>=v.respawn){Object.assign(v,spawn(a),{hp:100,ammo:24,respawn:0,protect:now+1500});}
  if(!v.respawn){if(v.reload&&now>=v.reload){v.ammo=24;v.reload=0;}if(b.reload===true&&v.ammo<24&&!v.reload)v.reload=now+1300;
  const dx=clamp(num(b.dx),-1,1),dz=clamp(num(b.dz),-1,1),n=Math.max(1,Math.hypot(dx,dz)),speed=b.run===true?6:4;const sx=dx/n*speed*elapsed,sz=dz/n*speed*elapsed;
  const steps=Math.max(1,Math.ceil(Math.hypot(sx,sz)/.12));for(let i=0;i<steps;i++){if(!blocked(v.x+sx/steps,v.z))v.x+=sx/steps;if(!blocked(v.x,v.z+sz/steps))v.z+=sz/steps;}
  if(b.jump===true&&now-v.jump>1000)v.jump=now;
- if(b.fire===true&&!v.reload&&v.ammo>0&&now-v.shot>=320){v.shot=now;v.ammo--;const ux=Math.sin(v.yaw),uz=-Math.cos(v.yaw);let dist=wallDistance(v.x,v.z,ux,uz),hit=null;for(const q of a.players.values()){if(q===v||q.respawn||q.protect>now)continue;const x=q.x-v.x,z=q.z-v.z,t=x*ux+z*uz,side=Math.abs(x*uz-z*ux);if(t>0&&t<dist&&side<.55){dist=t;hit=q;}}a.beams.push({x:v.x,z:v.z,ex:v.x+ux*dist,ez:v.z+uz*dist,time:now});if(hit){hit.hp=Math.max(0,hit.hp-25);if(!hit.hp){v.score++;hit.respawn=now+5000;}}}
+ if(b.fire===true&&!v.reload&&v.ammo>0&&now-v.shot>=320){v.shot=now;v.ammo--;const pitch=clamp(num(b.pitch),-.65,.65),j=v.jump&&now-v.jump<1000?Math.sin(Math.PI*(now-v.jump)/1000)*.6:0,o=[v.x,1.65+j,v.z],d=[Math.sin(v.yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(v.yaw)*Math.cos(pitch)];const {dist,hit,zone}=trace(o,d,[...a.players.values()].filter(q=>q!==v),now,v.team);a.beams.push({x:o[0],y:o[1],z:o[2],ex:o[0]+d[0]*dist,ey:o[1]+d[1]*dist,ez:o[2]+d[2]*dist,time:now,hit:hit?.id||null,zone,shooter:v.id});if(hit){hit.hp=Math.max(0,hit.hp-damageFor(zone));if(!hit.hp){v.score++;hit.respawn=now+5000;}}}
  }}
- return json(res,200,{self:p.id,remaining:Math.max(0,a.end-now),blocks,players:[...a.players.values()].map(({id,name,x,z,hp,score,yaw,ammo,reload,respawn,jump})=>({id,name,x,z,hp,score,yaw,ammo,reload:Math.max(0,reload-now),respawn:Math.max(0,respawn-now),jump:Math.max(0,1000-(now-jump))})),beams:a.beams});
+ return json(res,200,{self:p.id,remaining:Math.max(0,a.end-now),blocks,players:[...a.players.values()].map(({id,name,team,x,z,hp,score,yaw,ammo,reload,respawn,jump})=>({id,name,team,x,z,hp,score,yaw,ammo,reload:Math.max(0,reload-now),respawn:Math.max(0,respawn-now),jump:Math.max(0,1000-(now-jump))})),beams:a.beams});
 }
-module.exports={handle,blocked,wallDistance,blocks};
+module.exports={handle,blocked,wallDistance,blocks,trace,damageFor};
