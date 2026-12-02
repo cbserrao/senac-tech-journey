@@ -359,3 +359,8 @@ Renderização em resolução interna de 480 × 240 com ampliação sem suaviza�
 
 ## v5.2.8 — Aula de componentes em duas colunas
 Visualizador 3D à esquerda; descrição, respostas, feedback e avanço à direita. Layout responsivo, botão de saída preservado e resposta correta destacada. Sem alteração da API.
+
+
+## v5.2.9 — Zoom da bancada (Dia 2)
+
+Scroll do mouse e botões −, + e Restaurar visão; zoom de 75% a 280%. A projeção da câmera é atualizada para manter a seleção e o encaixe 3D. O zoom é restaurado ao mudar para inspeção ou periféricos.
