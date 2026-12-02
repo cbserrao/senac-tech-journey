@@ -364,3 +364,6 @@ Visualizador 3D à esquerda; descrição, respostas, feedback e avanço à direi
 ## v5.2.9 — Zoom da bancada (Dia 2)
 
 Scroll do mouse e botões −, + e Restaurar visão; zoom de 75% a 280%. A projeção da câmera é atualizada para manter a seleção e o encaixe 3D. O zoom é restaurado ao mudar para inspeção ou periféricos.
+
+## v5.3.0 — Laboratório de eletricidade
+Sala em frente à Maker, acessível pelo corredor interno. Aproxime-se do centro e pressione E/OK. Quatro práticas de multímetro virtual: tensão DC, resistência, continuidade e corrente DC. Progresso das práticas nesta sessão, sem alterar ranking pedagógico. Som de continuidade sintetizado. Apenas circuitos virtuais de baixa tensão.
