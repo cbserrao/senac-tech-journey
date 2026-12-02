@@ -316,3 +316,6 @@ Captura do mouse solicitada no clique de entrada no lobby; alternativa por movim
 
 ## v5.1.4 — Estabilidade da câmera FPS
 Correções de posição suaves somente durante movimento; ao parar, uma sincronização autoritativa única evita deriva contínua. Limite mínimo para correções pequenas, limpeza dos controles ao perder foco e salto por acionamento individual. Sem alterações no servidor.
+
+## v5.1.5 — Arena desértica
+Mapa original inspirado na planta aprovada, 60 × 56 unidades, pátios e corredores conectados, minimapa atualizado. Sem objetivos de bomba ou novas missões; equipes e regras anteriores mantidas. Geometria plana, sem escadas transitáveis. Atualizar frontend e servidor.
