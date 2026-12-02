@@ -18,11 +18,11 @@ async function handle({route,r,p,b,persist,code,json,res}){
  if(p.x<9.2||p.x>23.3||p.z<-14.3||p.z>-2)return json(res,403,{error:'Entre na Sala Maker primeiro'});
  const a=get(r,now);let v=a.players.get(p.id);
  if(!v){if(a.players.size>=16)return json(res,409,{error:'Arena cheia (16 jogadores)'});v={id:p.id,name:p.name,...spawn(a),hp:100,score:0,last:now,shot:0,protect:now+1500,yaw:0,ammo:24,reload:0,respawn:0,jump:0};a.players.set(p.id,v);}
- const elapsed=clamp((now-v.last)/1000,0,.2);v.last=now;v.yaw=num(b.yaw)%(Math.PI*2);
+ const elapsed=clamp((now-v.last)/1000,0,.35);v.last=now;v.yaw=num(b.yaw)%(Math.PI*2);
  if(now<a.end){if(v.respawn&&now>=v.respawn){Object.assign(v,spawn(a),{hp:100,ammo:24,respawn:0,protect:now+1500});}
  if(!v.respawn){if(v.reload&&now>=v.reload){v.ammo=24;v.reload=0;}if(b.reload===true&&v.ammo<24&&!v.reload)v.reload=now+1300;
  const dx=clamp(num(b.dx),-1,1),dz=clamp(num(b.dz),-1,1),n=Math.max(1,Math.hypot(dx,dz)),speed=b.run===true?6:4;const sx=dx/n*speed*elapsed,sz=dz/n*speed*elapsed;
- if(!blocked(v.x+sx,v.z))v.x+=sx;if(!blocked(v.x,v.z+sz))v.z+=sz;
+ const steps=Math.max(1,Math.ceil(Math.hypot(sx,sz)/.12));for(let i=0;i<steps;i++){if(!blocked(v.x+sx/steps,v.z))v.x+=sx/steps;if(!blocked(v.x,v.z+sz/steps))v.z+=sz/steps;}
  if(b.jump===true&&now-v.jump>1000)v.jump=now;
  if(b.fire===true&&!v.reload&&v.ammo>0&&now-v.shot>=320){v.shot=now;v.ammo--;const ux=Math.sin(v.yaw),uz=-Math.cos(v.yaw);let dist=wallDistance(v.x,v.z,ux,uz),hit=null;for(const q of a.players.values()){if(q===v||q.respawn||q.protect>now)continue;const x=q.x-v.x,z=q.z-v.z,t=x*ux+z*uz,side=Math.abs(x*uz-z*ux);if(t>0&&t<dist&&side<.55){dist=t;hit=q;}}a.beams.push({x:v.x,z:v.z,ex:v.x+ux*dist,ez:v.z+uz*dist,time:now});if(hit){hit.hp=Math.max(0,hit.hp-25);if(!hit.hp){v.score++;hit.respawn=now+5000;}}}
  }}

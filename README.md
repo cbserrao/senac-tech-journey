@@ -303,3 +303,6 @@ Removidas as duas salas multiuso. Sala Maker única (x=9 a 23,5; z=-14,5 a -1,8)
 
 ## v5.1.0 — Tech Arena 3D
 PC 01: arena laser tag em primeira pessoa, mapa com obstáculos, energia, recarga, retorno após cinco segundos, placar por turma e rodadas de cinco minutos. O servidor valida movimento, colisões, disparos horizontais e pontuação. Mouse (captura ao clicar), WASD, Shift, espaço e R; controles de toque disponíveis. Modo todos contra todos; equipes, plataformas elevadas transitáveis, mira vertical efetiva e configuração de duração ficam para evolução futura. O professor pode consultar o placar e abrir/fechar a sala. Atualize GitHub e Render juntos; sem mudança de banco.
+
+## v5.1.1 — Fluidez da arena
+Predição visual local com correção do servidor, interpolação dos robôs, suspensão da renderização principal durante a arena, sombras estáticas e resolução reduzida. A presença na turma continua ativa. Atualize cliente e servidor juntos.

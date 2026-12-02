@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.1.0';
+const APP_VERSION='v5.1.1';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1503,7 +1503,7 @@ window.addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObs
 async function openMakerPC(i){
  if(!session||session.teacher||!makerOpen){fullMessage('A Sala Maker precisa ser liberada pelo professor.');return;}
  if(i!==0){const d=createDialog('SALA MAKER · PC '+(i+1),'<p>Estação reservada para um futuro minigame.</p><button>Voltar</button>');d.querySelector('button').onclick=()=>closeDialog(d);return;}
- const d=createDialog('SALA MAKER','<p>Conectando ao PC 01…</p>');const current=session;try{while(syncing)await new Promise(r=>setTimeout(r,50));if(session!==current)throw Error('Sessão encerrada');const p=player.g.position;await multi.api('sync',{code:current.code,token:current.token,x:p.x,y:p.y,z:p.z,avatar:avatarStyle,progress:Object.fromEntries(saveFields.filter(k=>k!=='studentName').map(k=>[k,state[k]]))});if(session!==current||!d.isConnected)throw Error('Sessão encerrada');window.STJMaker.play({dialog:d,api:multi.api,session:current,close:()=>closeDialog(d)});}catch(e){closeDialog(d);fullMessage(e.message);}
+ const d=createDialog('SALA MAKER','<p>Conectando ao PC 01…</p>');d.dataset.makerArena='true';const current=session;try{while(syncing)await new Promise(r=>setTimeout(r,50));if(session!==current)throw Error('Sessão encerrada');const p=player.g.position;await multi.api('sync',{code:current.code,token:current.token,x:p.x,y:p.y,z:p.z,avatar:avatarStyle,progress:Object.fromEntries(saveFields.filter(k=>k!=='studentName').map(k=>[k,state[k]]))});if(session!==current||!d.isConnected)throw Error('Sessão encerrada');window.STJMaker.play({dialog:d,api:multi.api,session:current,close:()=>closeDialog(d)});}catch(e){closeDialog(d);fullMessage(e.message);}
 }
 social.querySelector('#mp-maker').onclick=()=>{if(!session||state.dialog)return;if(!session.teacher&&!makerOpen){fullMessage('Aguarde a liberação da Sala Maker pelo professor.');return;}state.satTI=false;player.g.position.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);player.legs.forEach(l=>l.rotation.x=0);player.arms.forEach(l=>l.rotation.x=0);fullMessage('Sala Maker: entre pela porta interna. PC 01 — Arena Laser.');};
 const phone=window.STJPhone({root,state,api:multi.api,getSession:()=>session,join:openRoom,pause:()=>{state.dialog=true;keys.clear();resetJoys();},resume:()=>{state.dialog=false;keys.clear();resetJoys();},capture:()=>{renderer.render(scene,camera);const src=renderer.domElement,c=document.createElement('canvas');const ratio=Math.min(1,640/src.width,480/src.height);c.width=Math.max(1,Math.round(src.width*ratio));c.height=Math.max(1,Math.round(src.height*ratio));c.getContext('2d').drawImage(src,0,0,c.width,c.height);let out=c.toDataURL('image/jpeg',.72);if(out.length>180000)out=c.toDataURL('image/jpeg',.45);if(out.length>180000)throw Error('Foto muito grande');return out;}});
@@ -1513,6 +1513,7 @@ const mainCameraAim=new T.Vector3(0,2.5,19);
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min((now-last)/1000,.05); last=now;
+  if(root.querySelector('[data-maker-arena="true"]')){if(!session||now-lastSync>=2000)sendPresence();return;}
   const p=player.g.position; if(state.running&&world.regionAt(p.x,p.z)==='maker'&&(!session||(!session.teacher&&!makerOpen))){p.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);} if(state.enrolled && p.x>-35.0 && p.x<-15.0 && p.z>7.4 && p.z<22.8 && !state.arrivedTI){state.arrivedTI=true;showMission('Você chegou à sala de TI! Vá até a mesa destacada e pressione E para sentar.');} world.update(p,dt,state.running,{greeted:state.greeted,onDoor:(x,z)=>audio.spatial('door',x-p.x,z-p.z)});
   if(state.running && !state.dialog && !state.satTI){
     let inputX=(Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))) + moveJoy.x;
