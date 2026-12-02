@@ -328,3 +328,9 @@ Previsão local em passos de 60 Hz, comandos numerados, reconciliação com o se
 
 ## v5.2.2 — Circuito Tech: mecanismos e progresso
 Trilha visual de cinco fases, plataformas ativadas por um parceiro, decoração de laboratório e desafio de energia com plataforma intermediária. Sem chat adicional. Física compartilhada e validação no servidor. Plataformas acionadas são estáticas enquanto energizadas, não elevadores animados.
+
+## v5.2.3 — Circuito Tech: acabamento visual
+- Personagens 2D facetados, uniformes diferenciados, mochilas, olhos, detalhes de calçados e orientação conforme movimento.
+- Cinco paletas temáticas, racks detalhados, plataformas com acabamento, componentes iluminados e fundo em cache.
+- Mantidas as cinco missões, física e mecânicas cooperativas da versão 5.2.2; sem chat.
+- `node test-coop-all-stages.js`: percorre as cinco fases pela API com comandos de movimento, ativação de plataformas, coleta, terminais e saída. Não substitui teste visual no navegador.
