@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.3.0';
+const APP_VERSION='v5.3.1';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1533,7 +1533,7 @@ ui.querySelector('#credits-game').onclick=()=>{menuInfo.textContent='Senac Tech 
 
 window.addEventListener('keydown',e=>{ if(!state.running||state.dialog) return; const k=e.key.toLowerCase(); if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(k)){ e.preventDefault(); keys.add(k); if(k==='e'&&!e.repeat) interact(); }});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase())); window.addEventListener('blur',()=>{ keys.clear(); resetJoys(); });
-function blocked(x,z){ return (world.regionAt(x,z)==='maker'&&(!session||(!session.teacher&&!makerOpen))) || Math.abs(x)>35 || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
+function blocked(x,z){ return (world.regionAt(x,z)==='maker'&&(!session||(!session.teacher&&!makerOpen))) || (x<-35||x>43) || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
 function resize(){ const w=root.clientWidth,h=root.clientHeight; if(!w||!h) return; camera.aspect=w/h; camera.updateProjectionMatrix(); const rh=Math.min(h*(compactGraphics?1:Math.min(devicePixelRatio,1.35)),compactGraphics?720:1440); renderer.setSize(Math.round(rh*w/h),rh,false); }
 window.addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObserver(resize).observe(root); resize();
 async function openMakerPC(i){

@@ -126,14 +126,16 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const z of [43.48,44.52])box(110,.045,.12,0,.073,z,0xd0cec4);
 
   // Grade azul com pilares claros; acesso de pedestres e acesso de veículos separados.
-  for(let x=-35;x<35;x+=2.4){if((x>-24.5&&x<-17)||(x>-4&&x<3)||x>=26)continue;
+  for(let x=-35;x<31;x+=2.4){if((x>-24.5&&x<-17)||(x>-4&&x<3))continue;
+    const span=Math.min(2.4,31-x);
     box(.24,1.7,.24,x,.85,37.7,white);box(.30,.10,.30,x,1.75,37.7,0xbcc6cd);
-    for(const y of [.24,1.32])box(2.14,.085,.10,x+1.2,y,37.7,facadeBlue);
-    for(let k=1;k<=11;k++)box(.055,1.45,.075,x+k*.19,.81,37.7,facadeBlue);
-    addCollider(x+1.1,37.7,2.2,.16);
+    for(const y of [.24,1.32])box(Math.max(.05,span-.26),.085,.10,x+span/2,y,37.7,facadeBlue);
+    for(let k=1;k*.19<span-.12;k++)box(.055,1.45,.075,x+k*.19,.81,37.7,facadeBlue);
+    addCollider(x+span/2,37.7,span,.16);
   }
-  // Grade lateral separa a instituição da nova rua.
-  for(let z=-18;z<37.7;z+=2.4){box(.24,1.7,.24,25,.85,z,white);for(const y of [.24,1.32])box(.10,.085,2.4,25,y,z+1.2,facadeBlue);for(let k=1;k<=11;k++)box(.075,1.45,.055,25,.81,z+k*.19,facadeBlue);addCollider(25,z+1.2,.16,2.4);}
+  // Cerca deslocada para x=31: faixa livre de 7,5 unidades junto aos laboratórios.
+  for(let z=-18;z<37.7;z+=2.4){const span=Math.min(2.4,37.7-z);box(.24,1.7,.24,31,.85,z,white);for(const y of [.24,1.32])box(.10,.085,span,31,y,z+span/2,facadeBlue);for(let k=1;k*.19<span-.12;k++)box(.075,1.45,.055,31,.81,z+k*.19,facadeBlue);addCollider(31,z+span/2,.16,span);}
+  box(.24,1.7,.24,31,.85,37.7,white);
   // Entrada principal: pórtico azul, faixa laranja e passeio até a portaria existente.
   textureFloor(tile(4.6,12,0,32.5,0xdedcd4),"pavers",4.6,12);
   for(const side of [-1,1]){solid(.48,4.6,.65,side*2.55,2.3,27.1,facadeBlue);box(.62,.20,.78,side*2.55,.12,27.1,0xc1c5c7);}
@@ -161,7 +163,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const shade=new T.Group();shade.position.set(-28.5,2.88,27.3);parking.add(shade);
   for(const side of [-1,1]){const panel=box(8.1,.09,2.8,0,.22,side*1.34,0xe5e7e8,shade);panel.rotation.x=side*.16;}
   const parkingSign=sign('ESTACIONAMENTO',-22,2.4,36.8,5.6,.65);parkingSign.userData.exteriorOnly=true;
-  [[-7,22,0],[23.5,22,1],[-9,15,1],[23.5,15,0],[-10,8,0],[23.5,8,1],[23.5,18,0],[23,30,1],[-10,32,0]].forEach(v=>tree(v[0],v[1],v[2]));
+  [[-7,22,0],[27,22,1],[-9,15,1],[27,15,0],[-10,8,0],[27,8,1],[27,18,0],[27,30,1],[-10,32,0]].forEach(v=>tree(v[0],v[1],v[2]));
   [[-4,24],[4,24],[-12,25],[18,22],[9,35],[23,35]].forEach(v=>shrub(v[0],v[1],.95));
 
   // Guarita/portaria
@@ -468,13 +470,13 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(let x=cx-13;x<cx+14;x+=1.6){cb(1,.45,.65,x,.25,cz+7.3,0x4a8550);cb(.7,.34,.55,x,.58,cz+7.3,0x6fa567);}
   cb(2.5,2.7,2.4,cx+14,1.35,cz+6,cyan);cb(2.7,.18,2.6,cx+14,2.79,cz+6,deep);cb(1.4,.8,.09,cx+14,1.85,cz+7.23,0x29495b);
   // Rotate facade toward the side street (+X); preserve the clinic behind the school.
-  clinic.rotation.y=Math.PI/2;clinic.position.set(14-cz,0,-35+cx);
-  const clinicCollider=(x,z,w,d)=>addCollider(14+z-cz,-35-(x-cx),d,w);
+  clinic.rotation.y=Math.PI/2;clinic.position.set(20-cz,0,-35+cx);
+  const clinicCollider=(x,z,w,d)=>addCollider(20+z-cz,-35-(x-cx),d,w);
   clinicCollider(cx,cz-1,27,11);clinicCollider(cx+7,cz+4,11,5.5);clinicCollider(cx,cz+8,31,.25);
 
   // Rua lateral direita: passa pelo Senac e pela fachada do SesClin.
   const clinicRoad=new T.Group();clinicRoad.userData.exteriorOnly=true;scene.add(clinicRoad);
-  const rb=(w,h,d,x,y,z,c)=>{const m=box(w,h,d,x,y,z,c,clinicRoad);m.castShadow=false;return m;};
+  const rb=(w,h,d,x,y,z,c)=>{const m=box(w,h,d,x+6,y,z,c,clinicRoad);m.castShadow=false;return m;};
   rb(8,.14,94,31,-.015,-8,0x50565c);
   for(const x of [26,36]){rb(1.8,.10,94,x,.025,-8,0xbfc2bc);rb(.16,.12,94,x+(x<31?.85:-.85),.04,-8,0xd7d8d0);}
   for(let z=-52;z<37;z+=4.8)rb(.10,.025,2.3,31,.068,z,0xf3e3a6);
@@ -522,7 +524,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     }
     for(const z of [29,35.5]){db(.18,.68,.18,side*2.65,.34,z,0x344c60);const lens=db(.21,.19,.21,side*2.65,.77,z,0xffe0a0);lens.material=new T.MeshBasicMaterial({color:0xffe4ad});db(.26,.045,.26,side*2.65,.89,z,0x23394a);}
   }
-  // Sala Maker única, dentro da cerca lateral (x=25).
+  // Sala Maker única, dentro da cerca lateral (x=31).
   const corridorTile=(w,d,x,z)=>textureFloor(tile(w,d,x,z,0xded9cf),'pavers',w,d);
   const makerLeft=9,makerRight=23.5,makerCenter=16.25,back=-14.5,front=-1.8;
   const w=makerRight-makerLeft,depth=front-back,mid=(back+front)/2,gap=3.4;
@@ -565,6 +567,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const [x,c] of [[10.7,0x36aaff],[12,0xffb54a],[15.5,0x43c678],[16.9,0xff6f61],[20.4,0x36aaff],[21.6,0xf4d35e]]){box(.38,.38,.38,x,2.42,-13.9,c);box(.38,.38,.38,x,2.97,-13.9,c);}
   sign('PROTÓTIPOS',11.7,3.45,-14.08,2.4,.28);sign('ROBÓTICA',16.25,3.45,-14.08,2.1,.28);sign('ELETRÔNICA',20.8,3.45,-14.08,2.4,.28);
 
+  // Passeio externo de serviço, entre a ala e o jardim lateral.
+  corridorTile(2,27,25,-.95);
   // Laboratório de eletricidade em frente à Maker, acessível pelo corredor.
   corridorTile(14.5,10.8,16.25,7.2);
   solid(.24,4.2,10.8,23.5,2.1,7.2,white);

@@ -367,3 +367,6 @@ Scroll do mouse e botões −, + e Restaurar visão; zoom de 75% a 280%. A proje
 
 ## v5.3.0 — Laboratório de eletricidade
 Sala em frente à Maker, acessível pelo corredor interno. Aproxime-se do centro e pressione E/OK. Quatro práticas de multímetro virtual: tensão DC, resistência, continuidade e corrente DC. Progresso das práticas nesta sessão, sem alterar ranking pedagógico. Som de continuidade sintetizado. Apenas circuitos virtuais de baixa tensão.
+
+## v5.3.1 — Recuo da rua lateral
+Rua, calçadas e iluminação deslocadas 6 unidades; cerca lateral em x=31, fechamento frontal ampliado, árvores reposicionadas e passeio de serviço interno. Limite leste de circulação e sincronização em x=43. Laboratórios e práticas preservados.
