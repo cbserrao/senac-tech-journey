@@ -1,1 +1,1 @@
-{"name":"senac-tech-journey","version":"5.2.1","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=22"}}
+{"name":"senac-tech-journey","version":"5.2.2","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=22"}}

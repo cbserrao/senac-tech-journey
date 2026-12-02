@@ -1,13 +1,13 @@
 'use strict';
 const {randomUUID}=require('node:crypto');
 const rooms=new WeakMap();
-const {step,onPad,clamp}=require('./coop-physics');
+const {step,onPad,clamp,liftActive}=require('./coop-physics');
 const stages=[
  ['Montagem do PC','CPU','Memória RAM',[[160,390,170,16],[400,320,180,16]],[[235,360],[490,290]]],
- ['Rede local','Cabo RJ45','Switch',[[125,410,150,16],[325,340,150,16],[530,270,150,16]],[[190,380],[600,240]]],
- ['Energia elétrica','Fusível virtual','Fonte DC',[[120,365,160,16],[340,410,160,16],[560,365,160,16]],[[200,335],[640,335]]],
- ['Diagnóstico','SSD','Testador de rede',[[130,410,150,16],[330,340,150,16],[530,410,150,16],[735,340,140,16]],[[400,310],[800,310]]],
- ['Integração do laboratório','Computador','Roteador',[[125,390,150,16],[325,320,150,16],[525,250,150,16],[730,320,150,16]],[[195,360],[800,290]]]
+ ['Rede local','Cabo RJ45','Switch',[[125,410,150,16],[325,340,150,16],[530,270,150,16]],[[190,380],[600,240]],{operator:0,switchX:245,x:465,y:305,w:75,label:'Ponte de rede'}],
+ ['Energia elétrica','Fusível virtual','Fonte DC',[[120,365,160,16],[340,410,160,16],[560,270,160,16]],[[200,335],[640,240]],{operator:0,switchX:300,x:515,y:350,w:95,label:'Elevador elétrico'}],
+ ['Diagnóstico','SSD','Testador de rede',[[130,410,150,16],[330,340,150,16],[530,410,150,16],[735,340,140,16]],[[400,310],[800,310]],{operator:1,switchX:305,x:285,y:370,w:80,label:'Plataforma de diagnóstico'}],
+ ['Integração do laboratório','Computador','Roteador',[[125,390,150,16],[325,320,150,16],[525,250,150,16],[730,320,150,16]],[[195,360],[800,290]],{operator:0,switchX:300,x:470,y:285,w:85,label:'Ponte de integração'}]
 ];
 
 function reset(q,i){Object.assign(q,{x:45+i*48,y:450,vy:0,ground:true,jumpHeld:false,collected:false,last:Date.now(),budget:.12,seq:q.seq||0});}
@@ -23,17 +23,17 @@ function handle({route,r,p,b,json,res}){
  if(!a)return json(res,409,{error:'Dupla desconectada. Volte ao lobby.'});
  if(!['coop-join','coop-tick'].includes(route))return json(res,404,{error:'Rota inválida'});
  const q=a.players.find(q=>q.id===p.id),dt=clamp((now-q.last)/1000,0,.75);q.last=now;
- if(a.started&&!a.done){const st=stages[a.stage];
+ if(a.started&&!a.done){const st=stages[a.stage];const lift=a.players.some(v=>liftActive(v,st));
   if(Array.isArray(b.frames)){
    q.budget=Math.min(.75,(q.budget||0)+dt);
    if(b.stage===a.stage)for(const f of b.frames.slice(0,45)){
     if(!f||!Number.isSafeInteger(f.seq)||f.seq<=q.seq)continue;
     if(f.seq!==q.seq+1||q.budget+1e-8<1/60)break;
-    step(q,st,a.gate,clamp(Number(f.dir)||0,-1,1),f.jump===true,1/60);q.seq=f.seq;q.budget-=1/60;
+    step(q,st,a.gate,clamp(Number(f.dir)||0,-1,1),f.jump===true,1/60,lift);q.seq=f.seq;q.budget-=1/60;
     const [ix,iy]=st[4][q.role];if(Math.abs(q.x-ix)<30&&Math.abs(q.y-18-iy)<35)q.collected=true;
    }
   }else if(route==='coop-tick'){
-   step(q,st,a.gate,Number(b.right===true)-Number(b.left===true),b.jump===true,dt);
+   step(q,st,a.gate,Number(b.right===true)-Number(b.left===true),b.jump===true,dt,lift);
    const [ix,iy]=st[4][q.role];if(Math.abs(q.x-ix)<30&&Math.abs(q.y-18-iy)<35)q.collected=true;
   }
   if(a.players.every(onPad))a.gate=true;
@@ -43,6 +43,6 @@ function handle({route,r,p,b,json,res}){
   }
  }
 
- return json(res,200,{id:a.id,self:p.id,stage:a.stage,started:a.started,done:a.done,gate:a.gate,elapsed:Math.round(((a.finishedAt||now)-(a.startedAt||now))/1000),stageTimes:a.stageTimes,level:stages[a.stage],players:a.players.map(({id,name,role,x,y,collected,vy,ground,jumpHeld,seq})=>({id,name,role,x,y,collected,vy,ground,jumpHeld,seq}))});
+ return json(res,200,{id:a.id,self:p.id,stage:a.stage,started:a.started,done:a.done,gate:a.gate,elapsed:Math.round(((a.finishedAt||now)-(a.startedAt||now))/1000),stageTimes:a.stageTimes,level:stages[a.stage],lift:a.players.some(v=>liftActive(v,stages[a.stage])),players:a.players.map(({id,name,role,x,y,collected,vy,ground,jumpHeld,seq})=>({id,name,role,x,y,collected,vy,ground,jumpHeld,seq}))});
 }
 module.exports={handle,clear,stages};
