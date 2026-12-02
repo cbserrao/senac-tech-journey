@@ -11,6 +11,16 @@ const stages=[
 ];
 
 function reset(q,i){Object.assign(q,{x:45+i*48,y:450,vy:0,ground:true,jumpHeld:false,collected:false,last:Date.now(),budget:.12,seq:q.seq||0});}
+// Elevador auxiliar: posição autoritativa, transporte dos passageiros e retorno suave.
+function movingLevel(a,now){const st=stages[a.stage];if(!st[5])return st;
+ const e=a.elevator||(a.elevator={stage:a.stage,x:68,w:48,y:450,last:now});
+ if(e.stage!==a.stage){Object.assign(e,{stage:a.stage,y:450,last:now});}
+ const active=a.players.some(v=>liftActive(v,st)),old=e.y;
+ const dt=clamp((now-e.last)/1000,0,.75),target=active?365:450;e.last=now;
+ e.y=old+Math.sign(target-old)*Math.min(Math.abs(target-old),dt*85);
+ for(const q of a.players)if(q.ground&&Math.abs(q.y-old)<.01&&q.x>e.x+2&&q.x<e.x+e.w-2){q.y=e.y;}
+ return [...st,{x:e.x,w:e.w,y:e.y,active}];
+}
 function clear(r){rooms.delete(r);}
 function handle({route,r,p,b,json,res}){
  const now=Date.now();if(p.role!=='Aluno'||r.makerOpen!==true||now-p.seen>=45000)return json(res,403,{error:'Sala Maker indisponível'});
@@ -23,7 +33,7 @@ function handle({route,r,p,b,json,res}){
  if(!a)return json(res,409,{error:'Dupla desconectada. Volte ao lobby.'});
  if(!['coop-join','coop-tick'].includes(route))return json(res,404,{error:'Rota inválida'});
  const q=a.players.find(q=>q.id===p.id),dt=clamp((now-q.last)/1000,0,.75);q.last=now;
- if(a.started&&!a.done){const st=stages[a.stage];const lift=a.players.some(v=>liftActive(v,st));
+ if(a.started&&!a.done){const st=movingLevel(a,now);const lift=a.players.some(v=>liftActive(v,st));
   if(Array.isArray(b.frames)){
    q.budget=Math.min(.75,(q.budget||0)+dt);
    if(b.stage===a.stage)for(const f of b.frames.slice(0,45)){
@@ -43,6 +53,6 @@ function handle({route,r,p,b,json,res}){
   }
  }
 
- return json(res,200,{id:a.id,self:p.id,stage:a.stage,started:a.started,done:a.done,gate:a.gate,elapsed:Math.round(((a.finishedAt||now)-(a.startedAt||now))/1000),stageTimes:a.stageTimes,level:stages[a.stage],lift:a.players.some(v=>liftActive(v,stages[a.stage])),players:a.players.map(({id,name,role,x,y,collected,vy,ground,jumpHeld,seq})=>({id,name,role,x,y,collected,vy,ground,jumpHeld,seq}))});
+ return json(res,200,{id:a.id,self:p.id,stage:a.stage,started:a.started,done:a.done,gate:a.gate,elapsed:Math.round(((a.finishedAt||now)-(a.startedAt||now))/1000),stageTimes:a.stageTimes,level:movingLevel(a,now),lift:a.players.some(v=>liftActive(v,stages[a.stage])),players:a.players.map(({id,name,role,x,y,collected,vy,ground,jumpHeld,seq})=>({id,name,role,x,y,collected,vy,ground,jumpHeld,seq}))});
 }
 module.exports={handle,clear,stages};

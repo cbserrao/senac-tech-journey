@@ -337,3 +337,8 @@ Trilha visual de cinco fases, plataformas ativadas por um parceiro, decoração 
 
 ## v5.2.4 — Circuito Tech Pixel Art
 Renderização em resolução interna de 480 × 240 com ampliação sem suavização, sprites procedurais e laboratórios temáticos. Física e servidor inalterados.
+
+## v5.2.5 — Circuito Tech Motion & Audio
+- PC 02: elevadores auxiliares nas fases 2–5, acionados pelo terminal existente; posição e transporte calculados no servidor. Plataformas originais mantidas.
+- Animações de repouso, salto e caminhada; sons sintetizados de passos, salto, pouso, coleta e conclusão, ativados pelo botão Som.
+- Atualize GitHub e Render juntos. Sem alterações de configuração do Supabase.
