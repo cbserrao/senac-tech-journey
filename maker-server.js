@@ -17,7 +17,7 @@ async function handle({route,r,p,b,persist,code,json,res}){
  if(route==='maker-leave'){arenas.get(r)?.players.delete(p.id);return json(res,200,{ok:true});}
  if(route!=='maker-play')return json(res,404,{error:'Rota Maker inválida'});
  // Entrada e movimento exigem presença no laboratório físico.
- if(p.x<17.2||p.x>24.3||p.z<-11.8||p.z>-2)return json(res,403,{error:'Entre na Sala Maker primeiro'});
+ if(p.x<9.2||p.x>23.3||p.z<-14.3||p.z>-2)return json(res,403,{error:'Entre na Sala Maker primeiro'});
  const a=get(r,now);let v=a.players.get(p.id);
  if(!v){if(a.players.size>=16)return json(res,409,{error:'Arena cheia (16 jogadores)'});v={id:p.id,name:p.name,...spawn(a.players.size),hp:3,score:0,last:now,shot:0,protect:now+1200};a.players.set(p.id,v);}
  const elapsed=clamp((now-v.last)/1000,0,.25);v.last=now;

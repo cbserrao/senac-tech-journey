@@ -297,3 +297,6 @@ Botão de saída com confirmação, sincronização final aguardada, presença o
 
 ## v5.0.4 — Ala Maker horizontal
 Corredor à direita do atendimento, salas Multiuso 01 e 02 e Maker lado a lado. Entrada interna pela parede leste da recepção. Limites da arena atualizados no servidor. Atualize cliente e servidor juntos.
+
+## v5.0.5 — Sala Maker dentro do terreno
+Removidas as duas salas multiuso. Sala Maker única (x=9 a 23,5; z=-14,5 a -1,8), antes da cerca x=25 e da rua x=27 a 35. Mantidos dez PCs, acesso pelo corredor interno e decoração; duas bancadas frontais deixam passagem central livre. Limites da API Maker atualizados. Árvore e arbusto que invadiam a rua foram deslocados. Atualizar GitHub e Render juntos.
