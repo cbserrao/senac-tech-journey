@@ -342,3 +342,9 @@ Renderização em resolução interna de 480 × 240 com ampliação sem suaviza�
 - PC 02: elevadores auxiliares nas fases 2–5, acionados pelo terminal existente; posição e transporte calculados no servidor. Plataformas originais mantidas.
 - Animações de repouso, salto e caminhada; sons sintetizados de passos, salto, pouso, coleta e conclusão, ativados pelo botão Som.
 - Atualize GitHub e Render juntos. Sem alterações de configuração do Supabase.
+
+## v5.2.6 — Circuito Tech: setores e desafios
+- PC 02: cinco missões, três setores por missão, seis componentes por missão, três liberações cooperativas. Cada técnico recolhe seu item e permanece no botão correspondente até o parceiro ativar o outro.
+- Portas bloqueadas na física compartilhada, validadas no servidor. Faixas de risco simuladas obrigam o salto; contato no chão retorna ao início do setor atual sem perder itens coletados.
+- Elevadores auxiliares, pixel art, sons e duplas independentes preservados. Sem chat adicional. O PC 01 permanece inalterado.
+- Testes: `node test-coop.js`, `node test-coop-prediction.js`, `node test-coop-all-stages.js`.
