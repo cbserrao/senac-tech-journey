@@ -348,3 +348,10 @@ Renderização em resolução interna de 480 × 240 com ampliação sem suaviza�
 - Portas bloqueadas na física compartilhada, validadas no servidor. Faixas de risco simuladas obrigam o salto; contato no chão retorna ao início do setor atual sem perder itens coletados.
 - Elevadores auxiliares, pixel art, sons e duplas independentes preservados. Sem chat adicional. O PC 01 permanece inalterado.
 - Testes: `node test-coop.js`, `node test-coop-prediction.js`, `node test-coop-all-stages.js`.
+
+## v5.2.7 — Interface das atividades e acesso independente
+- As atividades de TI e Redes, incluindo os chamados individuais, podem ser iniciadas em qualquer ordem. A matrícula e as regras de acesso da Sala Maker foram preservadas.
+- Área de atividades separada dos controles globais. Tela cheia no topo, botões do mundo ocultos durante as aulas, rodapés com quebra de linha e rolagem.
+- Saída da aula de componentes e bancada, inclusive durante BIOS e instalação; saídas existentes de Redes e diagnóstico identificadas. Atividades concluídas são preservadas; tentativas incompletas recomeçam.
+- Rótulos clicáveis posicionados lateralmente na bancada e limpeza de recursos gráficos ao sair.
+- Sem alteração no servidor, no Supabase ou nos minigames Maker. Testes locais de regressão e sintaxe executados; inspeção visual no navegador ainda necessária.
