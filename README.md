@@ -391,3 +391,6 @@ Módulo 04: nove práticas de teste de componentes isolados, com três amostras 
 
 ## v5.4.2 — Corrente alternada e retificação
 Cinco práticas com osciloscópio de dois canais, escalas V/div e ms/div, transformador ideal e retificação ideal. Progresso temporário.
+
+## v5.4.3 — Montagem de circuitos
+Mantém o circuito LED existente e adiciona três práticas com nós selecionáveis: reostato, acionamento NPN e ponte retificadora com filtragem. Modelos idealizados, fonte isolada de baixa tensão, medições por pontos predefinidos. Progresso temporário.

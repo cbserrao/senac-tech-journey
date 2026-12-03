@@ -1,7 +1,7 @@
-/* Senac Tech Journey v5.4.2 — carregador experimental para Canva Code. */
+/* Senac Tech Journey v5.4.3 — carregador experimental para Canva Code. */
 (function(){'use strict';
  const base='https://senac-tech-journey.onrender.com/';
- const version='5.4.2';
+ const version='5.4.3';
  if(window.STJCanvaReady)return;
  window.STJConfig=Object.freeze({apiBase:base,assetBase:base,embedded:true});
  const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#102849;color:white;display:grid;place-content:center;text-align:center;padding:24px;font:16px Arial';document.body.append(status);
