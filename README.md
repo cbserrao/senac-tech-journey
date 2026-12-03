@@ -374,5 +374,5 @@ Rua, calçadas e iluminação deslocadas 6 unidades; cerca lateral em x=31, fech
 ## v5.3.2 — Laboratório de corrente elétrica
 Placa na entrada visível no corredor e na sala. E/OK abre as práticas em qualquer ponto interno, inclusive antes da matrícula, sem dependência de outra aula. Menu de seis práticas independentes (inclui introdução, AC virtual isolada de 6 V e as quatro medições anteriores). Progresso apenas durante a abertura do painel. Não utilizar como instruções para tomadas reais.
 
-## v5.3.6 — Multímetro digital interativo
+## v5.3.7 — Multímetro digital interativo
 Instrumento visual com LCD, seletor rotativo clicável e por scroll, entradas VΩ/mA selecionáveis e COM fixa. Preserva as seis práticas e a validação anterior.
