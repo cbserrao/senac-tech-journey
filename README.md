@@ -388,3 +388,6 @@ Módulo 03: cinco práticas de circuitos resistivos ideais, com fonte e resistor
 
 ## v5.4.1
 Módulo 04: nove práticas de teste de componentes isolados, com três amostras por prática e diagnóstico. Modelos didáticos idealizados; progresso temporário.
+
+## v5.4.2 — Corrente alternada e retificação
+Cinco práticas com osciloscópio de dois canais, escalas V/div e ms/div, transformador ideal e retificação ideal. Progresso temporário.
