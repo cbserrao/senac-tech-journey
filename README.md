@@ -404,3 +404,6 @@ Mantém o circuito LED existente e adiciona três práticas com nós selecionáv
 
 ## v5.4.4 — Segurança elétrica e ESD
 Três práticas: inspeção de riscos, associação das funções de aterramento e preparação de bancada ESD virtual. Cenário e módulos anteriores preservados. Progresso em sessão; sem alterações no servidor.
+
+## v5.4.5
+Módulo 08: diagnóstico, SMD/BGA e sequência didática de retrabalho em voxel 3D.
