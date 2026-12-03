@@ -376,3 +376,6 @@ Placa na entrada visível no corredor e na sala. E/OK abre as práticas em qualq
 
 ## v5.3.7 — Multímetro digital interativo
 Instrumento visual com LCD, seletor rotativo clicável e por scroll, entradas VΩ/mA selecionáveis e COM fixa. Preserva as seis práticas e a validação anterior.
+
+## v5.3.8
+Bancadas perimetrais, oito módulos planejados, cinco práticas de fundamentos disponíveis. Multímetro e protoboard anteriores preservados; módulos restantes sinalizados como futuros. Progresso de fundamentos temporário.

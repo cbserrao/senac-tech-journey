@@ -577,17 +577,34 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const er=box(14.74,.22,11.04,16.25,4.32,7.2,blue);er.userData.exteriorOnly=true;
   const es=sign('SALA DE CORRENTE ELÉTRICA',16.25,3.72,1.76,4.9,.42);es.material.side=T.DoubleSide;es.userData.electricSign=true;
   const esInside=sign('PRÁTICAS COM MULTÍMETRO',16.25,3.05,3.1,3.8,.32);esInside.material.side=T.DoubleSide;esInside.userData.electricSign=true;
-  for(const x of [12,20.5])for(const z of [5,10]){
-    solid(2.8,.15,1.1,x,.9,z,0x476079);
-    for(const dx of [-1.2,1.2])for(const dz of [-.4,.4])box(.1,.83,.1,x+dx,.42,z+dz,0x293c4f);
-    box(.58,.16,.85,x-.65,1.08,z,0xe4a32e);box(.42,.025,.31,x-.65,1.17,z-.17,0xb8d6a7);
-    box(.65,.42,.55,x+.65,1.18,z,0x34495c);box(.44,.15,.035,x+.65,1.22,z+.29,0x60b5d6);
-    box(.6,.05,.3,x,1.02,z+.25,0x327e4b);chair(x,z+1.15);
-    lamp(x,3.95,z,'electric');
+  // Bancadas perimetrais: centro livre, acesso pelo corredor preservado.
+  const electricStations=[];
+  function electricBench(x,z,angle,type){
+    const turn=(u,v)=>[x+u*Math.cos(angle)+v*Math.sin(angle),z-u*Math.sin(angle)+v*Math.cos(angle)];
+    const piece=(w,h,d,u,y,v,c)=>{const [px,pz]=turn(u,v);const m=box(w,h,d,px,y,pz,c);m.rotation.y=angle;return m;};
+    piece(3.15,.15,1.15,0,.9,0,0x476079);addCollider(x,z,Math.abs(Math.cos(angle))>.5?3.15:1.15,Math.abs(Math.cos(angle))>.5?1.15:3.15);
+    for(const u of [-1.4,1.4])for(const v of [-.43,.43])piece(.12,.83,.12,u,.42,v,0x26394a);
+    piece(2.85,.045,.87,0,1,0,0x38765c);
+    // Fonte de bancada, osciloscópio, multímetro e protoboard decorativos.
+    piece(.72,.58,.48,-1.05,1.25,-.25,0x354554);piece(.49,.18,.025,-1.05,1.35,.005,0x9bd8a5);
+    for(const u of [-1.24,-.89])piece(.075,.075,.04,u,1.13,.02,u< -1?0xe85a42:0x111b24);
+    piece(.85,.65,.52,0,1.29,-.24,0x293e52);piece(.59,.38,.025,-.07,1.35,.035,0x164e50);
+    for(let j=0;j<7;j++)piece(.075,.022,.029,-.32+j*.08,1.35+Math.sin(j*1.1)*.11,.053,0x8af4ab);
+    piece(.10,.10,.03,.33,1.18,.04,0xa6b4bf);
+    piece(.43,.13,.65,.95,1.04,.15,0xe8a32b);piece(.31,.025,.20,.95,1.12,.01,0xb7d6a1);piece(.16,.025,.16,.95,1.12,.24,0x26333c);
+    piece(.65,.06,.28,-.2,1.04,.34,0xdce1e5);for(let j=0;j<8;j++)for(const v of [.29,.39])piece(.025,.014,.025,-.48+j*.08,1.08,v,0x334555);
+    piece(.16,.12,.18,.25,1.09,.32,type%2?0xd64e44:0x51b6e2);
+    piece(.38,.05,.07,1.05,1.04,-.35,0xd14e43);piece(.38,.05,.07,1.05,1.04,-.45,0x202833);
+    const [cx,cz]=turn(0,1.05);chair(cx,cz);electricStations.push({x:cx,z:cz});
   }
-  marks.electricDesk={x:16.25,z:5};
-  marks.electricDesks=[12,20.5].flatMap(x=>[5,10].map(z=>({x,z:z+1.6})));
-  const elSign=sign('BANCADAS DE MEDIÇÃO',16.25,2.45,10.85,3.2,.28);elSign.material.side=T.DoubleSide;
+  for(const x of [11.2,14.6,18,21.4])electricBench(x,11.65,Math.PI,0);
+  for(const z of [4.1,7.7])electricBench(22.55,z,-Math.PI/2,1);
+  electricBench(9.95,10.35,Math.PI/2,2);
+  for(const x of [12,16.25,20.5])for(const z of [4.5,9.5])lamp(x,3.95,z,'electric');
+  // Armários e instrumentos na parede de fundo, fora do corredor de circulação.
+  for(const x of [11.2,14.6,18,21.4]){box(2.7,.12,.45,x,2.55,12.25,0x8d6748);for(let j=0;j<4;j++)box(.40,.36,.34,x-.85+j*.55,2.8,12.23,[0x50758e,0xe3a53c,0x435465,0x63a98b][j]);}
+  marks.electricDesk={x:16.25,z:5};marks.electricDesks=electricStations;
+  const elSign=sign('ELETRICIDADE · ELETRÔNICA',16.25,3.45,12.43,4.8,.42);elSign.rotation.y=Math.PI;elSign.userData.electricSign=true;
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
   // Visão por cômodo: geometria visual separada das colisões.
