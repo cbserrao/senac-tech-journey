@@ -1,3 +1,7 @@
+# v5.5.1 — Economia e catálogo ampliados
+
+150 TC por prática inédita, 8.850 TC no total. Preços anteriores reduzidos aproximadamente pela metade, arredondados para múltiplos de 5. Saldo recalculado também para compras antigas, mantendo IDs e posse. 196 itens (8 pets, 98 roupas, 90 acessórios). Novos itens são variações de modelos e cores existentes. Exposição física limitada a oito manequins para preservar a circulação.
+
 # v5.5.0 — Tech Store física
 
 Loja no jardim frontal; atalho Loja leva à entrada. E/OK abre catálogo. Prévia 3D rotacionável, animações demonstrativas e nome persistente do pet equipado. Espelho decorativo.

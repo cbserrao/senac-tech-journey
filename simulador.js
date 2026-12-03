@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.5.0';
+const APP_VERSION='v5.5.1';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -94,6 +94,7 @@ function detailedPerson(x,z,style){
   for(const side of [-1,1])box(.045,.10,.033,side*.21,.80,.22,pants,g);
   // Cabelo e acessórios personalizáveis (modelos voxel).
   const hs=style.hairStyle||'short';
+  const ac=(id,fallback)=>style.accessoryColors?.[id]??fallback;
   const equipped=new Set(Array.isArray(style.accessories)?style.accessories:[style.accessory]);
   if(hs!=='bald'){
     if(hs==='mohawk'){box(.18,.35,.6,0,2.29,0,hair,g);}
@@ -135,14 +136,14 @@ function detailedPerson(x,z,style){
       for(const k of [-1,1])box(.047,.095,.045,k*.115,1.755,.292,bc,g);
     }
   }
-  if(equipped.has('sunglasses')){for(const k of [-1,1])box(.24,.14,.045,k*.145,1.93,.33,0x121923,g);box(.12,.035,.04,0,1.94,.34,0x222222,g);}
-  if(equipped.has('beanie')){box(.74,.19,.69,0,2.25,0,shirt,g);box(.6,.19,.56,0,2.41,0,shirt,g);}
-  if(equipped.has('headband'))box(.7,.09,.66,0,2.12,0,shirt,g);
-  if(equipped.has('necklace')){for(const k of [-1,1]){const m=box(.035,.25,.035,k*.08,1.42,.27,0xe4bc60,g);m.rotation.z=k*.45;}box(.09,.09,.04,0,1.30,.28,0xe4bc60,g);}
-  if(equipped.has('scarf')){box(.44,.15,.48,0,1.55,0,0xbb4256,g);box(.14,.42,.06,.12,1.31,.28,0xbb4256,g);}
-  if(equipped.has('mask')){box(.43,.19,.055,0,1.79,.32,0x99c4d7,g);}
-  if(equipped.has('earrings'))for(const k of [-1,1])box(.075,.09,.07,k*.32,1.75,0,0xe4bc60,g);
-  if(equipped.has('badge')){box(.035,.38,.04,0,1.36,.28,0x435e79,g);box(.17,.21,.05,0,1.12,.28,0xe8edf0,g);}
+  if(equipped.has('sunglasses')){for(const k of [-1,1])box(.24,.14,.045,k*.145,1.93,.33,0x121923,g);box(.12,.035,.04,0,1.94,.34,ac('sunglasses',0x222222),g);}
+  if(equipped.has('beanie')){box(.74,.19,.69,0,2.25,0,ac('beanie',shirt),g);box(.6,.19,.56,0,2.41,0,ac('beanie',shirt),g);}
+  if(equipped.has('headband'))box(.7,.09,.66,0,2.12,0,ac('headband',shirt),g);
+  if(equipped.has('necklace')){for(const k of [-1,1]){const m=box(.035,.25,.035,k*.08,1.42,.27,ac('necklace',0xe4bc60),g);m.rotation.z=k*.45;}box(.09,.09,.04,0,1.30,.28,ac('necklace',0xe4bc60),g);}
+  if(equipped.has('scarf')){box(.44,.15,.48,0,1.55,0,ac('scarf',0xbb4256),g);box(.14,.42,.06,.12,1.31,.28,ac('scarf',0xbb4256),g);}
+  if(equipped.has('mask')){box(.43,.19,.055,0,1.79,.32,ac('mask',0x99c4d7),g);}
+  if(equipped.has('earrings'))for(const k of [-1,1])box(.075,.09,.07,k*.32,1.75,0,ac('earrings',0xe4bc60),g);
+  if(equipped.has('badge')){box(.035,.38,.04,0,1.36,.28,ac('badge',0x435e79),g);box(.17,.21,.05,0,1.12,.28,0xe8edf0,g);}
   if(['polo','social','suit','labcoat','vest','sport','striped','sweater'].includes(style.outfit)){
     const o=style.outfit;
     if(o==='polo'||o==='social'||o==='suit'){for(const k of [-1,1]){const m=box(.17,.13,.055,k*.1,1.46,.27,0xf0f1f2,g);m.rotation.z=k*.4;}for(let j=0;j<4;j++)box(.035,.035,.04,0,1.39-j*.11,.26,0xe3e8ed,g);}
@@ -154,12 +155,12 @@ function detailedPerson(x,z,style){
     if(o==='sweater'){box(.72,.10,.48,0,.82,0,accent,g);box(.37,.08,.05,0,1.44,.26,accent,g);}
   }
   if(equipped.has('glasses')){for(const side of [-1,1]){
-    const xx=side*.145;for(const k of [-1,1]){box(.23,.024,.035,xx,1.93+k*.068,.35,0x243344,g);box(.024,.14,.035,xx+k*.105,1.93,.35,0x243344,g);}
-    box(.025,.035,.35,side*.278,1.95,.145,0x243344,g);
-  }box(.085,.028,.035,0,1.95,.35,0x243344,g);}
-  if(equipped.has('cap')){box(.73,.12,.68,0,2.29,0,shirt,g);box(.48,.05,.3,0,2.24,.43,shirt,g);}
-  if(equipped.has('headphones')){box(.72,.07,.15,0,2.34,0,0x222b36,g);for(const side of [-1,1])box(.15,.32,.3,side*.37,2.02,0,0x222b36,g);}
-  if(equipped.has('backpack')){box(.57,.65,.27,0,1.15,-.35,0x253b52,g);box(.43,.32,.09,0,1.05,-.52,0x304964,g);box(.43,.035,.025,0,1.20,-.57,0x8293a4,g);box(.065,.085,.035,.16,1.16,-.58,0xf7941d,g);for(const side of [-1,1])box(.08,.65,.04,side*.22,1.16,.25,0x253b52,g);}
+    const xx=side*.145;for(const k of [-1,1]){box(.23,.024,.035,xx,1.93+k*.068,.35,ac('glasses',0x243344),g);box(.024,.14,.035,xx+k*.105,1.93,.35,ac('glasses',0x243344),g);}
+    box(.025,.035,.35,side*.278,1.95,.145,ac('glasses',0x243344),g);
+  }box(.085,.028,.035,0,1.95,.35,ac('glasses',0x243344),g);}
+  if(equipped.has('cap')){box(.73,.12,.68,0,2.29,0,ac('cap',shirt),g);box(.48,.05,.3,0,2.24,.43,ac('cap',shirt),g);}
+  if(equipped.has('headphones')){box(.72,.07,.15,0,2.34,0,ac('headphones',0x222b36),g);for(const side of [-1,1])box(.15,.32,.3,side*.37,2.02,0,ac('headphones',0x222b36),g);}
+  if(equipped.has('backpack')){box(.57,.65,.27,0,1.15,-.35,ac('backpack',0x253b52),g);box(.43,.32,.09,0,1.05,-.52,ac('backpack',0x304964),g);box(.43,.035,.025,0,1.20,-.57,0x8293a4,g);box(.065,.085,.035,.16,1.16,-.58,0xf7941d,g);for(const side of [-1,1])box(.08,.65,.04,side*.22,1.16,.25,ac('backpack',0x253b52),g);}
   if(style.outfit==='hoodie'){box(.46,.26,.26,0,1.48,-.25,shirt,g);box(.34,.18,.055,0,.99,.25,shirt,g);}
   if(style.outfit==='jacket'){box(.065,.7,.04,0,1.15,.25,0xd5dbe0,g);for(const side of [-1,1])box(.17,.11,.04,side*.19,1.02,.25,0x253b52,g);}
   if(style.outfit==='uniform'){box(.15,.15,.05,.2,1.34,.26,0xffffff,g);}
@@ -197,7 +198,7 @@ function detailedPerson(x,z,style){
     sculpt([[-.365,.15,.17],[-.32,.205,.22],[-.24,.20,.21],[-.20,.15,.16]],skin,elbow);
     box(.065,.12,.13,-side*.10,-.27,.065,skin,elbow);
     for(let j=0;j<3;j++)box(.014,.05,.016,-.055+j*.055,-.32,.12,shade(skin,.85),elbow);
-    if(equipped.has('watch')&&side===-1){box(.21,.065,.24,0,-.21,0,0x252c36,elbow);box(.13,.09,.035,0,-.21,.14,0x9ac4da,elbow);}
+    if(equipped.has('watch')&&side===-1){box(.21,.065,.24,0,-.21,0,ac('watch',0x252c36),elbow);box(.13,.09,.035,0,-.21,.14,0x9ac4da,elbow);}
     arms.push(arm);elbows.push(elbow);
   }
 
@@ -505,7 +506,7 @@ function sendPresence(){const now=performance.now();if(exitingGame||!session||sy
 let restoreAttempted=false;setInterval(()=>{if(!restoreAttempted&&state.running&&state.enrolled){restoreAttempted=true;if(!session)try{const old=JSON.parse(sessionStorage.getItem('stj-room-session'));if(old?.token&&!old.teacher){sessionStorage.removeItem('stj-room-session');}}catch{}}sendPresence();},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){retryAt=0;sendPresence();}});
 window.addEventListener('online',()=>{retryAt=0;sendPresence();});
-function openShop(initialCategory='Pets'){if(state.dialog||!state.enrolled||state.teacherMode)return;const d=markActivity(createDialog('TECH STORE',''));window.STJShop.open(d,{initialCategory,get:()=>state.wallet,done:()=>evolutionModel().done,action:async(action,id)=>{if(session){const current=session;const v=await multi.api('shop',{code:current.code,token:current.token,action,id});if(session!==current)throw Error('Sessão alterada.');state.wallet=v.wallet;}else{state.wallet=window.STJShop.transact(state.wallet,evolutionModel().done,action,id);saveProgress();}},equip:item=>{const a=multi.normalize(avatarStyle);if(item.category==='Roupas'){if(['cargo','jogger'].includes(item.id)){a.pantsStyle=item.id;a.pants=item.color;}else{a.outfit=item.id;a.shirt=item.color;}}else{const group=Object.values(multi.groups).find(g=>g.includes(item.id))||[];a.accessories=a.accessories.filter(x=>!group.includes(x)).concat(item.id);}applyAvatar(a);saveProgress();}},()=>closeDialog(d));};
+function openShop(initialCategory='Pets'){if(state.dialog||!state.enrolled||state.teacherMode)return;const d=markActivity(createDialog('TECH STORE',''));window.STJShop.open(d,{initialCategory,get:()=>state.wallet,done:()=>evolutionModel().done,action:async(action,id)=>{if(session){const current=session;const v=await multi.api('shop',{code:current.code,token:current.token,action,id});if(session!==current)throw Error('Sessão alterada.');state.wallet=v.wallet;}else{state.wallet=window.STJShop.transact(state.wallet,evolutionModel().done,action,id);saveProgress();}},equip:item=>{const a=multi.normalize(avatarStyle);if(item.category==='Roupas'){if(item.slot==='pants'||['cargo','jogger'].includes(item.id)){a.pantsStyle=item.model||item.id;a.pants=item.color;}else{a.outfit=item.model||item.id;a.shirt=item.color;}}else{const model=item.model||item.id;const group=Object.values(multi.groups).find(g=>g.includes(model))||[];a.accessories=a.accessories.filter(x=>!group.includes(x)).concat(model);a.accessoryColors={...a.accessoryColors};for(const k of group)delete a.accessoryColors[k];if(Number.isInteger(item.color))a.accessoryColors[model]=item.color;}applyAvatar(a);saveProgress();}},()=>closeDialog(d));};
 social.querySelector('#mp-shop').onclick=()=>{if(state.dialog||!state.enrolled||state.teacherMode)return;state.satTI=false;player.g.position.set(world.marks.shopEntry.x,.1,world.marks.shopEntry.z);fullMessage('Tech Store: pressione E / OK para visitar as vitrines e os pets.');};
 applyAvatar(avatarStyle);
 

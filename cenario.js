@@ -624,7 +624,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const dx of [-.12,.12]){box(.05,.055,.025,10.6+dx,1.67,26.55,0x24323b);box(.17,.55,.23,10.6+dx,.55,26.35,shopBlue);box(.13,.5,.22,10.6+dx*2.8,1.15,26.35,0xd3a17d);}
   sign('ATENDIMENTO',11,2.35,26.5,2.25,.33);
   // Vitrines de roupas em manequins e acessórios.
-  for(const [j,item] of window.STJShop.catalog.filter(i=>i.category==='Roupas').entries()){
+  for(const [j,item] of window.STJShop.catalog.filter(i=>i.category==='Roupas').slice(0,8).entries()){
     const x=5.85+(j%2)*1.15,z=26.7+Math.floor(j/2)*1.65;
     box(.85,.17,.8,x,.09,z,shopBlue);box(.42,.58,.27,x,1.05,z,item.color);box(.29,.32,.28,x,1.54,z,0xd0b39c);
     for(const dx of [-.16,.16])box(.17,.53,.22,x+dx,.55,z,0x29394b);
