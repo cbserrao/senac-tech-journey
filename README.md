@@ -441,3 +441,9 @@ Cinco níveis derivados do XP existente; guia Evolução na Central de Missões,
 
 ## v5.5.3 — Revisão da Tech Store
 Agrupamento de variantes em 18 cards de roupas e 13 de acessórios, mantendo os 228 IDs e preços. Prévia usa o modelo de avatar do jogo. Teste visual no navegador ainda necessário.
+
+
+## v5.5.4 — Retratos das skins
+- Retratos de rosto gerados em tempo de execução a partir dos avatares voxel existentes, cache por sessão e um renderizador compartilhado para os cards.
+- Prévia ampliada com alternância Rosto / Corpo inteiro e rotação por arraste. Catálogo, preços e IDs preservados.
+- Sem alteração no backend ou no Supabase.
