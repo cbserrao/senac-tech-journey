@@ -1,3 +1,7 @@
+# v5.5.0 — Tech Store física
+
+Loja no jardim frontal; atalho Loja leva à entrada. E/OK abre catálogo. Prévia 3D rotacionável, animações demonstrativas e nome persistente do pet equipado. Espelho decorativo.
+
 # v5.4.9 — Tech Store
 
 28 itens cosméticos: 8 pets, 8 roupas e 12 acessórios. 50 TechCoins por prática inédita, inclusive progresso anterior; saldo calculado pelas conclusões menos compras. Em turma, compras e pet ativo são validados pelo servidor e persistidos no JSON existente; no modo individual, salvamento local. A personalização original continua gratuita. Pets acompanham o avatar como modelos voxel, sem colisão própria ou sistema de cuidados. Atualize GitHub e Render; nenhuma migração SQL.

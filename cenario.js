@@ -607,6 +607,43 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const elSign=sign('ELETRICIDADE · ELETRÔNICA',16.25,3.45,12.43,4.8,.42);elSign.rotation.y=Math.PI;elSign.userData.electricSign=true;
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
+  // Tech Store física no jardim frontal, fora dos corredores de aula.
+  corridorTile(3,10,10.5,21); corridorTile(12,9,11,30);
+  const shopBlue=0x173e61, shopGold=0xf6a52e;
+  solid(.24,3.6,9,5,1.8,30,white);solid(.24,3.6,9,17,1.8,30,white);
+  solid(12,3.6,.24,11,1.8,25.5,white);
+  for(const x of [7.1,14.9]){solid(4.2,.65,.24,x,.325,34.5,shopBlue);glass(4.2,2.55,.16,x,1.94,34.5);addCollider(x,34.5,4.2,.24);}
+  box(12,.65,.35,11,3.32,34.5,shopBlue);box(12.4,.14,.5,11,3.72,34.5,shopGold);
+  const shopRoof=box(12.4,.22,9.4,11,3.82,30,shopBlue);shopRoof.userData.exteriorOnly=true;
+  const shopSign=sign('TECH STORE',11,3.32,34.71,4.5,.57);shopSign.userData.shopSign=true;
+  const shopInside=sign('TECH STORE · PETS & ESTILO',11,2.85,25.68,5,.45);shopInside.userData.shopSign=true;
+  for(const x of [7,11,15])lamp(x,3.5,30,'shop',true);
+  // Balcão e vendedor voxel.
+  solid(2.6,.95,.85,11,.48,27.1,shopBlue);box(2.7,.12,.95,11,1.02,27.1,shopGold);deskMonitor(11.8,1.09,27.1);
+  box(.52,.61,.3,10.6,1.13,26.35,0x269a91);box(.4,.4,.37,10.6,1.65,26.35,0xd3a17d);box(.44,.13,.4,10.6,1.89,26.35,0x342820);
+  for(const dx of [-.12,.12]){box(.05,.055,.025,10.6+dx,1.67,26.55,0x24323b);box(.17,.55,.23,10.6+dx,.55,26.35,shopBlue);box(.13,.5,.22,10.6+dx*2.8,1.15,26.35,0xd3a17d);}
+  sign('ATENDIMENTO',11,2.35,26.5,2.25,.33);
+  // Vitrines de roupas em manequins e acessórios.
+  for(const [j,item] of window.STJShop.catalog.filter(i=>i.category==='Roupas').entries()){
+    const x=5.85+(j%2)*1.15,z=26.7+Math.floor(j/2)*1.65;
+    box(.85,.17,.8,x,.09,z,shopBlue);box(.42,.58,.27,x,1.05,z,item.color);box(.29,.32,.28,x,1.54,z,0xd0b39c);
+    for(const dx of [-.16,.16])box(.17,.53,.22,x+dx,.55,z,0x29394b);
+    for(const dx of [-.28,.28])box(.14,.48,.22,x+dx,1.04,z,item.color);
+    addCollider(x,z,.75,.65);
+  }
+  for(const z of [27,28.5,30]){solid(.8,.78,1.1,16.35,.4,z,shopBlue);box(.86,.08,1.15,16.35,.84,z,0xd8e5e7);for(let j=0;j<3;j++)box(.30,.22,.24,16.35,1.03,z-.35+j*.35,[0x36b3ac,0x724dbb,0xf6a52e][j]);}
+  // Área de pets: oito animais, sobre plataformas baixas.
+  const displayPets=[];
+  for(const [j,item] of window.STJShop.catalog.filter(i=>i.category==='Pets').entries()){
+    const x=9.2+(j%4)*1.35,z=30.5+Math.floor(j/4)*1.5;
+    solid(1.12,.15,1.12,x,.08,z,0x427e72);
+    const person={g:new T.Group()};person.g.position.set(x-.92,.15,z+.55);scene.add(person.g);window.STJShop.pet(T,person,item.id,0,'idle');displayPets.push({person,id:item.id});
+  }
+  sign('TECH PETS',11.25,2.65,30.1,2.8,.35);
+  // Provador e painel espelhado estilizado.
+  solid(.15,2.5,1.55,15.1,1.25,33.1,shopBlue);box(1.5,2.5,.12,16,1.25,33.9,0x8eabbc);box(1.23,2.15,.08,16,1.25,33.82,0xbcd9e6);box(1.25,.05,1.3,16,.07,33.1,0x657e92);
+  sign('PROVADOR',16,2.8,33.8,1.65,.28);
+  marks.shop={x:11,z:28.5};marks.shopEntry={x:11,z:33.8};
   // Visão por cômodo: geometria visual separada das colisões.
   const regions={
     reception:{minX:-9.25,maxX:9,minZ:-8.25,maxZ:8.25},
@@ -616,7 +653,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     net:{minX:-34.2,maxX:-19,minZ:-17.2,maxZ:-7.2},
     makerCorridor:{minX:9,maxX:23.5,minZ:-1.8,maxZ:1.8},
     maker:{minX:9,maxX:23.5,minZ:-14.5,maxZ:-1.8},
-    electric:{minX:9,maxX:23.5,minZ:1.8,maxZ:12.6}
+    electric:{minX:9,maxX:23.5,minZ:1.8,maxZ:12.6},
+    shop:{minX:5,maxX:17,minZ:25.5,maxZ:34.5}
   };
   const regionAt=(x,z)=>Object.keys(regions).find(k=>{const r=regions[k];return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;})||'outside';
   scene.updateMatrixWorld(true);
@@ -636,6 +674,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(const {l,zone,power} of localLights){l.intensity=zone===activeRegion?power*(activeRegion==='outside'?1:.65):0;l.visible=zone===activeRegion;}
     for(const v of visual){
       const {o,bounds,center,size,memberships,materials}=v;
+      if(o.userData.shopSign){o.visible=!inside||activeRegion==='shop';continue;}
       if(o.userData.electricSign){o.visible=!inside||['electric','makerCorridor','reception'].includes(activeRegion);continue;}
       if(o.userData.makerSign){o.visible=!inside||activeRegion==='maker'||activeRegion==='makerCorridor'||activeRegion==='reception';continue;}
       if(o.userData.exteriorOnly){o.visible=!inside;continue;}
@@ -664,6 +703,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     marks, regionAt, applyView, updateShadowLight,
     makerDoor,
     update(p,dt,running,flags){
+      for(const {person,id} of displayPets)window.STJShop.pet(T,person,id,performance.now(),'idle');
       for(let i=0;i<netLeds.length;i++)netLeds[i].material.color.setHex(Math.sin(performance.now()*.004+i*1.7)>-.5?0x52e898:0x23473a);
       const insideLobby = Math.abs(p.x) < 8.4 && Math.abs(p.z) < 7.2;
       roof.visible = !running || !insideLobby;
