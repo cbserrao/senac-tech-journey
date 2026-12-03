@@ -382,3 +382,6 @@ Bancadas perimetrais, oito módulos planejados, cinco práticas de fundamentos d
 
 ## v5.3.9
 Multímetro: faixas manuais e AUTO, indicação OL, polaridade DC, leitura em tempo real e desafio de escala 20 V. Modelo didático de baixa tensão; não representa todos os comportamentos de um aparelho real.
+
+### v5.4.0
+Módulo 03: cinco práticas de circuitos resistivos ideais, com fonte e resistores ajustáveis, multímetro virtual por pontos de teste, cálculo e validação de metas. Progresso de fundamentos e leis mantido durante a sessão do painel. Sem alterações no servidor.
