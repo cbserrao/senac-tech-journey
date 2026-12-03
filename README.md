@@ -407,3 +407,11 @@ Três práticas: inspeção de riscos, associação das funções de aterramento
 
 ## v5.4.5
 Módulo 08: diagnóstico, SMD/BGA e sequência didática de retrabalho em voxel 3D.
+
+## v5.4.6 — Progresso pedagógico de eletricidade
+- 40 práticas curriculares, identificadas por módulo e prática; 59 atividades no ranking geral, 100 XP por conclusão inédita (máximo 5900 XP).
+- Resistência e continuidade constituem uma prática curricular única: requer as duas medições.
+- O painel do professor e o CSV incluem status, tentativas de validação, acertos, erros e tempo aproximado entre validações. Os contadores são cumulativos por cliente; o servidor preserva o maior valor recebido (não soma sessões concorrentes). Cliques de exploração não são contabilizados; tempo de práticas abandonadas antes de validar não é registrado.
+- Cinco conquistas de eletricidade, exibidas no menu. Os resultados são dados didáticos informados pelo cliente, não avaliação certificada.
+- O campo electricProgress usa o JSONB existente em stj_rooms, sem migração SQL. Atualize frontend e servidor juntos. Conclusões de versões anteriores que eram temporárias não podem ser recuperadas.
+- Teste: node test-persistencia.js (API REST simulada, não conecta ao Supabase real). Teste visual no navegador ainda necessário.
