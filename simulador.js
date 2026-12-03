@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.3.1';
+const APP_VERSION='v5.3.2';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1490,7 +1490,7 @@ function interact(){
   if(world.regionAt(player.g.position.x,player.g.position.z)==='maker'&&!session?.teacher){const i=world.marks.makerPCs.findIndex(m=>near(m,1.55));if(i>=0){openMakerPC(i);return;}}
   if(near(world.marks.makerDoor,2.1)&&!session?.teacher){if(!session||!makerOpen)fullMessage('Sala Maker exclusiva de turmas: aguarde a liberação do professor.');else fullMessage('Sala Maker liberada. Entre e aproxime-se de um computador.');return;}
 
-  if(world.regionAt(player.g.position.x,player.g.position.z)==='electric'&&near(world.marks.electricDesk,3)){if(!state.enrolled&&!state.teacherMode){fullMessage('Realize sua matrícula no atendimento primeiro.');return;}const d=markActivity(createDialog('LABORATÓRIO DE ELETRICIDADE',''));window.STJElectric.open(d,()=>closeDialog(d));return;}
+  if(world.regionAt(player.g.position.x,player.g.position.z)==='electric'){if(!window.STJElectric?.open){fullMessage('Não foi possível carregar as práticas. Atualize a página (Ctrl+F5).');return;}const d=markActivity(createDialog('LABORATÓRIO DE ELETRICIDADE',''));try{window.STJElectric.open(d,()=>closeDialog(d));}catch(e){console.error(e);closeDialog(d);fullMessage('Falha ao abrir o laboratório. Atualize a página.');}return;}
   if(state.teacherMode){if(session?.teacher)openTeacher();else openRoom();return;}
   if(state.satTI){ openTiMenu(); return; }
   if(state.enrolled && near(world.marks.netDesk,2.0)){openNetMenu();return;}
@@ -1571,7 +1571,7 @@ function frame(now){
       player.arms.forEach(a=>a.rotation.x=0);
     }
     if(world.regionAt(p.x,p.z)==='maker'&&!session?.teacher)hint.textContent='E / OK: usar computador · PC 01: Arena Laser · PC 02: Circuito Tech';
-    else if(world.regionAt(p.x,p.z)==='electric'&&near(world.marks.electricDesk,3))hint.textContent='E / OK: práticas com multímetro';
+    else if(world.regionAt(p.x,p.z)==='electric')hint.textContent='E / OK: práticas com multímetro';
     else if(state.teacherMode)hint.textContent=mobile?'Joystick: andar · OK: painel da turma':'WASD / setas: andar · E: painel da turma';
     else if(!state.greeted && near(world.marks.doorman,2.3)) hint.textContent=(mobile?'OK: falar com o porteiro':'Pressione E para falar com o porteiro');
     else if(state.greeted && !state.enrolled && (near(world.marks.deskLeft,2.9)||near(world.marks.deskRight,2.9))) hint.textContent=(mobile?'OK: falar no atendimento':'Pressione E para falar no atendimento');

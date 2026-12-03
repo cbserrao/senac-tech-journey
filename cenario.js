@@ -575,7 +575,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   solid(.24,4.2,4.8,9,2.1,10.2,white);
   solid(14.5,4.2,.24,16.25,2.1,12.6,white);
   const er=box(14.74,.22,11.04,16.25,4.32,7.2,blue);er.userData.exteriorOnly=true;
-  const es=sign('LABORATÓRIO DE ELETRICIDADE',16.25,3.75,1.72,6.2,.42);es.material.side=T.DoubleSide;
+  const es=sign('LABORATÓRIO DE CORRENTE ELÉTRICA',16.25,3.72,1.63,6.2,.48);es.material.side=T.DoubleSide;es.userData.electricSign=true;
+  const esInside=sign('LABORATÓRIO DE CORRENTE ELÉTRICA',16.25,3.72,1.97,6.2,.48);esInside.material.side=T.DoubleSide;esInside.userData.electricSign=true;
   for(const x of [12,20.5])for(const z of [5,10]){
     solid(2.8,.15,1.1,x,.9,z,0x476079);
     for(const dx of [-1.2,1.2])for(const dz of [-.4,.4])box(.1,.83,.1,x+dx,.42,z+dz,0x293c4f);
@@ -585,6 +586,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     lamp(x,3.95,z,'electric');
   }
   marks.electricDesk={x:16.25,z:5};
+  marks.electricDesks=[12,20.5].flatMap(x=>[5,10].map(z=>({x,z:z+1.6})));
   const elSign=sign('MULTÍMETRO · PRÁTICAS',16.25,2.8,11.9,5,.5);elSign.material.side=T.DoubleSide;
   const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
 
@@ -617,6 +619,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(const {l,zone,power} of localLights){l.intensity=zone===activeRegion?power*(activeRegion==='outside'?1:.65):0;l.visible=zone===activeRegion;}
     for(const v of visual){
       const {o,bounds,center,size,memberships,materials}=v;
+      if(o.userData.electricSign){o.visible=!inside||['electric','makerCorridor','reception'].includes(activeRegion);continue;}
       if(o.userData.makerSign){o.visible=!inside||activeRegion==='maker'||activeRegion==='makerCorridor'||activeRegion==='reception';continue;}
       if(o.userData.exteriorOnly){o.visible=!inside;continue;}
       if(corridorRoofs.includes(o)){if(inside)o.visible=false;continue;}

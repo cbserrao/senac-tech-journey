@@ -370,3 +370,6 @@ Sala em frente à Maker, acessível pelo corredor interno. Aproxime-se do centro
 
 ## v5.3.1 — Recuo da rua lateral
 Rua, calçadas e iluminação deslocadas 6 unidades; cerca lateral em x=31, fechamento frontal ampliado, árvores reposicionadas e passeio de serviço interno. Limite leste de circulação e sincronização em x=43. Laboratórios e práticas preservados.
+
+## v5.3.2 — Laboratório de corrente elétrica
+Placa na entrada visível no corredor e na sala. E/OK abre as práticas em qualquer ponto interno, inclusive antes da matrícula, sem dependência de outra aula. Menu de seis práticas independentes (inclui introdução, AC virtual isolada de 6 V e as quatro medições anteriores). Progresso apenas durante a abertura do painel. Não utilizar como instruções para tomadas reais.
