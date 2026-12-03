@@ -415,3 +415,10 @@ Módulo 08: diagnóstico, SMD/BGA e sequência didática de retrabalho em voxel 
 - Cinco conquistas de eletricidade, exibidas no menu. Os resultados são dados didáticos informados pelo cliente, não avaliação certificada.
 - O campo electricProgress usa o JSONB existente em stj_rooms, sem migração SQL. Atualize frontend e servidor juntos. Conclusões de versões anteriores que eram temporárias não podem ser recuperadas.
 - Teste: node test-persistencia.js (API REST simulada, não conecta ao Supabase real). Teste visual no navegador ainda necessário.
+
+
+## v5.4.7 — Central de Missões e Conquistas
+Botão Missões no menu do aluno matriculado. Quatro guias: visão geral, missões com filtros, conquistas e histórico agrupado. Acesso aos menus de atividades sem deslocar o avatar. Reutiliza o progresso da versão anterior, sem novas tabelas. Histórico não contém datas de conclusão. Atualizar GitHub e Render para disponibilizar missoes.js.
+
+## v5.4.8 — Evolução do personagem
+Cinco níveis derivados do XP existente; guia Evolução na Central de Missões, uniformes opcionais, insígnias voxel automáticas, títulos sobre o avatar local e remoto, avisos de níveis e conquistas ao retornar ao mundo. Não modifica tabelas ou regras de XP. Os uniformes usam a personalização existente; as insígnias são derivadas do progresso e não precisam de novos campos no banco.
