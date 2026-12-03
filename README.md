@@ -1,3 +1,7 @@
+# v5.5.2 — Skins premium
+
+32 skins cosplay em voxel (228 itens totais), com preço entre 160 e 320 TC. Nova categoria Skins, pesquisa por personagem ou franquia, prévia giratória e equipar/remover via inventário. O avatar base é preservado; a skin ativa fica no wallet validado pelo servidor, com salvamento local ou no Supabase existente e sincronização multiplayer. Mantidos 150 TC por prática e todos os preços/IDs anteriores. Modelos são aproximações geométricas não oficiais, sem habilidades extras, imagens licenciadas ou armas. Verificar autorização dos titulares antes de publicação/distribuição pública de conteúdo baseado em franquias. Atualizar GitHub e Render; sem migração SQL.
+
 # v5.5.1 — Economia e catálogo ampliados
 
 150 TC por prática inédita, 8.850 TC no total. Preços anteriores reduzidos aproximadamente pela metade, arredondados para múltiplos de 5. Saldo recalculado também para compras antigas, mantendo IDs e posse. 196 itens (8 pets, 98 roupas, 90 acessórios). Novos itens são variações de modelos e cores existentes. Exposição física limitada a oito manequins para preservar a circulação.
