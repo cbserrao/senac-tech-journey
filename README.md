@@ -1,3 +1,10 @@
+# v5.4.4.3 — Aterramento e bancada ESD em voxel 3D
+
+- Aterramento: quatro elementos 3D selecionáveis e associação de finalidades.
+- ESD: sequência de seis ações seguras, conexões visualizadas, testador e placa-mãe voxel. Ações inseguras bloqueadas.
+- Rotação, zoom, deslocamento, seleção por mouse e alternativa por botões. Modelos didáticos, sem ligações reais.
+- Progresso temporário; teste visual no navegador pendente.
+
 # v5.0.0 — Sala Maker e Tech Arena
 
 - Sala Maker 3D no jardim direito, com seis estações. PC 01: arena 2D online de laser tag com robôs; PC 02–06 reservados.
