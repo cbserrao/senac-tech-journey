@@ -1,3 +1,7 @@
+# v5.4.9 — Tech Store
+
+28 itens cosméticos: 8 pets, 8 roupas e 12 acessórios. 50 TechCoins por prática inédita, inclusive progresso anterior; saldo calculado pelas conclusões menos compras. Em turma, compras e pet ativo são validados pelo servidor e persistidos no JSON existente; no modo individual, salvamento local. A personalização original continua gratuita. Pets acompanham o avatar como modelos voxel, sem colisão própria ou sistema de cuidados. Atualize GitHub e Render; nenhuma migração SQL.
+
 # v5.4.4.3 — Aterramento e bancada ESD em voxel 3D
 
 - Aterramento: quatro elementos 3D selecionáveis e associação de finalidades.
