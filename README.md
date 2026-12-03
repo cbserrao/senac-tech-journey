@@ -438,3 +438,6 @@ Botão Missões no menu do aluno matriculado. Quatro guias: visão geral, missõ
 
 ## v5.4.8 — Evolução do personagem
 Cinco níveis derivados do XP existente; guia Evolução na Central de Missões, uniformes opcionais, insígnias voxel automáticas, títulos sobre o avatar local e remoto, avisos de níveis e conquistas ao retornar ao mundo. Não modifica tabelas ou regras de XP. Os uniformes usam a personalização existente; as insígnias são derivadas do progresso e não precisam de novos campos no banco.
+
+## v5.5.3 — Revisão da Tech Store
+Agrupamento de variantes em 18 cards de roupas e 13 de acessórios, mantendo os 228 IDs e preços. Prévia usa o modelo de avatar do jogo. Teste visual no navegador ainda necessário.
