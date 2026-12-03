@@ -447,3 +447,6 @@ Agrupamento de variantes em 18 cards de roupas e 13 de acessórios, mantendo os 
 - Retratos de rosto gerados em tempo de execução a partir dos avatares voxel existentes, cache por sessão e um renderizador compartilhado para os cards.
 - Prévia ampliada com alternância Rosto / Corpo inteiro e rotação por arraste. Catálogo, preços e IDs preservados.
 - Sem alteração no backend ou no Supabase.
+
+## v5.5.5 — Inventário completo
+Inventário abre em Todos, limpa a busca anterior, exibe cada variante comprada em seu próprio card e mantém filtros opcionais por categoria. Loja continua agrupada. Sem mudanças na persistência ou preços.

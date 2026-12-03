@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const shop=require('./loja.js');
+const owned=['dog','skin-goku','skin-kakashi','hoodie-ocean','hoodie-forest','glasses-ocean','glasses-forest'];
+for(const id of owned)assert.ok(shop.byId(id),id);
+const w=shop.normalize({owned});
+assert.equal(shop.visibleGroups(w,'Todos',true).length,7);
+assert.equal(shop.visibleGroups(w,'Roupas',true).length,2);
+assert.equal(shop.visibleGroups(w,'Acessórios',true).length,2);
+assert.equal(shop.visibleGroups(w,'Skins',true).length,2);
+assert.equal(shop.visibleGroups(w,'Pets',true).length,1);
+assert.equal(shop.visibleGroups(w,'Todos',true,'goku').length,1);
+assert.equal(shop.visibleGroups(w,'Todos',true,'xyz').length,0);
+assert.equal(shop.visibleGroups(shop.normalize({owned:shop.catalog.map(i=>i.id)}),'Todos',true).length,228);
+assert.equal(shop.visibleGroups(w,'Roupas',false).length,18);
+assert.equal(shop.visibleGroups(w,'Acessórios',false).length,13);
+console.log('OK: inventário completo, variantes individuais, filtros e loja agrupada');
