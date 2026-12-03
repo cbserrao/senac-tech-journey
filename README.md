@@ -385,3 +385,6 @@ Multímetro: faixas manuais e AUTO, indicação OL, polaridade DC, leitura em te
 
 ### v5.4.0
 Módulo 03: cinco práticas de circuitos resistivos ideais, com fonte e resistores ajustáveis, multímetro virtual por pontos de teste, cálculo e validação de metas. Progresso de fundamentos e leis mantido durante a sessão do painel. Sem alterações no servidor.
+
+## v5.4.1
+Módulo 04: nove práticas de teste de componentes isolados, com três amostras por prática e diagnóstico. Modelos didáticos idealizados; progresso temporário.
