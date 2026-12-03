@@ -394,3 +394,6 @@ Cinco práticas com osciloscópio de dois canais, escalas V/div e ms/div, transf
 
 ## v5.4.3 — Montagem de circuitos
 Mantém o circuito LED existente e adiciona três práticas com nós selecionáveis: reostato, acionamento NPN e ponte retificadora com filtragem. Modelos idealizados, fonte isolada de baixa tensão, medições por pontos predefinidos. Progresso temporário.
+
+## v5.4.4 — Segurança elétrica e ESD
+Três práticas: inspeção de riscos, associação das funções de aterramento e preparação de bancada ESD virtual. Cenário e módulos anteriores preservados. Progresso em sessão; sem alterações no servidor.
