@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.7.9';
+const APP_VERSION='v5.8.0';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1590,7 +1590,7 @@ ui.querySelector('#portal-how').onclick=()=>portalInfo('COMO FUNCIONA','<h2>Apre
 ui.querySelector('#portal-missions').onclick=()=>portalInfo('MISSÕES','<h2>Áreas de aprendizagem</h2><ul><li>Componentes e montagem de computadores</li><li>Diagnóstico e manutenção de computadores</li><li>Equipamentos de rede e crimpagem RJ45</li><li>Montagem de rede local, configuração IP e diagnóstico de redes</li><li>Energia e corrente elétrica — práticas com multímetro</li></ul><p>As atividades educacionais estão disponíveis após a matrícula.</p>');
 ui.querySelector('#credits-game').onclick=()=>{menuInfo.textContent='Senac Tech Journey — projeto educacional de suporte e manutenção. Modelos 3D procedurais em Three.js. Windows e Ubuntu são representações simuladas. '+APP_VERSION;};
 
-window.addEventListener('keydown',e=>{ if(!state.running||state.dialog) return; const k=e.key.toLowerCase(); if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(k)){ e.preventDefault(); keys.add(k); if(k==='e'&&!e.repeat) interact(); }});
+window.addEventListener('keydown',e=>{ if(vr.active||!state.running||state.dialog) return; const k=e.key.toLowerCase(); if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(k)){ e.preventDefault(); keys.add(k); if(k==='e'&&!e.repeat) interact(); }});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase())); window.addEventListener('blur',()=>{ keys.clear(); resetJoys(); });
 function blocked(x,z){ return (world.regionAt(x,z)==='maker'&&(!session||(!session.teacher&&!makerOpen))) || (x<-50||x>47) || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
 let graphicsQuality=compactGraphics?'low':'medium';try{const v=localStorage.getItem('stj-graphics');if(window.STJHud.profiles[v])graphicsQuality=v;}catch{}
@@ -1605,7 +1605,7 @@ async function openMakerPC(i){
 social.querySelector('#mp-maker').onclick=()=>{if(!session||state.dialog)return;if(!session.teacher&&!makerOpen){fullMessage('Aguarde a liberação da Sala Maker pelo professor.');return;}state.satTI=false;player.g.position.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);player.legs.forEach(l=>l.rotation.x=0);player.arms.forEach(l=>l.rotation.x=0);fullMessage('Sala Maker: entre pela porta interna. PC 01 — Arena Laser · PC 02 — Circuito Tech.');};
 const phone=window.STJPhone({root,state,api:multi.api,getSession:()=>session,join:openRoom,pause:()=>{state.dialog=true;keys.clear();resetJoys();},resume:()=>{state.dialog=false;keys.clear();resetJoys();},capture:()=>{renderer.render(scene,camera);const src=renderer.domElement,c=document.createElement('canvas');const ratio=Math.min(1,640/src.width,480/src.height);c.width=Math.max(1,Math.round(src.width*ratio));c.height=Math.max(1,Math.round(src.height*ratio));c.getContext('2d').drawImage(src,0,0,c.width,c.height);let out=c.toDataURL('image/jpeg',.72);if(out.length>180000)out=c.toDataURL('image/jpeg',.45);if(out.length>180000)throw Error('Foto muito grande');return out;}});
 setInterval(()=>phone.tick(),350);
-window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')){if(root.querySelector('#stj-phone'))phone.close();else if(!state.dialog)phone.open();}if(e.key==='Escape'&&root.querySelector('#stj-phone'))phone.close();});
+window.addEventListener('keydown',e=>{if(vr.active)return;if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')){if(root.querySelector('#stj-phone'))phone.close();else if(!state.dialog)phone.open();}if(e.key==='Escape'&&root.querySelector('#stj-phone'))phone.close();});
 const navigation=window.STJNav.create({host:root,world,walls,state,canMaker:()=>!!session&&(session.teacher||makerOpen)});
 function hudPortrait(){let r,person;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(112,112,false);const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,20);cam.position.set(.52,2.19,2.35);cam.lookAt(0,2.04,0);sc.add(new T.HemisphereLight(0xffffff,0x8293b8,2));const l=new T.DirectionalLight(0xffffff,2.3);l.position.set(3,5,4);sc.add(l);person=detailedPerson(0,0,window.STJShop.skinStyle(state.teacherMode?'':window.STJShop.normalize(state.wallet).skin,{...avatarStyle,accent:0x102849}));sc.add(person.g);person.g.position.set(0,0,0);r.render(sc,cam);return r.domElement.toDataURL('image/png');}finally{if(person){person.g.removeFromParent();disposePerson(person);}if(r){r.dispose();r.forceContextLoss();}}}
 function hudSettings(){const d=markActivity(createDialog('CONFIGURAÇÕES','<h2>Qualidade gráfica do campus</h2><p>Reduza a resolução e as sombras para melhorar o desempenho.</p><label>Qualidade <select id="hud-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select></label> <p><label>Velocidade VR <select id="hud-vr-speed"><option value="comfort">Conforto</option><option value="normal">Ágil (padrão)</option><option value="fast">Rápida</option></select></label></p><button id="hud-back">Voltar ao jogo</button><p>Atalho H: ocultar ou restaurar o HUD. As atividades mantêm sua qualidade original.</p>'));const sel=d.querySelector('#hud-quality');sel.value=graphicsQuality;sel.onchange=()=>setGraphics(sel.value);const vs=d.querySelector('#hud-vr-speed');vs.value=vr.profile;vs.onchange=()=>vr.setProfile(vs.value);d.querySelector('#hud-back').onclick=()=>closeDialog(d);}
@@ -1614,17 +1614,17 @@ const mainCameraAim=new T.Vector3(-3,2.5,3);
 let vrStarting=false;
 async function openVRLesson(){
  if(vrStarting)return;
- if(!session||session.teacher){await vr.exit();interact();return;}
+ if(!session||session.teacher){vr.showMessage('Para interações convencionais, escolha Abrir em 2D.');return;}
  const l=currentLesson,s=session;
- if(!lessonActive()||lessonRoom()!==l.room){fullMessage('Vá ao laboratório da aula liberada pelo professor.');return;}
+ if(!lessonActive()||lessonRoom()!==l.room){vr.showMessage('Vá ao laboratório da aula liberada pelo professor.');return;}
  const pending=l.ids.find(id=>!(l.mine||[]).includes(id));
- if(pending!=='0'){await vr.exit();interact();return;} if(!lessonAllowed('0')){fullMessage('Conclua a atividade anterior primeiro.');return;}
+ if(pending!=='0'){vr.showMessage(pending==null?'Todas as práticas foram concluídas.':'Próxima prática ainda em 2D. Escolha Abrir em 2D.');return;} if(!lessonAllowed('0')){vr.showMessage('Conclua a atividade anterior primeiro.');return;}
  vrStarting=true;
  try{const v=await multi.api('lesson-begin',{code:s.code,token:s.token,lesson:l.id,activity:'0'});
  if(session!==s||!vr.active||!lessonActive()||currentLesson.id!==l.id){multi.api('lesson-abandon',{code:s.code,token:s.token,lesson:l.id,activity:'0',attempt:v.attempt}).catch(()=>{});return;}
  acceptLesson(v.lesson,s,false);lessonAttempt={session:s,lesson:l.id,activity:'0',attempt:v.attempt,reported:false};
  vr.openQuiz({items:components,model:buildComponentModel,valid:()=>session===s&&lessonActive()&&currentLesson.id===l.id&&lessonAttempt?.attempt===v.attempt,onStep:i=>audio.say('lesson-'+i),onAnswer:ok=>ok?sfxSuccess():sfxError(),onDone:()=>{state.lessonDone=true;lessonFinished('0');saveProgress();},onClose:()=>{audio.stopSpeech();abandonLessonAttempt();lessonZone=lessonRoom();}});
- }catch(e){fullMessage(e.message);}finally{vrStarting=false;}
+ }catch(e){abandonLessonAttempt();if(vr.active)vr.showMessage(e.message);else fullMessage(e.message);}finally{vrStarting=false;}
 }
 const vr=window.STJXR.create({T,renderer,scene,root,ready:()=>state.running&&!state.dialog&&!state.satTI,position:()=>player.g.position,notice:fullMessage,resize,onInteract:interact,onVRInteract:openVRLesson,blocked,avatar:()=>avatarStyle,mission:()=>lessonText()||hint.textContent});
 function frame(now,xrFrame){

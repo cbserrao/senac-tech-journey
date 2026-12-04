@@ -539,3 +539,9 @@ Verificação periódica e ao retornar à aba; botão permite nova tentativa de 
 
 ## V5.7.9 — Componentes em VR
 Na Sala de TI, com a prática Componentes do computador liberada e pendente, abra o menu VR e selecione Abrir atividade / interação. Analógico vertical seleciona respostas, A/gatilho confirma e analógico direito horizontal gira a peça. X/B encerra a tentativa e volta ao campus. As sete perguntas originais registram a conclusão na aula ativa pelo servidor. Outras práticas permanecem em 2D; treino experimental continua independente. Botões de saída das atividades não dependem mais de confirm() do navegador.
+
+## V5.8.0 — Correção de saída involuntária do VR
+- Atalhos de teclado do campus não atuam durante a sessão XR.
+- Menu separa Abrir atividade VR e Abrir em 2D; práticas não adaptadas exibem aviso dentro do VR.
+- Componentes do computador permanece a primeira prática oficial adaptada.
+- Testes Node aprovados; validação em headset/emulador pendente.
