@@ -462,3 +462,11 @@ Inventário abre em Todos, limpa a busca anterior, exibe cada variante comprada 
 
 ## v5.5.7 — Minimapa e GPS
 Mapa das regiões reais do cenário, posição do avatar, seleção de destinos e rota A* baseada nas colisões estáticas; seta existente orienta ao próximo ponto. Respeita liberação Maker e portaria. Sem alteração no banco de dados. Testes de rota sintéticos; validação visual e de cada percurso no navegador pendente.
+
+## v5.5.8 — HUD RPG e qualidade gráfica
+- Perfil com retrato procedural do avatar/skin, título, XP, barra até o próximo nível, TechCoins, missão atual e status do GPS.
+- Atalhos para inventário completo, loja, missões, ampliação do mapa e ajustes. H alterna o modo imersivo, com botão de restauração; controles móveis e saída permanecem acessíveis.
+- Notificações de XP/TechCoins e compra (variação observada de progresso/saldo); conquistas e níveis mantêm os avisos anteriores. Sem mudanças no armazenamento do progresso.
+- Qualidade baixa/média/alta salva localmente: resolução do cenário principal e sombras; atividades 3D independentes mantêm qualidade original.
+- Render: lista de arquivos públicos inclui hud.js e navegacao.js. Atualizar frontend e backend. Sem migração Supabase.
+- Testes automatizados de lógica e sintaxe; enquadramento visual e FPS ainda precisam de teste no navegador.

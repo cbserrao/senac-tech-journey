@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const hud=require('./hud'),missions=require('./missoes'),shop=require('./loja');
+for(const [xp,expected] of [[0,0],[250,50],[500,0],[750,50],[1000,0],[1450,50],[1900,0],[3900,50],[5900,100]])assert.equal(hud.progress(xp,missions.evolution(xp)),expected);
+assert.ok(hud.profiles.low.scale<hud.profiles.medium.scale&&hud.profiles.medium.scale<hud.profiles.high.scale);assert.equal(hud.profiles.low.shadow,false);assert.equal(shop.balance({},59),8850);assert.equal(shop.catalog.length,228);const owned=shop.catalog.map(i=>i.id);assert.equal(shop.visibleGroups({owned},'Todos',true).length,228);console.log('OK: HUD, níveis, barra XP, perfis gráficos, saldo e inventário completo');
