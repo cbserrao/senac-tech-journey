@@ -481,3 +481,8 @@ Mapa das regiões reais do cenário, posição do avatar, seleção de destinos 
 - Sala Maker/minigames permanecem com autorização própria do professor; salas vazias reservadas para futuras áreas. Uma aula ativa por turma, sem reserva global de ambiente. Sem alterações de esquema SQL: persistência no JSON existente de cada turma, com campos opcionais compatíveis com dados anteriores. As turmas que iniciarem uma aula orientada passam a exigir crédito de conclusão da aula para novas conquistas da trilha original no servidor; progresso anterior é preservado.
 - Publicação: enviar todos os arquivos do ZIP à raiz do GitHub, inclusive aulas.js, aulas-server.js, server.js, simulador.js, eletricidade.js, navegacao.js, index.html e carregador-canva.js. Atualizar GitHub Pages e Render, que precisam estar na mesma versão; não alterar chaves/variáveis do Supabase.
 - Verificação: `node test-aulas.js`, `node test-persistencia.js`, `node test-maker.js`, testes de HUD/inventário/missões/coop, sintaxe de todos os JS. Teste isolado Chromium da prática elétrica filtrada e da bancada de resistência/continuidade. A navegação completa com o campus 3D e contas reais ainda precisa de teste de aceitação no navegador após a publicação.
+
+## v5.6.0 — Cadastro por área e curso
+- Área TI e quatro cursos existentes, seleção no acesso do professor. Preferência salva no navegador; vínculo da turma persistido no servidor (inclusive Supabase).
+- HUB e API de aulas restringem novas turmas ao curso cadastrado. Para mudar de curso, selecione outro ao criar nova turma. Turmas antigas sem vínculo preservam acesso anterior.
+- Atualize GitHub Pages e Render juntos. Não é necessária alteração SQL.
