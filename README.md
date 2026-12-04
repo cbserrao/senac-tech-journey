@@ -521,3 +521,10 @@ Abra o painel com X (controle esquerdo) ou gatilho. Aponte o controle direito pa
 
 ## V5.7.5 — Menu VR simplificado
 Painel frontal ancorado na direção horizontal da cabeça ao abrir, sem necessidade de mirar no pulso. X/B abre ou fecha; ambos os analógicos navegam verticalmente; gatilho ou A confirma a opção destacada. Laser opcional. Movimento e teletransporte pausados durante o menu, com retorno ao neutro antes de retomar. Atividades existentes ainda abrem em 2D.
+
+## V5.7.6 — Treino de manipulação VR
+
+- No menu VR, selecione **Treino de componentes VR** usando o analógico e A/gatilho.
+- Bancada experimental com processador, RAM e SSD e áreas de encaixe simplificadas. Aproxime o controle ou aponte para a peça; use Grip para segurar e soltar, ou A/gatilho para alternar. Mova e gire o controle para alinhar a peça à região laranja. Verde indica encaixe permitido. Uma tentativa incorreta devolve a peça à bancada.
+- X/B encerra o treino e restaura a navegação. Não atribui XP, notas ou conclusão curricular; não altera o banco. Bancada local temporária, sem sincronização dos objetos entre jogadores. A interação curricular original continua em 2D.
+- Testes Node cobrem regras de encaixe, seleção e regressões existentes. Posicionamento, controles e renderização precisam de validação no emulador e headset.

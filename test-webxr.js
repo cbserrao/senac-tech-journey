@@ -6,7 +6,7 @@ assert.deepEqual(axes({axes:[0,0,.7,-.8]}),{x:.7,z:-.8});
 assert.deepEqual(axes({axes:[-.8,.6]}),{x:-.8,z:.6});
 const fs=require('node:fs');
 for(const file of ['index.html','carregador-canva.js','server.js'])assert.ok(fs.readFileSync(file,'utf8').includes('webxr.js'));
-assert.equal(require('./package.json').version,'5.7.5');
+assert.equal(require('./package.json').version,'5.7.6');
 console.log('OK: eixos WebXR, zona morta, carregadores, rota estática e versão. Sessão XR real não testada.');
 const {clearPath,groundHit,forwardTarget}=require('./webxr');
 assert.equal(clearPath({x:0,z:0},{x:5,z:0},()=>false),true);
@@ -25,17 +25,19 @@ const {speedFor,moveStep}=require('./webxr');
 assert.equal(speedFor('normal'),3.8);assert.equal(speedFor('fast'),5);assert.equal(speedFor('comfort'),2.2);
 let p={x:0,z:0};moveStep(p,0,-1,5,.1,()=>false);assert.ok(Math.abs(p.z+.5)<1e-9);
 p={x:0,z:0};moveStep(p,1,0,5,.12,x=>x>=.2&&x<=.4);assert.ok(p.x<.2);
-assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.7.5'"));
-assert.equal(require('./package-lock.json').version,'5.7.5');
+assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.7.6'"));
+assert.equal(require('./package-lock.json').version,'5.7.6');
 console.log('OK: perfis VR, deslocamento em frames lentos, colisões em subpassos e versões.');
 
 const {menuAction}=require('./webxr');
-assert.equal(menuAction({x:.5,y:.70}),'speed');
-assert.equal(menuAction({x:.5,y:.48}),'interact');
-assert.equal(menuAction({x:.5,y:.22}),'close');
+assert.equal(menuAction({x:.5,y:.75}),'speed');
+assert.equal(menuAction( {x:.5,y:.59}),'interact');
+assert.equal(menuAction({x:.5,y:.27}),'close');
 assert.equal(menuAction({x:.03,y:.70}),null);
 assert.equal(menuAction({x:.95,y:.70}),null);
 assert.equal(menuAction(null),null);
 console.log('OK: zonas de seleção do menu VR revisado.');
 
-const {stepMenu}=require('./webxr');assert.equal(stepMenu('speed',1),'interact');assert.equal(stepMenu('interact',1),'close');assert.equal(stepMenu('close',1),'speed');assert.equal(stepMenu('speed',-1),'close');console.log('OK: navegação circular por analógico.');
+const {stepMenu}=require('./webxr');assert.equal(stepMenu('speed',1),'interact');assert.equal(stepMenu('interact',1),'bench');assert.equal(stepMenu('close',1),'speed');assert.equal(stepMenu('speed',-1),'close');console.log('OK: navegação circular por analógico.');
+
+const {canSnap}=require("./webxr");assert.equal(canSnap(.1,.3),true);assert.equal(canSnap(.2,.3),false);assert.equal(canSnap(.1,2),false);assert.equal(canSnap(NaN,0),false);assert.equal(menuAction({x:.5,y:.43}),"bench");assert.equal(stepMenu("bench",1),"close");console.log("OK: seleção do treino VR e limites de encaixe.");

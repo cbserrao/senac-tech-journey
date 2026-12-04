@@ -1,6 +1,6 @@
 {
   "name": "senac-tech-journey",
-  "version": "5.7.5",
+  "version": "5.7.6",
   "private": true,
   "scripts": {
     "start": "node server.js",
