@@ -490,3 +490,10 @@ Mapa das regiões reais do cenário, posição do avatar, seleção de destinos 
 ## V5.6.0 — pacote para Render
 
 Use o serviço Web existente (não crie outro nem altere a TEACHER_KEY). Envie os arquivos da raiz ao GitHub. Em Settings, mantenha a branch atual, Root Directory vazio se o projeto estiver na raiz, runtime Node, Build Command `npm ci`, Start Command `npm start`, Health Check Path `/health`. Node 22.x está definido em package.json. O Render fornece PORT automaticamente. Em Environment mantenha NODE_ENV=production, TEACHER_KEY original, SUPABASE_URL, SUPABASE_SECRET_KEY (ou SUPABASE_SERVICE_ROLE_KEY legado) e CANVA_ORIGINS existentes. Não habilite armazenamento local efêmero. Não altere o plano existente. O render.yaml é opcional para provisionamento por Blueprint; não é necessário importar para atualizar um serviço existente. Depois do commit use Manual Deploy > Deploy latest commit. Verifique https://senac-tech-journey.onrender.com/health: ok=true, storage=supabase, version=5.6.0. A raiz do mesmo endereço serve o jogo e a API. GitHub Pages e Canva permanecem compatíveis. Nenhuma migração SQL adicional. Testes locais: npm test; não substituem a validação online.
+
+## V5.6.1 — Avatar pessoal entre turmas
+- Alunos novos começam com o avatar básico, sem acessórios. O navegador não é fonte de identidade ou aparência no multiplayer.
+- A aparência salva no editor é vinculada a um identificador HMAC do nome normalizado e da credencial pessoal. Use o mesmo nome e credencial em todas as turmas e dispositivos. XP, inventário, pets e skins premium permanecem específicos da turma.
+- Perfis são armazenados em avatares.json no modo local ou no campo profiles da linha __meta__ da tabela stj_rooms no Supabase. Nenhuma migração SQL é necessária. Preserve TEACHER_KEY. Perfis permanecem após excluir turmas; faça backup da linha de metadados.
+- Para alunos antigos, entre primeiro na turma anterior com a credencial para migrar o avatar salvo. Em caso de identidade antiga sem credencial recuperável, informe a credencial ao entrar.
+- Atualize frontend e servidor juntos; clientes antigos não utilizam a nova rota avatar-save.
