@@ -1,3 +1,7 @@
+# V5.7.7 — Troca de curso e aula na mesma turma
+
+No HUB do professor, encerre a aula atual e selecione qualquer curso da área cadastrada. O curso original permanece como referência; a aula ativa determina as práticas liberadas. O histórico é mantido. Nenhuma migração SQL necessária.
+
 # v5.5.2 — Skins premium
 
 32 skins cosplay em voxel (228 itens totais), com preço entre 160 e 320 TC. Nova categoria Skins, pesquisa por personagem ou franquia, prévia giratória e equipar/remover via inventário. O avatar base é preservado; a skin ativa fica no wallet validado pelo servidor, com salvamento local ou no Supabase existente e sincronização multiplayer. Mantidos 150 TC por prática e todos os preços/IDs anteriores. Modelos são aproximações geométricas não oficiais, sem habilidades extras, imagens licenciadas ou armas. Verificar autorização dos titulares antes de publicação/distribuição pública de conteúdo baseado em franquias. Atualizar GitHub e Render; sem migração SQL.
