@@ -117,25 +117,41 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(let a=0;a<8;a++){const ang=a*Math.PI/4;const win=box(1.45,1.65,.10,x+3.18*Math.sin(ang),2.25,z+3.18*Math.cos(ang),0x243f5a,group);win.rotation.y=ang;const frame=box(.065,1.65,.13,win.position.x,2.25,win.position.z,white,group);frame.rotation.y=ang;}
   }
 
+  function checkpoint(){return {objects:scene.children.length,walls:walls.length,lights:localLights.length};}
+  function relocate(c,sx,sz,tx,tz){
+    const matrix=new T.Matrix4().set(sx,0,0,tx,0,1,0,0,0,0,sz,tz,0,0,0,1);
+    for(const o of scene.children.slice(c.objects)){if(o.isLight)continue;o.updateMatrix();o.matrix.premultiply(matrix);o.matrix.decompose(o.position,o.quaternion,o.scale);}
+    for(const b of walls.slice(c.walls)){b.x=b.x*sx+tx;b.z=b.z*sz+tz;b.w*=sx;b.d*=sz;}
+    for(const {l} of localLights.slice(c.lights)){l.position.x=l.position.x*sx+tx;l.position.z=l.position.z*sz+tz;}
+  }
+  function wallDoor(x1,x2,z,center,gap=3.2,h=4.9){for(const [a,b] of [[x1,center-gap/2],[center+gap/2,x2]])if(b>a)solid(b-a,h,.24,(a+b)/2,h/2,z,white);box(gap,h-3.3,.24,center,3.3+(h-3.3)/2,z,white);}
+  function archCover(parent,x1,x2,z1,z2,y=5.15,rise=2.4){
+    const n=24,cx=(x1+x2)/2,rx=(x2-x1)/2,cz=(z1+z2)/2,d=z2-z1;
+    for(let i=0;i<n;i++){const a=i*Math.PI/n,b=(i+1)*Math.PI/n;const u=new T.Vector3(cx+rx*Math.cos(a),y+rise*Math.sin(a),cz),v=new T.Vector3(cx+rx*Math.cos(b),y+rise*Math.sin(b),cz);const mid=u.clone().add(v).multiplyScalar(.5);const panel=box(u.distanceTo(v)+.055,.16,d,mid.x,mid.y,cz,0x315b81,parent);panel.rotation.z=Math.atan2(v.y-u.y,v.x-u.x);for(const z of [z1+.08,z2-.08]){const rib=box(u.distanceTo(v)+.06,.24,.28,mid.x,mid.y+.10,z,facadeOrange,parent);rib.rotation.z=panel.rotation.z;}}
+    for(const x of [x1,x2])box(.25,.32,d,x,y-.05,cz,facadeOrange,parent);
+    // Closed end walls fill the curved profile; no gaps between bays.
+    for(let i=0;i<24;i++){const x=x1+(i+.5)*(x2-x1)/24;const h=rise*Math.sqrt(Math.max(0,1-((x-cx)/rx)**2));for(const z of [z1,z2])box((x2-x1)/24+.025,h+.1,.13,x,y+h/2,z,0x315b81,parent);}
+  }
   // Avenida, canteiro central, calçada e recuo para o estacionamento.
-  textureFloor(box(110,.22,112,0,-.15,5,0x70985a),"grass",110,112);
-  textureFloor(box(110,.14,11,0,-.02,44,0x50565c),"asphalt",110,11);
-  box(110,.08,2.0,0,.02,38.8,0xbab9b5);
-  box(110,.10,.85,0,.055,44,0x6c9350);
+  textureFloor(box(150,.22,125,0,-.15,0,0x70985a),"grass",150,125);
+  textureFloor(box(150,.14,11,0,-.02,44,0x50565c),"asphalt",150,11);
+  box(150,.08,2.0,0,.02,38.8,0xbab9b5);
+  box(150,.10,.85,0,.055,44,0x6c9350);
   for(const z of [41.2,46.8])for(let x=-50;x<50;x+=5)box(2.2,.02,.10,x,.061,z,0xf3ecd0);
-  for(const z of [43.48,44.52])box(110,.045,.12,0,.073,z,0xd0cec4);
+  for(const z of [43.48,44.52])box(150,.045,.12,0,.073,z,0xd0cec4);
 
   // Grade azul com pilares claros; acesso de pedestres e acesso de veículos separados.
-  for(let x=-35;x<31;x+=2.4){if((x>-24.5&&x<-17)||(x>-4&&x<3))continue;
-    const span=Math.min(2.4,31-x);
+  for(let x=-50;x<47;x+=2.4){if((x>-24.5&&x<-17)||(x>-4&&x<3))continue;
+    const span=Math.min(2.4,47-x);
     box(.24,1.7,.24,x,.85,37.7,white);box(.30,.10,.30,x,1.75,37.7,0xbcc6cd);
     for(const y of [.24,1.32])box(Math.max(.05,span-.26),.085,.10,x+span/2,y,37.7,facadeBlue);
     for(let k=1;k*.19<span-.12;k++)box(.055,1.45,.075,x+k*.19,.81,37.7,facadeBlue);
     addCollider(x+span/2,37.7,span,.16);
   }
   // Cerca deslocada para x=31: faixa livre de 7,5 unidades junto aos laboratórios.
-  for(let z=-18;z<37.7;z+=2.4){const span=Math.min(2.4,37.7-z);box(.24,1.7,.24,31,.85,z,white);for(const y of [.24,1.32])box(.10,.085,span,31,y,z+span/2,facadeBlue);for(let k=1;k*.19<span-.12;k++)box(.075,1.45,.055,31,.81,z+k*.19,facadeBlue);addCollider(31,z+span/2,.16,span);}
-  box(.24,1.7,.24,31,.85,37.7,white);
+  for(let z=-18;z<37.7;z+=2.4){const span=Math.min(2.4,37.7-z);box(.24,1.7,.24,47,.85,z,white);for(const y of [.24,1.32])box(.10,.085,span,47,y,z+span/2,facadeBlue);for(let k=1;k*.19<span-.12;k++)box(.075,1.45,.055,47,.81,z+k*.19,facadeBlue);addCollider(47,z+span/2,.16,span);}
+  box(.24,1.7,.24,47,.85,37.7,white);
+  for(let z=-18;z<37.7;z+=2.4){const span=Math.min(2.4,37.7-z);box(.24,1.7,.24,-50,.85,z,white);for(const y of [.24,1.32])box(.10,.085,span,-50,y,z+span/2,facadeBlue);for(let k=1;k*.19<span-.12;k++)box(.075,1.45,.055,-50,.81,z+k*.19,facadeBlue);addCollider(-50,z+span/2,.16,span);}
   // Entrada principal: pórtico azul, faixa laranja e passeio até a portaria existente.
   textureFloor(tile(4.6,12,0,32.5,0xdedcd4),"pavers",4.6,12);
   for(const side of [-1,1]){solid(.48,4.6,.65,side*2.55,2.3,27.1,facadeBlue);box(.62,.20,.78,side*2.55,.12,27.1,0xc1c5c7);}
@@ -163,7 +179,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const shade=new T.Group();shade.position.set(-28.5,2.88,27.3);parking.add(shade);
   for(const side of [-1,1]){const panel=box(8.1,.09,2.8,0,.22,side*1.34,0xe5e7e8,shade);panel.rotation.x=side*.16;}
   const parkingSign=sign('ESTACIONAMENTO',-22,2.4,36.8,5.6,.65);parkingSign.userData.exteriorOnly=true;
-  [[-7,22,0],[27,22,1],[-9,15,1],[27,15,0],[-10,8,0],[27,8,1],[27,18,0],[27,30,1],[-10,32,0]].forEach(v=>tree(v[0],v[1],v[2]));
+  [[-7,22,0],[27,22,1],[-12,19,1],[27,15,0],[-45,19,0],[44,18,1],[27,18,0],[27,30,1],[-10,32,0]].forEach(v=>tree(v[0],v[1],v[2]));
   [[-4,24],[4,24],[-12,25],[18,22],[9,35],[23,35]].forEach(v=>shrub(v[0],v[1],.95));
 
   // Guarita/portaria
@@ -178,10 +194,10 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   marbleDesk(1.35,.95,.7,-5.65,.5,23.2); deskMonitor(-5.65,.5,23.35);
 
   // Fechamento do acesso lateral entre a fachada de TI e a guarita.
-  solid(7.0,3.2,.26,-11.65,1.6,23.1,white);
+  
   // Corredor protegido: somente o portão central permite chegar à recepção pela frente.
-  solid(.24,3.2,13.2,-2.35,1.6,14.6,white);
-  solid(.24,3.2,13.2,2.35,1.6,14.6,white);
+  solid(.24,3.2,5.2,-2.35,1.6,18.6,white);
+  solid(.24,3.2,5.2,2.35,1.6,18.6,white);
   solid(1.15,3.2,.24,-1.78,1.6,21.2,white);
   solid(1.15,3.2,.24,1.78,1.6,21.2,white);
   // Portão/cancela
@@ -189,6 +205,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   box(2.6,.18,.26,0,2.56,21.2,blue);
 
   // Recepção ampliada
+  const recStart=checkpoint();
   const recW=18, recD=16, recH=5.5;
   tile(recW+1,recD+1,0,0,0xded9cf);
   for(let x=-8;x<8.5;x++) for(let z=-7.5;z<8;z++) box(.98,.018,.98,x,.074,z, (Math.round(x+z)%2) ? 0xe6e4db : 0xd6d7d2);
@@ -241,14 +258,15 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   // bebedouro mais detalhado
   box(.58,1.18,.48,-8.0,.6,3.35,0xe4e8ea); box(.4,.3,.4,-8.0,1.38,3.35,0x73b5d2); box(.24,.12,.03,-8.0,.86,3.57,dark); box(.18,.05,.14,-8.0,1.58,3.35,0xf4f8fb); box(.3,.07,.3,-8.0,.04,3.35,0xc4cad0); addCollider(-8.0,3.35,.6,.5);
 
+  relocate(recStart,1,2,0,0);
+  doorFrames.forEach(d=>d.z*=2);
   // Corredor da recepção para a cantina e sala de TI, agora no lado esquerdo do atendimento.
-  tile(10.4,4.6,-14,0); for(const z of [-2.3,2.3]) solid(10.4,4.5,.18,-14,2.25,z,white);
-  // Fecha as frestas laterais na junção do corredor com o pátio, sem bloquear a circulação interna.
-  for(const z of [-2.55,2.55])solid(.24,4.5,.62,-19,2.25,z,white);
+  tile(16,4,-17,0); lamp(-17,4.3,0,'corridor');
   // Pátio central e dois caminhos contornando a cantina.
+  const patioStart=checkpoint();
   tile(15,14,-26.5,0,0xded9cf);
   for(let x=-33.5;x<-19;x++) for(let z=-6.5;z<7;z++) box(.97,.018,.97,x,.074,z,(Math.floor(x+z)%2)?0xe5e2d9:0xd9d8cf);
-  solid(11,4.5,.2,-28.5,2.25,-7,white); solid(1,4.5,.2,-19.5,2.25,-7,white);
+  solid(15,4.5,.2,-26.5,2.25,-7,white);solid(15,4.5,.2,-26.5,2.25,7,white);
   // Parede compartilhada com TI construída uma única vez abaixo.
   for(const z of [-4.9,4.9]) solid(.2,4.5,4.2,-19,2.25,z,white);
   solid(.2,4.5,14,-34,2.25,0,white);
@@ -259,7 +277,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   solid(.75,1.15,5.6,-23.5,.58,0,0xe8dcc6); box(.91,.12,5.8,-23.5,1.2,0,white);
   for(const z of [-1.8,-.9,0,.9,1.8]) {box(.36,.15,.42,-23.5,1.32,z,0xc68a42); box(.32,.14,.35,-23.5,1.46,z,0xe8bb73);}
   box(.08,.65,2.2,-23.05,1.58,0,0x8ac6dc).material=new T.MeshPhongMaterial({color:0xaedced,transparent:true,opacity:.35});
-  box(5.4,.2,6.4,-26,3.7,0,blue); const cs=sign('CANTINA',-23.35,4.45,0,5.2,.78); cs.rotation.y=Math.PI/2; cs.userData.alwaysVisible=true;
+   const cs=sign('CANTINA',-23.35,4.45,0,5.2,.78); cs.rotation.y=Math.PI/2; cs.userData.alwaysVisible=true;
   // Objetos de cozinha da cantina.
   box(.95,1.85,.85,-27.2,.93,-1.9,0x9aa5ab); box(.75,.28,.72,-27.2,1.88,-1.9,0xd9e1e5);
   box(1.15,.9,.72,-26.7,.45,1.95,0xb98155); box(1.15,.12,.72,-26.7,.96,1.95,0x505860); box(.38,.07,.38,-26.96,1.03,1.86,0x212a33); box(.38,.07,.38,-26.44,1.03,2.05,0x212a33);
@@ -296,8 +314,10 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const z of [-.7,0,.7]){box(.43,.025,.54,-23.4,1.27,z,0xe1e5e7);box(.26,.12,.3,-23.4,1.35,z,0xc68a42);}
 
   // Duas mesas redondas no pátio, com circulação nos lados.
-  for(const z of [-4.8,4.8]){const m=new T.Mesh(new T.CylinderGeometry(.75,.75,.12,12),new T.MeshLambertMaterial({color:0xc5a67d}));m.position.set(-30.4,.87,z);scene.add(m);box(.18,.8,.18,-30.4,.4,z,gray);addCollider(-30.4,z,1.5,1.5);chair(-31.8,z); box(.16,.28,.16,-30.2,1.08,z-.1,0xd9e1e5); box(.18,.02,.18,-30.2,1.22,z-.1,0xc53f3b); box(.32,.08,.28,-30.58,1.0,z+.15,0xe8bb73); box(.26,.12,.22,-30.58,1.08,z+.15,0x7d4c28); box(.32,.05,.28,-30.58,1.15,z+.15,0xe8bb73);}
+  for(const z of [-4.8,4.8]){const m=new T.Mesh(new T.CylinderGeometry(.75,.75,.12,12),new T.MeshLambertMaterial({color:0xc5a67d}));m.position.set(-30.4,.87,z);scene.add(m);box(.18,.8,.18,-30.4,.4,z,gray);addCollider(-30.4,z,1.5,1.5);chair(-31.1,z); box(.16,.28,.16,-30.2,1.08,z-.1,0xd9e1e5); box(.18,.02,.18,-30.2,1.22,z-.1,0xc53f3b); box(.32,.08,.28,-30.58,1.0,z+.15,0xe8bb73); box(.26,.12,.22,-30.58,1.08,z+.15,0x7d4c28); box(.32,.05,.28,-30.58,1.15,z+.15,0xe8bb73);}
+  relocate(patioStart,1.6,12/7,5.4,0);
   // Sala de TI ampliada com 10 bancadas.
+  const tiStart=checkpoint();
   tile(20,16,-25,15,0xded9cf);
   for(let x=-34.4;x<-15.3;x++) for(let z=7.6;z<22.7;z++) box(.97,.018,.97,x,.074,z,(Math.floor(x+z)%2)?0xe5e2d9:0xd9d8cf);
   solid(.22,4.9,16,-34.9,2.45,15,white); solid(.22,4.9,16,-15.1,2.45,15,white);
@@ -368,17 +388,14 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(let j=0;j<3;j++)box(.055,.05,.035,x-.78-j*.08,1.7,z+.355,0x748592);
     box(.6,.08,.13,x+.2,.89,z-.43,0x4a5865);
   }
-  // Luminárias físicas e luz localizada por ambiente (sem sombras caras).
   for(const x of [-31,-25,-19])for(const z of [10,19])lamp(x,4.35,z,'ti');
-  for(const x of [-5,5])for(const z of [-4,4])lamp(x,4.7,z,'reception');
-  for(const x of [-11,-16,-18])lamp(x,4.05,0,'corridor');
-  for(const x of [-21,-32])for(const z of [-4.8,4.8])lamp(x,4.05,z,'patio',true);
-  for(const z of [-1.8,1.8])lamp(-26,3.45,z,'patio',true);
+  relocate(tiStart,.8,.625,3,-2.375);
+  const tiFrame=doorFrames[doorFrames.length-1];tiFrame.x=-17;tiFrame.z=1.975;tiFrame.baseX*=.8;tiFrame.openDist*=.8;tiFrame.blockHalf*=.8;
+  for(const x of [-5,5])for(const z of [-8,8])lamp(x,4.7,z,'reception');
+  for(const x of [-29,-45])for(const z of [-8,8])lamp(x,4.05,z,'patio',true);
   for(const z of [10,18,25])lamp(0,3.95,z,'outside');
-
-  tile(4,9,-12.8,-8.5,0xe0ddcf);
-
   // Laboratório de redes: acesso pelo caminho leste da cantina.
+  const netStart=checkpoint();
   tile(15,10,-26.5,-12,0xd9e2e8);
   for(let x=-33.5;x<-19;x++)for(let z=-16.5;z<-7;z++)box(.97,.018,.97,x,.074,z,(Math.floor(x+z)%2)?0xdce6eb:0xc6d3de);
   solid(.2,4.5,10,-34,2.25,-12,white);solid(.2,4.5,10,-19,2.25,-12,white);solid(15,4.5,.2,-26.5,2.25,-17,white);
@@ -409,37 +426,26 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(let j=0;j<3;j++)netCable(Array.from({length:15},(_,k)=>[-31.4+Math.cos(k/14*Math.PI*2)*(.28+j*.06),1.15,-9.5+Math.sin(k/14*Math.PI*2)*(.18+j*.04)]),0x237bd1);
   for(const x of [-31,-25,-21])lamp(x,4.1,-12,'net');
   for(const x of [-32,-29,-26,-23])box(2.8,.13,.12,x,3.25,-16.82,0x8396a5);
+  // Close the network room except for the entrance facing the corridor.
+  wallDoor(-34,-19,-7,-21.5,3);
+  relocate(netStart,16/15,1,11.2666666667,5);
   const marks = {
     doorman:{x:-3.0,z:23.3},
-    deskLeft:{x:-5.2,z:-3.25},
-    deskRight:{x:5.2,z:-3.25},
+    deskLeft:{x:-5.2,z:-6.5},
+    deskRight:{x:5.2,z:-6.5},
     lobby:{x:0,z:0},
     corridorEntry:{x:-9.6,z:0},
-    patio:{x:-22.2,z:0},
-    tiDoor:{x:-25,z:6.96},
-    tiSeat:{x:-23.62,z:16.62}, netDoor:{x:-21.5,z:-7}, netDesk:{x:-26,z:-12}
+    patio:{x:-30.12,z:0},
+    tiDoor:{x:-17,z:1.975},
+    tiSeat:{x:-15.896,z:8.0125}, netDoor:{x:-11.6667,z:-2}, netDesk:{x:-16.4667,z:-7}
   };
 
-  for(const x of [-20,-12,12,20]) for(const z of [-11,-3,9,17]){ if(x<0||z<0||z===9||(x===12&&z===17)) continue; pavilion(x,z); }
-
   const roof=new T.Group();roof.userData.exteriorOnly=true;scene.add(roof);
-  // Volumes repetidos sobre os ambientes já existentes. Não alteram as colisões internas.
-  for(const x of [-31.8,-25,-18.2])for(const z of [11,19])domeModule(roof,x,z,5.03,3.45,4.05,2.12);
-  for(const x of [-31,-24])domeModule(roof,x,-12,4.9,3.5,4.6,2.0);
-  for(const x of [-4.5,4.5])for(const z of [-4,4])domeModule(roof,x,z,5.8,4.55,4.05,2.45);
-  // Faixa contínua e caixilhos na fachada frontal do laboratório de TI.
-  box(20.25,.52,.35,-25,4.95,23.28,facadeOrange,exterior);
-  box(20.05,.28,.20,-25,.28,23.26,facadeBlue,exterior);
-  for(const x of [-32.7,-29.6,-26.5,-23.4,-20.3,-17.2]){
-    box(1.75,1.85,.13,x,2.8,23.26,0xc8d0d1,exterior);
-    box(1.54,1.62,.09,x,2.8,23.35,0x264863,exterior);
-    for(const dx of [-.28,.28])box(.065,1.66,.11,x+dx,2.8,23.42,white,exterior);
-    box(1.6,.07,.11,x,2.8,23.42,white,exterior);
-  }
-  // Ala direita com faixa laranja sobre as janelas e jardim junto à grade.
-  box(14.8,.43,.32,16,4.25,20.2,facadeOrange,exterior);
-  for(const x of [17,19,21])shrub(x,23.2,.75);
-
+  for(const [a,b] of [[-49,-41],[-41,-33],[-33,-25],[-25,-17],[-17,-9],[9,19],[19,33],[33,43]])archCover(roof,a,b,-12,12,5.15,2.2);
+  archCover(roof,-9,9,-16,16,5.85,2.8);
+  for(const [a,b] of [[-49,-9],[9,43]])for(const z of [-12,12])box(b-a,.95,.24,(a+b)/2,4.675,z,white,exterior);
+  // Blue/orange façade trim at the continuous perimeter.
+  for(const [a,b] of [[-49,-9],[9,43]])for(const z of [-12,12]){box(b-a,.28,.28,(a+b)/2,5.05,z,facadeOrange,exterior);box(b-a,.22,.24,(a+b)/2,.17,z,facadeBlue,exterior);for(let x=a+2;x<b-1;x+=4){box(2.45,1.5,.09,x,2.65,z+Math.sign(z)*.14,0x254863,exterior);for(const dx of [-1.2,0,1.2])box(.065,1.55,.12,x+dx,2.65,z+Math.sign(z)*.2,white,exterior);}}
   // Sesclin: volume ornamental atrás do Senac, fora dos limites jogáveis.
   const clinic=new T.Group();clinic.userData.exteriorOnly=true;scene.add(clinic);
   const cb=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c,clinic);
@@ -469,14 +475,11 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const y of [.55,1.48])cb(30,.06,.08,cx,y,cz+8,deep);
   for(let x=cx-13;x<cx+14;x+=1.6){cb(1,.45,.65,x,.25,cz+7.3,0x4a8550);cb(.7,.34,.55,x,.58,cz+7.3,0x6fa567);}
   cb(2.5,2.7,2.4,cx+14,1.35,cz+6,cyan);cb(2.7,.18,2.6,cx+14,2.79,cz+6,deep);cb(1.4,.8,.09,cx+14,1.85,cz+7.23,0x29495b);
-  // Rotate facade toward the side street (+X); preserve the clinic behind the school.
-  clinic.rotation.y=Math.PI/2;clinic.position.set(20-cz,0,-35+cx);
-  const clinicCollider=(x,z,w,d)=>addCollider(20+z-cz,-35-(x-cx),d,w);
-  clinicCollider(cx,cz-1,27,11);clinicCollider(cx+7,cz+4,11,5.5);clinicCollider(cx,cz+8,31,.25);
-
+  clinic.position.set(7,0,-5);clinic.scale.set(1.9,.8,1.1);
+  // Prédio ornamental, atrás do campus, sem entrada jogável.
   // Rua lateral direita: passa pelo Senac e pela fachada do SesClin.
   const clinicRoad=new T.Group();clinicRoad.userData.exteriorOnly=true;scene.add(clinicRoad);
-  const rb=(w,h,d,x,y,z,c)=>{const m=box(w,h,d,x+6,y,z,c,clinicRoad);m.castShadow=false;return m;};
+  const rb=(w,h,d,x,y,z,c)=>{const m=box(w,h,d,x+22,y,z,c,clinicRoad);m.castShadow=false;return m;};
   rb(8,.14,94,31,-.015,-8,0x50565c);
   for(const x of [26,36]){rb(1.8,.10,94,x,.025,-8,0xbfc2bc);rb(.16,.12,94,x+(x<31?.85:-.85),.04,-8,0xd7d8d0);}
   for(let z=-52;z<37;z+=4.8)rb(.10,.025,2.3,31,.068,z,0xf3e3a6);
@@ -502,8 +505,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(let i=0;i<8;i++){ub(.65,.025,2.1,-68.5+i, .09,38.4,0xf1efe2);ub(.65,.025,2.1,-68.5+i,.09,50,0xf1efe2);}
   for(const [x,z] of [[-59,38],[-71,50]]){ub(.13,4.8,.13,x,2.4,z,0x555f65);ub(.37,1.05,.35,x,4.5,z,0x26323a);for(let i=0;i<3;i++)ub(.22,.22,.04,x,4.82-i*.30,z+.19,[0xd94637,0xe0aa29,0x4ba65a][i]);}
   // Vizinhos do Senac: edifício claro e farmácia na esquina.
-  const neighbor=lot(-43,34,0);storefront(neighbor,0,13,4.6,10,0xc1d8db,0x85b7c8,'');
-  const pharmacy=lot(-55,34,0);storefront(pharmacy,0,10,4.8,11,0xe9e5d8,0x174c91,'Pague Menos');ub(.9,4.65,.18,4.35,2.32,.16,0xe98b36,pharmacy);ub(.30,.85,.12,-3.9,3.5,.23,0xe9ebed,pharmacy);ub(.85,.30,.12,-3.9,3.5,.24,0xe9ebed,pharmacy);
+  const neighbor=lot(-57,34,0);storefront(neighbor,0,13,4.6,10,0xc1d8db,0x85b7c8,'');
+  const pharmacy=lot(-70,34,0);storefront(pharmacy,0,10,4.8,11,0xe9e5d8,0x174c91,'Pague Menos');ub(.9,4.65,.18,4.35,2.32,.16,0xe98b36,pharmacy);ub(.30,.85,.12,-3.9,3.5,.23,0xe9ebed,pharmacy);ub(.85,.30,.12,-3.9,3.5,.24,0xe9ebed,pharmacy);
   // Quatro referências do outro lado da avenida: sequência artística em escala reduzida.
   const construction=lot(21,55,Math.PI);ub(16,.12,12,0,.06,-6,0x829365,construction);ub(16,1.55,.28,0,.78,.1,0x8e8a7a,construction);ub(13,.38,8,0,2.8,-6,0x858786,construction);for(let i=0;i<7;i++)for(const z of [-2.5,-8.5])ub(.30,4.8,.30,-5.7+i*1.9,2.4,z,0xa4a5a0,construction);
   const sushi=lot(5,55,Math.PI);storefront(sushi,0,12,4.7,10,0xe5e0d6,0x2d3035,'');ub(5,1.65,.24,0,3.65,.23,0xb84440,sushi);labelUrban(sushi,'Sushi.Com',0,3.65,.37,4.8,1.3,'#b84440');for(let i=0;i<5;i++)ub(11.5,.07,.08,0,4.35-i*.12,.15,0x8b8e8d,sushi);
@@ -528,23 +531,21 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const corridorTile=(w,d,x,z)=>textureFloor(tile(w,d,x,z,0xded9cf),'pavers',w,d);
   const makerLeft=9,makerRight=23.5,makerCenter=16.25,back=-14.5,front=-1.8;
   const w=makerRight-makerLeft,depth=front-back,mid=(back+front)/2,gap=3.4;
-  corridorTile(w,3.6,makerCenter,0);
-  solid((w-3.4)/2,4.2,.24,9+(w-3.4)/4,2.1,1.8,white); solid((w-3.4)/2,4.2,.24,23.5-(w-3.4)/4,2.1,1.8,white); box(3.4,.8,.24,makerCenter,3.8,1.8,white);
-  solid(.24,4.2,3.6,makerRight,2.1,0,white);
-  const hallRoof=box(w+.24,.22,3.84,makerCenter,4.32,0,blue);hallRoof.userData.exteriorOnly=true;
-  for(const x of [11,15,19,22])lamp(x,3.95,0,'makerCorridor');
+  corridorTile(34,4,26,0);solid(.24,4.9,4,43,2.45,0,white);
+  for(const x of [13,23,33,40])lamp(x,4.2,0,'makerCorridor');
+  const makerStart=checkpoint();
   corridorTile(w,depth,makerCenter,mid);
   solid(w,4.2,.24,makerCenter,2.1,back,white);
   solid(.24,4.2,depth,makerRight,2.1,mid,white);
   // A parede da recepção já fecha x=9 entre z=-8 e -1.8.
-  solid(.24,4.2,6.5,makerLeft,2.1,-11.25,white);
+  solid(.24,4.2,depth,makerLeft,2.1,mid,white);
   const flank=(w-gap)/2;
   solid(flank,4.2,.24,makerLeft+flank/2,2.1,front,white);
   solid(flank,4.2,.24,makerRight-flank/2,2.1,front,white);
   box(gap,.8,.24,makerCenter,3.8,front,white);
   box(gap+.15,.15,.3,makerCenter,3.34,front,orange);
   const label=sign('SALA MAKER',makerCenter,3.75,front+.16,4.2,.42);label.material.side=T.DoubleSide;label.userData.makerSign=true;
-  const cover=box(w+.12,.22,depth+.12,makerCenter,4.32,mid,blue);cover.userData.exteriorOnly=true;
+
   for(const x of [12.5,20])for(const z of [-5,-10.6])lamp(x,3.95,z,'maker');
   const makerDoor=glass(gap-.12,3.25,.12,makerCenter,1.65,front);
   marks.makerDoor={x:makerCenter,z:-.65};marks.makerEntry={x:makerCenter,z:.1};marks.makerPCs=[];
@@ -567,16 +568,25 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const [x,c] of [[10.7,0x36aaff],[12,0xffb54a],[15.5,0x43c678],[16.9,0xff6f61],[20.4,0x36aaff],[21.6,0xf4d35e]]){box(.38,.38,.38,x,2.42,-13.9,c);box(.38,.38,.38,x,2.97,-13.9,c);}
   sign('PROTÓTIPOS',11.7,3.45,-14.08,2.4,.28);sign('ROBÓTICA',16.25,3.45,-14.08,2.1,.28);sign('ELETRÔNICA',20.8,3.45,-14.08,2.4,.28);
 
-  // Passeio externo de serviço, entre a ala e o jardim lateral.
-  corridorTile(2,27,25,-.95);
+  const mx=14/14.5,mz=10/12.7,mtx=19-9*mx,mtz=-12+14.5*mz;
+  relocate(makerStart,mx,mz,mtx,mtz);
+  for(const point of marks.makerPCs){point.x=point.x*mx+mtx;point.z=point.z*mz+mtz;}
+  marks.makerDoor={x:26,z:-.8};marks.makerEntry={x:26,z:0};
+  // Additional rooms, matching the six-room wing in the supplied plan.
+  function extraRoom(x1,x2,side,name,zone,furnished=false){const z1=side<0?-12:2,z2=side<0?-2:12,zc=(z1+z2)/2,xc=(x1+x2)/2,door=side<0?z2:z1;
+    corridorTile(x2-x1,10,xc,zc);solid(.24,4.9,10,x1,2.45,zc,white);solid(.24,4.9,10,x2,2.45,zc,white);solid(x2-x1,4.9,.24,xc,2.45,side<0?z1:z2,white);wallDoor(x1,x2,door,xc,3.2);const plate=sign(name,xc,3.8,door-side*.15,Math.min(x2-x1-1,5.6),.5);plate.rotation.y=side>0?Math.PI:0;plate.material.side=T.DoubleSide;plate.userData.alwaysVisible=false;lamp(xc,4.2,zc,zone);
+    if(furnished)for(const dx of [-2,2])for(const dz of [-2,2]){solid(2.7,.14,1.05,xc+dx,.85,zc+dz,0x8f643e);deskMonitor(xc+dx,.95,zc+dz);chair(xc+dx,zc+dz+1.05);}}
+  extraRoom(9,19,-1,'SALA VAZIA','emptyNorth1');extraRoom(33,43,-1,'SALA VAZIA','emptyNorth2');extraRoom(9,19,1,'SALA VAZIA','emptySouth');extraRoom(33,43,1,'SALA MAKER 02','maker2',true);
   // Laboratório de eletricidade em frente à Maker, acessível pelo corredor.
+  const electricStart=checkpoint();
   corridorTile(14.5,10.8,16.25,7.2);
   solid(.24,4.2,10.8,23.5,2.1,7.2,white);
-  solid(.24,4.2,4.8,9,2.1,10.2,white);
+  solid(.24,4.2,10.8,9,2.1,7.2,white);
+  wallDoor(9,23.5,1.8,16.25,3.4,4.2);
   solid(14.5,4.2,.24,16.25,2.1,12.6,white);
-  const er=box(14.74,.22,11.04,16.25,4.32,7.2,blue);er.userData.exteriorOnly=true;
+
   const es=sign('SALA DE CORRENTE ELÉTRICA',16.25,3.72,1.76,4.9,.42);es.material.side=T.DoubleSide;es.userData.electricSign=true;
-  const esInside=sign('PRÁTICAS COM MULTÍMETRO',16.25,3.05,3.1,3.8,.32);esInside.material.side=T.DoubleSide;esInside.userData.electricSign=true;
+  
   // Bancadas perimetrais: centro livre, acesso pelo corredor preservado.
   const electricStations=[];
   function electricBench(x,z,angle,type){
@@ -605,8 +615,15 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   for(const x of [11.2,14.6,18,21.4]){box(2.7,.12,.45,x,2.55,12.25,0x8d6748);for(let j=0;j<4;j++)box(.40,.36,.34,x-.85+j*.55,2.8,12.23,[0x50758e,0xe3a53c,0x435465,0x63a98b][j]);}
   marks.electricDesk={x:16.25,z:5};marks.electricDesks=electricStations;
   const elSign=sign('ELETRICIDADE · ELETRÔNICA',16.25,3.45,12.43,4.8,.42);elSign.rotation.y=Math.PI;elSign.userData.electricSign=true;
-  const corridorRoofs = scene.children.filter(o=>o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===4.7);
-
+  const ex=14/14.5,ez=10/10.8,etx=19-9*ex,etz=2-1.8*ez;
+  relocate(electricStart,ex,ez,etx,etz);
+  for(const point of [marks.electricDesk,...marks.electricDesks]){point.x=point.x*ex+etx;point.z=point.z*ez+etz;}
+  // Dois banheiros na extremidade esquerda, portas para a área da cantina.
+  for(const side of [-1,1]){const z=side*9;solid(.24,4.2,6,-45.5,2.1,z,white);wallDoor(-49,-45.5,side*6,-47.25,1.8,4.2);const plate=sign('BANHEIRO',-47.25,3.7,side*5.84,3.25,.5);plate.material.side=T.DoubleSide;for(const x of [-47.8,-46.5]){box(.65,.42,.85,x,.45,z,0xf1f3f5);box(.72,.12,.82,x,.72,z,0xe9eced);box(.65,.8,.24,x,.67,z+side*.5,0xf1f3f5);}lamp(-47.25,3.95,z,'patio');}
+  // Balcões em L e bancos vermelhos da recepção.
+  for(const side of [-1,1]){marbleDesk(1.05,1.08,4.4,side*3.4,.56,-8.1);const seat=box(1.0,.42,3.4,side*6.6,.58,7.2,0xb52530);seat.rotation.y=side*.50;const back=box(.22,.82,3.4,side*7.0,.95,7.2,0xa71d29);back.rotation.y=side*.50;addCollider(side*6.6,7.2,1.8,3.4);}
+  // Remove old flat corridor roofs; barrel covers are the sole main roof.
+  const corridorRoofs=scene.children.filter(o=>o.isMesh&&o.geometry?.parameters?.width===4.7);corridorRoofs.forEach(o=>{o.userData.exteriorOnly=true;});
   // Tech Store física no jardim frontal, fora dos corredores de aula.
   corridorTile(3,10,10.5,21); corridorTile(12,9,11,30);
   const shopBlue=0x173e61, shopGold=0xf6a52e;
@@ -646,14 +663,16 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   marks.shop={x:11,z:28.5};marks.shopEntry={x:11,z:33.8};
   // Visão por cômodo: geometria visual separada das colisões.
   const regions={
-    reception:{minX:-9.25,maxX:9,minZ:-8.25,maxZ:8.25},
-    corridor:{minX:-19.3,maxX:-9.25,minZ:-2.35,maxZ:2.35},
-    patio:{minX:-34.2,maxX:-19.0,minZ:-7.2,maxZ:7.2},
-    ti:{minX:-35.2,maxX:-14.8,minZ:7.2,maxZ:23.3},
-    net:{minX:-34.2,maxX:-19,minZ:-17.2,maxZ:-7.2},
-    makerCorridor:{minX:9,maxX:23.5,minZ:-1.8,maxZ:1.8},
-    maker:{minX:9,maxX:23.5,minZ:-14.5,maxZ:-1.8},
-    electric:{minX:9,maxX:23.5,minZ:1.8,maxZ:12.6},
+    reception:{minX:-9,maxX:9,minZ:-16,maxZ:16},
+    corridor:{minX:-25,maxX:-9,minZ:-2,maxZ:2},
+    patio:{minX:-49,maxX:-25,minZ:-12,maxZ:12},
+    ti:{minX:-25,maxX:-9,minZ:2,maxZ:12.1},
+    net:{minX:-25,maxX:-9,minZ:-12,maxZ:-2},
+    makerCorridor:{minX:9,maxX:43,minZ:-2,maxZ:2},
+    maker:{minX:19,maxX:33,minZ:-12,maxZ:-2},
+    electric:{minX:19,maxX:33,minZ:2,maxZ:12},
+    emptyNorth1:{minX:9,maxX:19,minZ:-12,maxZ:-2},emptyNorth2:{minX:33,maxX:43,minZ:-12,maxZ:-2},
+    emptySouth:{minX:9,maxX:19,minZ:2,maxZ:12},maker2:{minX:33,maxX:43,minZ:2,maxZ:12},
     shop:{minX:5,maxX:17,minZ:25.5,maxZ:34.5}
   };
   const regionAt=(x,z)=>Object.keys(regions).find(k=>{const r=regions[k];return x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;})||'outside';
@@ -706,7 +725,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
       for(const {person,id} of displayPets)window.STJShop.pet(T,person,id,performance.now(),'idle');
       for(let i=0;i<netLeds.length;i++)netLeds[i].material.color.setHex(Math.sin(performance.now()*.004+i*1.7)>-.5?0x52e898:0x23473a);
       const insideLobby = Math.abs(p.x) < 8.4 && Math.abs(p.z) < 7.2;
-      roof.visible = !running || !insideLobby;
+      roof.visible = !running || regionAt(p.x,p.z)==='outside';
       corridorRoofs.forEach(o => o.visible = !running || Math.abs(p.x)>3.4 || p.z<6 || p.z>26);
       const gateGoal=!!(flags&&flags.greeted);if(running&&gateGoal!==!!gate.soundGoal){gate.soundGoal=gateGoal;flags?.onDoor?.(0,21.2);}
       gate.open = T.MathUtils.lerp(gate.open, flags && flags.greeted ? 1 : 0, 1-Math.exp(-dt*7));

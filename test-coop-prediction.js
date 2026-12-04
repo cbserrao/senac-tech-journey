@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{handle,stages}=require('./coop-server'),{step}=require('./coop-physics');
 let clock=100000;const real=Date.now;Date.now=()=>clock;
 try{
- const students=[0,1].map(i=>({id:String(i),name:'Aluno '+i,role:'Aluno',x:13,z:-10,seen:clock}));const r={makerOpen:true,players:new Map(students.map(p=>[p.id,p]))};
+ const students=[0,1].map(i=>({id:String(i),name:'Aluno '+i,role:'Aluno',x:23,z:-8.5,seen:clock}));const r={makerOpen:true,players:new Map(students.map(p=>[p.id,p]))};
  function call(i,route,b={}){let out;handle({route,r,p:students[i],b,json:(_,code,data)=>{assert.equal(code,200,JSON.stringify(data));out=data;},res:null});return out;}
  call(0,'coop-join');let v=call(1,'coop-join');let q={...v.players[0]},seq=0;
  function drive(i,dir,jump,n=6){clock+=n*1000/60;students.forEach(p=>p.seen=clock);const self=v.players.find(p=>p.id===String(i));const frames=Array.from({length:n},(_,j)=>({seq:self.seq+j+1,dir,jump}));v=call(i,'coop-tick',{stage:v.stage,frames});return frames;}

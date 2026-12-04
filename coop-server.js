@@ -33,7 +33,7 @@ function collect(q,st,a){const j=a.opened||0;if(j>=3)return;const item=st[7].sec
 function clear(r){rooms.delete(r);}
 function handle({route,r,p,b,json,res}){
  const now=Date.now();if(p.role!=='Aluno'||r.makerOpen!==true||now-p.seen>=45000)return json(res,403,{error:'Sala Maker indisponível'});
- if(p.x<9.2||p.x>23.3||p.z<-14.3||p.z>-2)return json(res,403,{error:'Entre na Sala Maker primeiro'});
+ if(p.x<19.15||p.x>32.85||p.z<-11.85||p.z>-2.1)return json(res,403,{error:'Entre na Sala Maker primeiro'});
  let list=rooms.get(r);if(!list)rooms.set(r,list=[]);
  for(let i=list.length-1;i>=0;i--){const a=list[i];if(a.players.some(q=>now-q.last>25000||![...r.players.values()].some(v=>v.id===q.id&&v.role==='Aluno'&&now-v.seen<45000)))list.splice(i,1);}
  let a=list.find(a=>a.players.some(q=>q.id===p.id));

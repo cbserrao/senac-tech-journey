@@ -27,7 +27,7 @@ async function handle({route,r,p,b,persist,code,json,res}){
  if(p.role!=='Aluno'||r.makerOpen!==true||now-p.seen>=45000)return json(res,403,{error:'Sala Maker fechada ou acesso não autorizado'});
  if(route==='maker-leave'){arenas.get(r)?.players.delete(p.id);return json(res,200,{ok:true});}
  if(route!=='maker-play'&&route!=='maker-lobby')return json(res,404,{error:'Rota Maker inválida'});
- if(p.x<9.2||p.x>23.3||p.z<-14.3||p.z>-2)return json(res,403,{error:'Entre na Sala Maker primeiro'});
+ if(p.x<19.15||p.x>32.85||p.z<-11.85||p.z>-2.1)return json(res,403,{error:'Entre na Sala Maker primeiro'});
  const a=get(r,now);let v=a.players.get(p.id);const counts={police:0,terror:0};for(const q of a.players.values())counts[q.team]++;if(route==='maker-lobby')return json(res,200,{name:p.name,team:v?.team||null,counts,remaining:Math.max(0,a.end-now)});
  if(!v){if(!['police','terror'].includes(b.team))return json(res,400,{error:'Escolha uma equipe'});if(counts[b.team]>counts[b.team==='police'?'terror':'police'])return json(res,409,{error:'Equipe com mais jogadores. Escolha a outra equipe.'});if(a.players.size>=16)return json(res,409,{error:'Arena cheia (16 jogadores)'});if(!a.players.size)a.end=now+300000;v={id:p.id,name:p.name,team:b.team,...spawn(a),hp:100,score:0,last:now,shot:0,protect:now+1500,yaw:0,ammo:24,reload:0,respawn:0,jump:0};a.players.set(p.id,v);}
  const elapsed=clamp((now-v.last)/1000,0,.35);v.last=now;v.yaw=num(b.yaw)%(Math.PI*2);

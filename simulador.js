@@ -1,11 +1,11 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.5.5';
+const APP_VERSION='v5.5.6';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
-const scene=new T.Scene(); scene.background=new T.Color(0x9ec9ed); scene.fog=new T.Fog(0x9ec9ed,45,95);
-const camera=new T.PerspectiveCamera(48,1,.1,140), renderer=new T.WebGLRenderer({antialias:true});
+const scene=new T.Scene(); scene.background=new T.Color(0x9ec9ed); scene.fog=new T.Fog(0x9ec9ed,65,145);
+const camera=new T.PerspectiveCamera(48,1,.1,190), renderer=new T.WebGLRenderer({antialias:true});
 renderer.domElement.style.cssText='width:100%;height:100%;image-rendering:auto;display:block'; root.append(renderer.domElement);
 const versionBadge=document.createElement('div'); versionBadge.id='tj-version'; versionBadge.textContent='Versão '+APP_VERSION; versionBadge.style.cssText='position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:8;background:#102849e8;border:1px solid #f7941d;color:#fff;padding:5px 10px;border-radius:999px;font:12px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:none'; root.append(versionBadge);
 // Sombras e reflexos: mapa de sombra localizado e ambiente refletido procedural.
@@ -28,7 +28,7 @@ function tube(parent,points,c,rad=.035,segments=24){const mesh=new T.Mesh(new T.
 function configureSurfaces(root){root.traverse(m=>{if(!m.isMesh)return;const mat=m.material;if(mat.isMeshBasicMaterial){m.castShadow=false;m.receiveShadow=false;return;}m.receiveShadow=true;if(mat.transparent){m.castShadow=false;mat.envMap=reflectedEnvironment;mat.reflectivity=.24;mat.shininess=110;mat.specular=new T.Color(0xc5e4ff);mat.needsUpdate=true;}else if(!m.geometry.parameters||!('width' in m.geometry.parameters)){m.castShadow=true;}});}
 
 const walls=[];
-function sign(txt,x,y,z,w,h){const c=document.createElement('canvas'); c.width=512; c.height=128; const ctx=c.getContext('2d'); ctx.fillStyle='#07529b'; ctx.fillRect(0,0,512,128); ctx.fillStyle='#fff'; ctx.font='bold 70px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,256,64); const tex=new T.CanvasTexture(c); tex.magFilter=T.NearestFilter; const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true})); m.position.set(x,y,z); scene.add(m); return m; }
+function sign(txt,x,y,z,w,h){const c=document.createElement('canvas'); c.width=512; c.height=128; const ctx=c.getContext('2d'); ctx.fillStyle='#07529b'; ctx.fillRect(0,0,512,128); ctx.fillStyle='#fff'; ctx.font='bold 70px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,256,64,490); const tex=new T.CanvasTexture(c); tex.magFilter=T.NearestFilter; const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true})); m.position.set(x,y,z); scene.add(m); return m; }
 const world=window.criarCenarioTech(T,scene,box,walls,sign);
 configureSurfaces(scene);
 
@@ -221,18 +221,18 @@ const npc=detailedPerson(world.marks.deskLeft.x, world.marks.deskLeft.z,{shirt:0
 const npc2=detailedPerson(world.marks.deskRight.x, world.marks.deskRight.z,{shirt:0x0f4d92,pants:0x24374f,shoes:0x1d232d,hair:0x4a2f22,accent:0xffffff,badge:true,tie:true});
 doorman.g.rotation.y = 1.9; npc.g.rotation.y=0; npc2.g.rotation.y=0;
 
-const canteenNpc1=detailedPerson(-26.6,-.8,{shirt:0xffffff,pants:0x263a52,shoes:0x1d232d,hair:0x302015,accent:0xf7941d,badge:true,cap:true});
-const canteenNpc2=detailedPerson(-26.2,1.2,{shirt:0xffffff,pants:0x263a52,shoes:0x1d232d,hair:0x4a2f22,accent:0xf7941d,badge:true});
-const tableNpc1=detailedPerson(-31.2,-4.7,{shirt:0x4d89c7,pants:0x2c3c51,shoes:0x212832,hair:0x38291f,accent:0xffffff});
-const tableNpc2=detailedPerson(-31.2,4.9,{shirt:0x7b4aa8,pants:0x2c3c51,shoes:0x212832,hair:0x2e241c,accent:0xffffff});
+const canteenNpc1=detailedPerson(-37.16,-1.3714,{shirt:0xffffff,pants:0x263a52,shoes:0x1d232d,hair:0x302015,accent:0xf7941d,badge:true,cap:true});
+const canteenNpc2=detailedPerson(-36.52,2.0571,{shirt:0xffffff,pants:0x263a52,shoes:0x1d232d,hair:0x4a2f22,accent:0xf7941d,badge:true});
+const tableNpc1=detailedPerson(-44.52,-8.0571,{shirt:0x4d89c7,pants:0x2c3c51,shoes:0x212832,hair:0x38291f,accent:0xffffff});
+const tableNpc2=detailedPerson(-44.52,8.4,{shirt:0x7b4aa8,pants:0x2c3c51,shoes:0x212832,hair:0x2e241c,accent:0xffffff});
 canteenNpc1.g.rotation.y=-Math.PI/2; canteenNpc2.g.rotation.y=-Math.PI/2; tableNpc1.g.rotation.y=1.2; tableNpc2.g.rotation.y=1.2;
-sodaCan(-30.18,1.22,-4.9); burger(-30.55,1.13,-4.66); sodaCan(-30.18,1.22,4.7); burger(-30.55,1.13,4.96);
+sodaCan(-42.888,1.22,-8.4); burger(-43.48,1.13,-7.989); sodaCan(-42.888,1.22,8.057); burger(-43.48,1.13,8.503);
 const guideArrow=floatingArrow();guideArrow.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}});
 const receptionNpcs=[npc,npc2], patioNpcs=[canteenNpc1,canteenNpc2,tableNpc1,tableNpc2], outsideNpcs=[doorman];
 
 
-const professor=detailedPerson(-22.5,20.8,{shirt:0x174e80,accent:0xf7941d,badge:true,hair:0x352820}); professor.g.rotation.y=Math.PI;
-const netProfessor=detailedPerson(-26.8,-12.8,{shirt:0x174e80,accent:0xf7941d,badge:true});
+const professor=detailedPerson(-15,10.625,{shirt:0x174e80,accent:0xf7941d,badge:true,hair:0x352820}); professor.g.rotation.y=Math.PI;
+const netProfessor=detailedPerson(-17.32,-7.8,{shirt:0x174e80,accent:0xf7941d,badge:true});
 const state={teacherMode:false,running:false, dialog:false, greeted:false, enrolled:false, arrivedTI:false, satTI:false, lessonDone:false, assemblyDone:false, diagnosisDone:false, diagnosisCases:[false,false,false,false,false],netDone:false,crimpDone:false,networkDone:false,ipDone:false,netDiag:Array(8).fill(null), studentName:'', camDist:8.2, buildVariantCount:0,electricProgress:{},wallet:{}};
 let classProgress=false;
 const SAVE_KEY='senac-tech-journey-progress';
@@ -485,7 +485,7 @@ let roomRanking=[],roomLocks=[],roomChat=[],chatDialog=null;
 let teacherRoster=[], teacherDialog=null, lastNotice=null, noticeTimer=0;
 const teacherFlags=[['lessonDone','Componentes'],['assemblyDone','Montagem PC'],['netDone','Equipamentos de rede'],['crimpDone','Crimpagem'],['networkDone','Montagem LAN'],['ipDone','Configuração IP']];
 function progressTotal(p){return p?teacherFlags.filter(([k])=>p[k]).length+(p.diagnosisCases||[]).filter(Boolean).length+(p.netDiag||[]).filter(Boolean).length+Object.values(p.electricProgress||{}).filter(x=>x?.done).length:0;}
-function studentZone(p){return ({reception:'Atendimento',corridor:'Corredor',patio:'Cantina',ti:'Sala de TI',net:'Sala de Redes',side:'Área lateral',shop:'Tech Store',electric:'Laboratório de eletricidade',makerCorridor:'Corredor Maker',maker:'Sala Maker',outside:'Área externa'})[world.regionAt(p.x,p.z)]||'Área externa';}
+function studentZone(p){return ({reception:'Atendimento',corridor:'Corredor',patio:'Cantina',ti:'Sala de TI',net:'Sala de Redes',side:'Área lateral',shop:'Tech Store',electric:'Laboratório de eletricidade',makerCorridor:'Corredor Maker',maker:'Sala Maker',maker2:'Sala Maker 02',emptyNorth1:'Sala vazia 01',emptyNorth2:'Sala vazia 02',emptySouth:'Sala vazia 03',outside:'Área externa'})[world.regionAt(p.x,p.z)]||'Área externa';}
 function receiveTeacherData(v,current){makerOpen=v.makerOpen===true;updateSocial();roomLocks=[];roomRanking=v.ranking||[];roomChat=v.chat||[];phone.onMessages(roomChat,current);drawChat();if(teacherDialog?.isConnected)drawLocks();if(current.teacher&&Array.isArray(v.roster)){const old=JSON.stringify(teacherRoster.map(p=>({...p,x:studentZone(p),z:0})));teacherRoster=v.roster;const next=JSON.stringify(teacherRoster.map(p=>({...p,x:studentZone(p),z:0})));if(old!==next&&teacherDialog?.isConnected)drawTeacherRoster();}if(!current.teacher&&v.notice&&lastNotice!==v.notice.id){lastNotice=v.notice.id;let n=root.querySelector('#teacher-notice');if(!n){n=document.createElement('div');n.id='teacher-notice';n.style.cssText='position:absolute;top:26%;left:50%;transform:translateX(-50%);width:min(85%,520px);background:#102849;border:2px solid #f7941d;border-radius:12px;padding:16px;z-index:90;box-shadow:0 12px 32px #0008;color:white';root.append(n);}n.replaceChildren();const b=document.createElement('b');b.textContent='COMUNICADO DO PROFESSOR';b.style.color='#ffb04f';const t=document.createElement('p');t.textContent=v.notice.message;const close=document.createElement('button');close.textContent='Entendi';close.onclick=()=>n.remove();n.append(b,t,close);clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.remove(),25000);window.STJAccess?.update(v.notice.message);}}
 function showStudentCredential(v){const panel=document.createElement('div');panel.style.cssText='position:absolute;inset:0;z-index:100;display:grid;place-items:center;background:#000b';const card=document.createElement('div');card.style.cssText='background:#102849;border:2px solid #f7941d;border-radius:14px;padding:24px;width:min(400px,85%);color:white';const title=document.createElement('h3');title.textContent='Credencial de '+v.name;const info=document.createElement('p');info.textContent='Compartilhe somente com este aluno. Nunca utilize senhas de outros serviços.';const input=document.createElement('input');input.readOnly=true;input.value=v.pin;input.style.cssText='width:100%;box-sizing:border-box;padding:12px;font-size:18px';const copy=document.createElement('button');copy.textContent='Copiar credencial';copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);copy.textContent='Copiada!';}catch{input.select();copy.textContent='Use Ctrl+C para copiar';}};const close=document.createElement('button');close.textContent='Ocultar e fechar';const dismiss=()=>{input.value='';panel.remove();};close.onclick=dismiss;panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();dismiss();}});card.append(title,info,input,copy,close);panel.append(card);root.append(panel);close.focus();}
 function drawTeacherRoster(){const d=teacherDialog;if(!d?.isConnected)return;const list=[...teacherRoster].sort((a,b)=>progressTotal(b.progress)-progressTotal(a.progress)||a.name.localeCompare(b.name));d.querySelector('#td-online').textContent=list.filter(p=>p.online).length;d.querySelector('#td-total').textContent=list.length;d.querySelector('#td-complete').textContent=list.filter(p=>progressTotal(p.progress)===59).length;const tbody=d.querySelector('tbody');tbody.replaceChildren();for(const p of list){const tr=document.createElement('tr');const prog=p.progress;const marks=(prog?.netDiag||[]).filter(Boolean);const avg=marks.length?Math.round(marks.reduce((a,b)=>a+b.score,0)/marks.length)+' / 100':'—';for(const v of [' #'+(list.findIndex(q=>progressTotal(q.progress)===progressTotal(p.progress))+1)+' · '+progressTotal(p.progress)*100+' XP',p.name,p.online?'Online':'Offline',studentZone(p),progressTotal(prog)+' / 59',avg]){const td=document.createElement('td');td.textContent=v;tr.append(td);}const credentialCell=document.createElement('td');const mask=document.createElement('div');mask.textContent='••••••••';const reveal=document.createElement('button');reveal.textContent='Mostrar';reveal.style.cssText='background:#245b83;color:white;margin-top:6px';reveal.onclick=async()=>{reveal.disabled=true;try{const v=await multi.api('student-credential',{code:session.code,token:session.token,id:p.id});if(d.isConnected)showStudentCredential(v);}catch(e){alert(e.message);}finally{reveal.disabled=false;}};credentialCell.append(mask,reveal);tr.append(credentialCell);const td=document.createElement('td'),details=document.createElement('details'),sum=document.createElement('summary');sum.textContent='Ver atividades';details.append(sum);const ul=document.createElement('ul');for(const [k,label] of teacherFlags){const li=document.createElement('li');li.textContent=label+': '+(prog?.[k]?'Concluída':'Pendente');ul.append(li);}for(let i=0;i<5;i++){const li=document.createElement('li');li.textContent='Diagnóstico TI '+(i+1)+': '+(prog?.diagnosisCases?.[i]?'Concluído':'Pendente');ul.append(li);}for(let i=0;i<8;i++){const li=document.createElement('li'),m=prog?.netDiag?.[i];li.textContent='Chamado de rede '+(i+1)+': '+(m?`${m.score}/100 · ${m.seconds}s · ${m.errors} erros`:'Pendente');ul.append(li);}for(const [mi,mod] of (window.STJElectric?.modules||[]).entries()){const li=document.createElement('li'),sub=document.createElement('ul');let count=0;mod[1].forEach((name,pi)=>{const r=prog?.electricProgress?.[mi+':'+pi],item=document.createElement('li');if(r?.done)count++;item.textContent=name+': '+(r?.done?'Concluída':'Pendente')+(r?` · ${r.attempts||0} tentativas · ${r.correct||0} acertos · ${r.errors||0} erros · ${r.seconds||0}s`:'');sub.append(item);});li.textContent=mod[0]+' — '+count+'/'+mod[1].length;li.append(sub);ul.append(li);}details.append(ul);td.append(details);const remove=document.createElement('button');remove.textContent='Remover aluno';remove.onclick=async()=>{if(!confirm('Remover o registro de '+p.name+' e seu progresso?'))return;try{await multi.api('remove-student',{code:session.code,token:session.token,id:p.id});teacherRoster=teacherRoster.filter(q=>q.id!==p.id);drawTeacherRoster();}catch(e){alert(e.message);}};const reset=document.createElement('button');reset.textContent='Redefinir acesso';reset.style.cssText='background:#245b83;color:white;margin:6px 4px 6px 0';reset.onclick=async()=>{if(!confirm('Gerar uma nova credencial para '+p.name+'? O acesso anterior será invalidado, mas o progresso será preservado.'))return;reset.disabled=true;try{const v=await multi.api('reset-student',{code:session.code,token:session.token,id:p.id});const panel=document.createElement('div');panel.style.cssText='position:absolute;inset:0;z-index:100;display:grid;place-items:center;background:#0009';const card=document.createElement('div');card.style.cssText='background:#102849;border:2px solid #f7941d;border-radius:14px;padding:24px;width:min(400px,85%);color:white';const title=document.createElement('h3');title.textContent='Nova credencial de '+v.name;const info=document.createElement('p');info.textContent='Compartilhe somente com este aluno. O progresso e XP foram preservados.';const input=document.createElement('input');input.readOnly=true;input.value=v.pin;input.style.cssText='width:100%;box-sizing:border-box;padding:12px;font-size:18px';const copy=document.createElement('button');copy.textContent='Copiar credencial';copy.onclick=async()=>{try{await navigator.clipboard.writeText(v.pin);copy.textContent='Copiada!';}catch{input.select();copy.textContent='Use Ctrl+C para copiar';}};const close=document.createElement('button');close.textContent='Fechar';close.onclick=()=>panel.remove();card.append(title,info,input,copy,close);panel.append(card);root.append(panel);input.focus();input.select();}catch(e){alert(e.message);}finally{reset.disabled=false;}};td.append(reset,remove);tr.append(td);tbody.append(tr);}if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Aguardando alunos entrarem na turma.';tr.append(td);tbody.append(tr);}}
@@ -599,7 +599,7 @@ function openTiMenu(){
  d.querySelector('#act1').onclick=()=>{sfxClick(); lessonIndex=0; closeDialog(d); startLesson();};
  const act2=d.querySelector('#act2'); if(act2&&!act2.disabled) act2.onclick=()=>{sfxClick(); closeDialog(d); startAssembly();};
  const openDay3=d.querySelector('#openDay3'); if(openDay3&&!openDay3.disabled) openDay3.onclick=()=>{sfxClick(); closeDialog(d); openDiagnosisPanel();};
- d.querySelector('#leaveSeat').onclick=()=>{sfxClick(); closeDialog(d); state.satTI=false; player.g.position.set(-23.62,.1,18); player.g.rotation.y=0; player.legs.forEach(l=>l.rotation.x=0); player.arms.forEach(a=>a.rotation.x=0); showMission(state.diagnosisDone?'Diagnósticos concluídos! Siga até a Sala de Redes, passando pela cantina.':state.assemblyDone?'Dia 2 concluído! Você pode voltar à bancada para continuar os diagnósticos.':state.lessonDone?'Dia 1 concluído! Volte à bancada para continuar ou refazer atividades.':'Sente-se novamente na bancada para escolher uma atividade.');};
+ d.querySelector('#leaveSeat').onclick=()=>{sfxClick(); closeDialog(d); state.satTI=false; player.g.position.set(world.marks.tiSeat.x,.1,world.marks.tiSeat.z+1); player.g.rotation.y=0; player.legs.forEach(l=>l.rotation.x=0); player.arms.forEach(a=>a.rotation.x=0); showMission(state.diagnosisDone?'Diagnósticos concluídos! Siga até a Sala de Redes, passando pela cantina.':state.assemblyDone?'Dia 2 concluído! Você pode voltar à bancada para continuar os diagnósticos.':state.lessonDone?'Dia 1 concluído! Volte à bancada para continuar ou refazer atividades.':'Sente-se novamente na bancada para escolher uma atividade.');};
 }
 
 function openDiagnosisPanel(){
@@ -1553,7 +1553,7 @@ ui.querySelector('#credits-game').onclick=()=>{menuInfo.textContent='Senac Tech 
 
 window.addEventListener('keydown',e=>{ if(!state.running||state.dialog) return; const k=e.key.toLowerCase(); if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(k)){ e.preventDefault(); keys.add(k); if(k==='e'&&!e.repeat) interact(); }});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase())); window.addEventListener('blur',()=>{ keys.clear(); resetJoys(); });
-function blocked(x,z){ return (world.regionAt(x,z)==='maker'&&(!session||(!session.teacher&&!makerOpen))) || (x<-35||x>43) || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
+function blocked(x,z){ return (world.regionAt(x,z)==='maker'&&(!session||(!session.teacher&&!makerOpen))) || (x<-50||x>47) || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
 function resize(){ const w=root.clientWidth,h=root.clientHeight; if(!w||!h) return; camera.aspect=w/h; camera.updateProjectionMatrix(); const rh=Math.min(h*(compactGraphics?1:Math.min(devicePixelRatio,1.35)),compactGraphics?720:1440); renderer.setSize(Math.round(rh*w/h),rh,false); }
 window.addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObserver(resize).observe(root); resize();
 async function openMakerPC(i){
@@ -1565,12 +1565,12 @@ social.querySelector('#mp-maker').onclick=()=>{if(!session||state.dialog)return;
 const phone=window.STJPhone({root,state,api:multi.api,getSession:()=>session,join:openRoom,pause:()=>{state.dialog=true;keys.clear();resetJoys();},resume:()=>{state.dialog=false;keys.clear();resetJoys();},capture:()=>{renderer.render(scene,camera);const src=renderer.domElement,c=document.createElement('canvas');const ratio=Math.min(1,640/src.width,480/src.height);c.width=Math.max(1,Math.round(src.width*ratio));c.height=Math.max(1,Math.round(src.height*ratio));c.getContext('2d').drawImage(src,0,0,c.width,c.height);let out=c.toDataURL('image/jpeg',.72);if(out.length>180000)out=c.toDataURL('image/jpeg',.45);if(out.length>180000)throw Error('Foto muito grande');return out;}});
 setInterval(()=>phone.tick(),350);
 window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')){if(root.querySelector('#stj-phone'))phone.close();else if(!state.dialog)phone.open();}if(e.key==='Escape'&&root.querySelector('#stj-phone'))phone.close();});
-const mainCameraAim=new T.Vector3(0,2.5,19);
+const mainCameraAim=new T.Vector3(-3,2.5,3);
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min((now-last)/1000,.05); last=now;
   if(root.querySelector('[data-maker-arena="true"]')){if(!session||now-lastSync>=2000)sendPresence();return;}
-  const p=player.g.position; if(state.running&&world.regionAt(p.x,p.z)==='maker'&&(!session||(!session.teacher&&!makerOpen))){p.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);} if(state.enrolled && p.x>-35.0 && p.x<-15.0 && p.z>7.4 && p.z<22.8 && !state.arrivedTI){state.arrivedTI=true;showMission('Você chegou à sala de TI! Vá até a mesa destacada e pressione E para sentar.');} world.update(p,dt,state.running,{greeted:state.greeted,onDoor:(x,z)=>audio.spatial('door',x-p.x,z-p.z)});
+  const p=player.g.position; if(state.running&&world.regionAt(p.x,p.z)==='maker'&&(!session||(!session.teacher&&!makerOpen))){p.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);} if(state.enrolled && world.regionAt(p.x,p.z)==='ti' && !state.arrivedTI){state.arrivedTI=true;showMission('Você chegou à sala de TI! Vá até a mesa destacada e pressione E para sentar.');} world.update(p,dt,state.running,{greeted:state.greeted,onDoor:(x,z)=>audio.spatial('door',x-p.x,z-p.z)});
   if(state.running && !state.dialog && !state.satTI){
     let inputX=(Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))) + moveJoy.x;
     let inputZ=(Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'))) + moveJoy.y;
@@ -1602,8 +1602,8 @@ function frame(now){
   }
   const indoors=state.running&&world.regionAt(p.x,p.z)!=='outside';
   const camHeight=indoors?11.0:4.6, offZ=indoors?10.5:9.8;
-  const target=state.running?new T.Vector3(p.x,p.y+camHeight,p.z+offZ):new T.Vector3(17,24,52);
-  const aim=state.running?new T.Vector3(p.x,indoors?1.6:2.9,p.z-(indoors?0:1.6)):new T.Vector3(0,2.5,19);
+  const target=state.running?new T.Vector3(p.x,p.y+camHeight,p.z+offZ):new T.Vector3(18,45,75);
+  const aim=state.running?new T.Vector3(p.x,indoors?1.6:2.9,p.z-(indoors?0:1.6)):new T.Vector3(-3,2.5,3);
   const cameraBlend=1-Math.exp(-dt*6);
   camera.position.lerp(target,cameraBlend);
   mainCameraAim.lerp(aim,cameraBlend);camera.lookAt(mainCameraAim);
@@ -1616,19 +1616,12 @@ function frame(now){
   for(const n of receptionNpcs) n.g.visible = (zone==='reception');
   for(const n of patioNpcs) n.g.visible = (zone==='patio'); professor.g.visible=zone==='ti'; netProfessor.g.visible=zone==='net';
   let guideTarget=null;
-  if(state.running && state.enrolled && !state.satTI && (!state.lessonDone || !state.assemblyDone)){
-    if(!state.arrivedTI){
-      if(p.x>-9.5) guideTarget=world.marks.corridorEntry;
-      else if(p.x>-19.5) guideTarget=world.marks.patio;
-      else if(p.z<4.5) guideTarget={x:-21,z:5};
-      else guideTarget=world.marks.tiDoor;
-    } else {
-      guideTarget=world.marks.tiSeat;
-    }
-  }
-  if(state.running&&state.enrolled&&state.diagnosisDone&&!state.satTI&&!state.ipDone){if(zone==='net')guideTarget=world.marks.netDesk;else if(zone==='ti')guideTarget=world.marks.tiDoor;else if(zone==='patio')guideTarget=p.z>3.5&&p.x<-22.5?{x:-21,z:5}:world.marks.netDoor;else guideTarget=p.x>-9.5?world.marks.corridorEntry:world.marks.patio;}
+  // Corridor waypoints point toward the new room entrances, not the old cantina route.
+  function routeLab(door,desk,room){if(zone===room)return desk;if(zone==='reception')return {x:-8.5,z:0};if(zone==='corridor')return Math.abs(p.x-door.x)>.7?{x:door.x,z:0}:door;if(zone==='ti'||zone==='net')return zone==='ti'?world.marks.tiDoor:world.marks.netDoor;if(zone==='patio')return {x:-24.5,z:0};return world.marks.lobby;}
+  if(state.running&&state.enrolled&&!state.satTI&&(!state.lessonDone||!state.assemblyDone))guideTarget=routeLab(world.marks.tiDoor,world.marks.tiSeat,'ti');
+  if(state.running&&state.enrolled&&state.diagnosisDone&&!state.satTI&&!state.ipDone)guideTarget=routeLab(world.marks.netDoor,world.marks.netDesk,'net');
   if(guideTarget){ guideArrow.visible=true; guideArrow.position.set(guideTarget.x, 2.55 + Math.sin(now*0.006)*0.18, guideTarget.z); } else guideArrow.visible=false;
   refinePose(player,state.satTI);syncWorld(now,dt,zone);for(const r of remote.values())refinePose(r.person,r.seated);renderer.render(scene,camera);
 }
-camera.position.set(17,24,52); requestAnimationFrame(frame);
+camera.position.set(18,45,75); requestAnimationFrame(frame);
 })();

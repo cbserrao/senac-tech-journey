@@ -450,3 +450,12 @@ Agrupamento de variantes em 18 cards de roupas e 13 de acessórios, mantendo os 
 
 ## v5.5.5 — Inventário completo
 Inventário abre em Todos, limpa a busca anterior, exibe cada variante comprada em seu próprio card e mantém filtros opcionais por categoria. Loja continua agrupada. Sem mudanças na persistência ou preços.
+
+## v5.5.6 — Planta baixa do campus
+
+- Alas reorganizadas em torno da recepção: TI e Redes à esquerda, cantina e dois banheiros na extremidade; seis salas à direita, incluindo Maker principal, Eletricidade e Maker 02 decorativa.
+- Coberturas curvas azuis com faixas laranja sobre toda a edificação principal, com corte de visualização ao entrar.
+- Sesclin reposicionado atrás do campus; Tech Store permanece no jardim frontal.
+- Coordenadas das atividades, NPCs, setas de orientação, limites de presença multiplayer e permissões da Maker atualizados. Manter frontend e backend na mesma versão.
+- Dimensões aproximadas em unidades do jogo; planta simplificada em paredes ortogonais. Maker 02 não acrescenta minigames. Sem migração do Supabase. Minimapa/GPS completo ainda não implementado.
+- Testes: sintaxe JS, Maker, Coop (15 setores e previsão), inventário e missões. A validação visual e de circulação em navegador continua necessária.
