@@ -532,3 +532,10 @@ Painel frontal ancorado na direção horizontal da cabeça ao abrir, sem necessi
 - Bancada experimental com processador, RAM e SSD e áreas de encaixe simplificadas. Aproxime o controle ou aponte para a peça; use Grip para segurar e soltar, ou A/gatilho para alternar. Mova e gire o controle para alinhar a peça à região laranja. Verde indica encaixe permitido. Uma tentativa incorreta devolve a peça à bancada.
 - X/B encerra o treino e restaura a navegação. Não atribui XP, notas ou conclusão curricular; não altera o banco. Bancada local temporária, sem sincronização dos objetos entre jogadores. A interação curricular original continua em 2D.
 - Testes Node cobrem regras de encaixe, seleção e regressões existentes. Posicionamento, controles e renderização precisam de validação no emulador e headset.
+
+
+## V5.7.8 — Detecção WebXR
+Verificação periódica e ao retornar à aba; botão permite nova tentativa de sessão sem depender de resultado anterior. O emulador deve estar ativo na aba do aluno. Apenas uma sessão imersiva por dispositivo pode ser permitida pelo runtime.
+
+## V5.7.9 — Componentes em VR
+Na Sala de TI, com a prática Componentes do computador liberada e pendente, abra o menu VR e selecione Abrir atividade / interação. Analógico vertical seleciona respostas, A/gatilho confirma e analógico direito horizontal gira a peça. X/B encerra a tentativa e volta ao campus. As sete perguntas originais registram a conclusão na aula ativa pelo servidor. Outras práticas permanecem em 2D; treino experimental continua independente. Botões de saída das atividades não dependem mais de confirm() do navegador.
