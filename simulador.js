@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.5.6';
+const APP_VERSION='v5.5.7';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1565,6 +1565,7 @@ social.querySelector('#mp-maker').onclick=()=>{if(!session||state.dialog)return;
 const phone=window.STJPhone({root,state,api:multi.api,getSession:()=>session,join:openRoom,pause:()=>{state.dialog=true;keys.clear();resetJoys();},resume:()=>{state.dialog=false;keys.clear();resetJoys();},capture:()=>{renderer.render(scene,camera);const src=renderer.domElement,c=document.createElement('canvas');const ratio=Math.min(1,640/src.width,480/src.height);c.width=Math.max(1,Math.round(src.width*ratio));c.height=Math.max(1,Math.round(src.height*ratio));c.getContext('2d').drawImage(src,0,0,c.width,c.height);let out=c.toDataURL('image/jpeg',.72);if(out.length>180000)out=c.toDataURL('image/jpeg',.45);if(out.length>180000)throw Error('Foto muito grande');return out;}});
 setInterval(()=>phone.tick(),350);
 window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')){if(root.querySelector('#stj-phone'))phone.close();else if(!state.dialog)phone.open();}if(e.key==='Escape'&&root.querySelector('#stj-phone'))phone.close();});
+const navigation=window.STJNav.create({host:root,world,walls,state,canMaker:()=>!!session&&(session.teacher||makerOpen)});
 const mainCameraAim=new T.Vector3(-3,2.5,3);
 function frame(now){
   requestAnimationFrame(frame);
@@ -1620,6 +1621,7 @@ function frame(now){
   function routeLab(door,desk,room){if(zone===room)return desk;if(zone==='reception')return {x:-8.5,z:0};if(zone==='corridor')return Math.abs(p.x-door.x)>.7?{x:door.x,z:0}:door;if(zone==='ti'||zone==='net')return zone==='ti'?world.marks.tiDoor:world.marks.netDoor;if(zone==='patio')return {x:-24.5,z:0};return world.marks.lobby;}
   if(state.running&&state.enrolled&&!state.satTI&&(!state.lessonDone||!state.assemblyDone))guideTarget=routeLab(world.marks.tiDoor,world.marks.tiSeat,'ti');
   if(state.running&&state.enrolled&&state.diagnosisDone&&!state.satTI&&!state.ipDone)guideTarget=routeLab(world.marks.netDoor,world.marks.netDesk,'net');
+  const gps=navigation.update(now,p,player.g.rotation.y);if(gps?.active)guideTarget=gps.target;
   if(guideTarget){ guideArrow.visible=true; guideArrow.position.set(guideTarget.x, 2.55 + Math.sin(now*0.006)*0.18, guideTarget.z); } else guideArrow.visible=false;
   refinePose(player,state.satTI);syncWorld(now,dt,zone);for(const r of remote.values())refinePose(r.person,r.seated);renderer.render(scene,camera);
 }

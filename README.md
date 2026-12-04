@@ -459,3 +459,6 @@ Inventário abre em Todos, limpa a busca anterior, exibe cada variante comprada 
 - Coordenadas das atividades, NPCs, setas de orientação, limites de presença multiplayer e permissões da Maker atualizados. Manter frontend e backend na mesma versão.
 - Dimensões aproximadas em unidades do jogo; planta simplificada em paredes ortogonais. Maker 02 não acrescenta minigames. Sem migração do Supabase. Minimapa/GPS completo ainda não implementado.
 - Testes: sintaxe JS, Maker, Coop (15 setores e previsão), inventário e missões. A validação visual e de circulação em navegador continua necessária.
+
+## v5.5.7 — Minimapa e GPS
+Mapa das regiões reais do cenário, posição do avatar, seleção de destinos e rota A* baseada nas colisões estáticas; seta existente orienta ao próximo ponto. Respeita liberação Maker e portaria. Sem alteração no banco de dados. Testes de rota sintéticos; validação visual e de cada percurso no navegador pendente.

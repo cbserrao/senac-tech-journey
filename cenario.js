@@ -719,7 +719,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     return activeRegion;
   }
   return {
-    marks, regionAt, applyView, updateShadowLight,
+    marks, regions, regionAt, applyView, updateShadowLight,
     makerDoor,
     update(p,dt,running,flags){
       for(const {person,id} of displayPets)window.STJShop.pet(T,person,id,performance.now(),'idle');
