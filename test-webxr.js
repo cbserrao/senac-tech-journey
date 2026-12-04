@@ -30,4 +30,10 @@ assert.equal(require('./package-lock.json').version,'5.7.4');
 console.log('OK: perfis VR, deslocamento em frames lentos, colisões em subpassos e versões.');
 
 const {menuAction}=require('./webxr');
-assert.equal(menuAction({x:.5,y:.66}),'speed');assert.equal(menuAction({x:.5,y:.46}),'interact');assert.equal(menuAction({x:.5,y:.26}),'close');assert.equal(menuAction({x:.01,y:.66}),null);assert.equal(menuAction(null),null);console.log('OK: zonas de seleção do menu VR.');
+assert.equal(menuAction({x:.5,y:.70}),'speed');
+assert.equal(menuAction({x:.5,y:.48}),'interact');
+assert.equal(menuAction({x:.5,y:.22}),'close');
+assert.equal(menuAction({x:.03,y:.70}),null);
+assert.equal(menuAction({x:.95,y:.70}),null);
+assert.equal(menuAction(null),null);
+console.log('OK: zonas de seleção do menu VR revisado.');
