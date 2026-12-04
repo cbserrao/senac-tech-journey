@@ -518,3 +518,6 @@ Publicação: substituir os arquivos no GitHub, manter as variáveis Render/Supa
 
 ## V5.7.4 — Menu VR interativo
 Abra o painel com X (controle esquerdo) ou gatilho. Aponte o controle direito para o painel e use o gatilho para trocar velocidade, fechar ou abrir a interação convencional. O movimento pausa enquanto o menu está aberto. O HUB não abre automaticamente durante VR; use a opção de interação. Atividades HTML ainda exigem saída da sessão VR. Teste físico pendente.
+
+## V5.7.5 — Menu VR simplificado
+Painel frontal ancorado na direção horizontal da cabeça ao abrir, sem necessidade de mirar no pulso. X/B abre ou fecha; ambos os analógicos navegam verticalmente; gatilho ou A confirma a opção destacada. Laser opcional. Movimento e teletransporte pausados durante o menu, com retorno ao neutro antes de retomar. Atividades existentes ainda abrem em 2D.
