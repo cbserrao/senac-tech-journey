@@ -509,3 +509,9 @@ Publicação: substituir os arquivos no GitHub, manter as variáveis Render/Supa
 - Mãos voxel nos controles com cores de pele e roupa do avatar; painel de instruções fixo no controle esquerdo. Gatilho continua retornando ao modo convencional para interagir. Não há ainda manipulação de objetos nem menus VR interativos.
 - Testes automatizados de eixos, alcance, colisões amostradas e interseção com o piso. Validar poses, conforto, navegação e desempenho no emulador e headset real.
 - Publicação: substituir arquivos no GitHub e fazer deploy no Render. Sem migração SQL. Health: versão 5.7.2.
+
+## V5.7.3 — Navegação VR ágil
+- Velocidade VR padrão 3,8 unidades/s (antes 2,2); perfis Conforto 2,2 e Rápida 5,0 em Ajustes. Preferência local.
+- Movimento baseado na pose atual da cabeça e rotação do rig. Passos menores para colisão e compensação limitada de frames lentos.
+- Escala de renderização XR 0,65 (antes 0,75); modo convencional inalterado.
+- Menus e atividades ainda usam modo convencional; teste visual e desempenho no headset pendentes. Sem migração SQL.

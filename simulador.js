@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.7.1';
+const APP_VERSION='v5.7.3';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1606,27 +1606,26 @@ setInterval(()=>phone.tick(),350);
 window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')){if(root.querySelector('#stj-phone'))phone.close();else if(!state.dialog)phone.open();}if(e.key==='Escape'&&root.querySelector('#stj-phone'))phone.close();});
 const navigation=window.STJNav.create({host:root,world,walls,state,canMaker:()=>!!session&&(session.teacher||makerOpen)});
 function hudPortrait(){let r,person;try{r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(112,112,false);const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,20);cam.position.set(.52,2.19,2.35);cam.lookAt(0,2.04,0);sc.add(new T.HemisphereLight(0xffffff,0x8293b8,2));const l=new T.DirectionalLight(0xffffff,2.3);l.position.set(3,5,4);sc.add(l);person=detailedPerson(0,0,window.STJShop.skinStyle(state.teacherMode?'':window.STJShop.normalize(state.wallet).skin,{...avatarStyle,accent:0x102849}));sc.add(person.g);person.g.position.set(0,0,0);r.render(sc,cam);return r.domElement.toDataURL('image/png');}finally{if(person){person.g.removeFromParent();disposePerson(person);}if(r){r.dispose();r.forceContextLoss();}}}
-function hudSettings(){const d=markActivity(createDialog('CONFIGURAÇÕES','<h2>Qualidade gráfica do campus</h2><p>Reduza a resolução e as sombras para melhorar o desempenho.</p><label>Qualidade <select id="hud-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select></label> <button id="hud-back">Voltar ao jogo</button><p>Atalho H: ocultar ou restaurar o HUD. As atividades mantêm sua qualidade original.</p>'));const sel=d.querySelector('#hud-quality');sel.value=graphicsQuality;sel.onchange=()=>setGraphics(sel.value);d.querySelector('#hud-back').onclick=()=>closeDialog(d);}
+function hudSettings(){const d=markActivity(createDialog('CONFIGURAÇÕES','<h2>Qualidade gráfica do campus</h2><p>Reduza a resolução e as sombras para melhorar o desempenho.</p><label>Qualidade <select id="hud-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select></label> <p><label>Velocidade VR <select id="hud-vr-speed"><option value="comfort">Conforto</option><option value="normal">Ágil (padrão)</option><option value="fast">Rápida</option></select></label></p><button id="hud-back">Voltar ao jogo</button><p>Atalho H: ocultar ou restaurar o HUD. As atividades mantêm sua qualidade original.</p>'));const sel=d.querySelector('#hud-quality');sel.value=graphicsQuality;sel.onchange=()=>setGraphics(sel.value);const vs=d.querySelector('#hud-vr-speed');vs.value=vr.profile;vs.onchange=()=>vr.setProfile(vs.value);d.querySelector('#hud-back').onclick=()=>closeDialog(d);}
 const rpg=window.STJHud.create({host:root,state,model:evolutionModel,level:window.STJMissions.evolution,balance:done=>window.STJShop.balance(state.wallet,done),identity:()=> (session?.code||'solo')+'|'+state.studentName,portrait:{key:()=>JSON.stringify([avatarStyle,window.STJShop.normalize(state.wallet).skin,state.teacherMode]),render:hudPortrait},actions:{inventory:()=>openShop('Todos',true),shop:()=>social.querySelector('#mp-shop').click(),missions:openMissions,map:()=>navigation.toggle(),settings:hudSettings},quality:()=>graphicsQuality,applyQuality:setGraphics,sound:sfxSuccess});
 const mainCameraAim=new T.Vector3(-3,2.5,3);
 const vr=window.STJXR.create({T,renderer,scene,root,ready:()=>state.running&&!state.dialog&&!state.satTI,position:()=>player.g.position,notice:fullMessage,resize,onInteract:interact,blocked,avatar:()=>avatarStyle});
-function frame(now){
+function frame(now,xrFrame){
   vr.update();
-  const dt=Math.max(0,Math.min((now-last)/1000,.05)); last=now;
+  const dt=Math.max(0,Math.min((now-last)/1000,vr.active?.12:.05)); last=now;
   if(root.querySelector('[data-maker-arena="true"]')){if(!session||now-lastSync>=2000)sendPresence();return;}
   const p=player.g.position; if(state.running&&world.regionAt(p.x,p.z)==='maker'&&(!session||(!session.teacher&&!makerOpen))){p.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);} if(state.enrolled && world.regionAt(p.x,p.z)==='ti' && !state.arrivedTI){state.arrivedTI=true;showMission('Você chegou à sala de TI! Vá até a mesa destacada e pressione E para sentar.');} world.update(p,dt,state.running,{greeted:state.greeted,onDoor:(x,z)=>audio.spatial('door',x-p.x,z-p.z)});
   if(state.running && !state.dialog && !state.satTI){
     let inputX=(Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))) + moveJoy.x;
     let inputZ=(Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'))) + moveJoy.y;
-    if(vr.active){const input=vr.input();inputX=input.x;inputZ=input.z;}
+    if(vr.active){const input=vr.input(xrFrame);inputX=input.x;inputZ=input.z;}
     const n=Math.hypot(inputX,inputZ);
     if(n){
       const divisor=vr.active?Math.max(1,n):n;inputX/=divisor; inputZ/=divisor;
       const worldX = inputX;
       const worldZ = inputZ;
-      const speed=vr.active?2.2:4.25; const nx=p.x+worldX*speed*dt, nz=p.z+worldZ*speed*dt;
-      const oldX=p.x,oldZ=p.z; if(!blocked(nx,p.z)) p.x=nx;
-      if(!blocked(p.x,nz)) p.z=nz; stepDistance+=Math.hypot(p.x-oldX,p.z-oldZ);if(stepDistance>=1.55){stepDistance-=1.55;audio.play('step');}
+      const speed=vr.active?vr.speed:4.25;
+      if(vr.active){stepDistance+=window.STJXR.moveStep(p,worldX,worldZ,speed,dt,blocked);}else{const nx=p.x+worldX*speed*dt,nz=p.z+worldZ*speed*dt;const oldX=p.x,oldZ=p.z;if(!blocked(nx,p.z))p.x=nx;if(!blocked(p.x,nz))p.z=nz;stepDistance+=Math.hypot(p.x-oldX,p.z-oldZ);}if(stepDistance>=1.55){stepDistance-=1.55;audio.play('step');}
       player.g.rotation.y=Math.atan2(worldX,worldZ);
       walk+=dt*10;
       player.legs.forEach((l,i)=>l.rotation.x=Math.sin(walk+i*Math.PI)*.55);
