@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.7.0';
+const APP_VERSION='v5.7.1';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1609,7 +1609,7 @@ function hudPortrait(){let r,person;try{r=new T.WebGLRenderer({antialias:true,al
 function hudSettings(){const d=markActivity(createDialog('CONFIGURAÇÕES','<h2>Qualidade gráfica do campus</h2><p>Reduza a resolução e as sombras para melhorar o desempenho.</p><label>Qualidade <select id="hud-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select></label> <button id="hud-back">Voltar ao jogo</button><p>Atalho H: ocultar ou restaurar o HUD. As atividades mantêm sua qualidade original.</p>'));const sel=d.querySelector('#hud-quality');sel.value=graphicsQuality;sel.onchange=()=>setGraphics(sel.value);d.querySelector('#hud-back').onclick=()=>closeDialog(d);}
 const rpg=window.STJHud.create({host:root,state,model:evolutionModel,level:window.STJMissions.evolution,balance:done=>window.STJShop.balance(state.wallet,done),identity:()=> (session?.code||'solo')+'|'+state.studentName,portrait:{key:()=>JSON.stringify([avatarStyle,window.STJShop.normalize(state.wallet).skin,state.teacherMode]),render:hudPortrait},actions:{inventory:()=>openShop('Todos',true),shop:()=>social.querySelector('#mp-shop').click(),missions:openMissions,map:()=>navigation.toggle(),settings:hudSettings},quality:()=>graphicsQuality,applyQuality:setGraphics,sound:sfxSuccess});
 const mainCameraAim=new T.Vector3(-3,2.5,3);
-const vr=window.STJXR.create({T,renderer,scene,root,ready:()=>state.running&&!state.dialog&&!state.satTI,position:()=>player.g.position,notice:fullMessage,resize,onInteract:interact});
+const vr=window.STJXR.create({T,renderer,scene,root,ready:()=>state.running&&!state.dialog&&!state.satTI,position:()=>player.g.position,notice:fullMessage,resize,onInteract:interact,blocked,avatar:()=>avatarStyle});
 function frame(now){
   vr.update();
   const dt=Math.max(0,Math.min((now-last)/1000,.05)); last=now;
