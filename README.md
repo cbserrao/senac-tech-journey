@@ -515,3 +515,6 @@ Publicação: substituir os arquivos no GitHub, manter as variáveis Render/Supa
 - Movimento baseado na pose atual da cabeça e rotação do rig. Passos menores para colisão e compensação limitada de frames lentos.
 - Escala de renderização XR 0,65 (antes 0,75); modo convencional inalterado.
 - Menus e atividades ainda usam modo convencional; teste visual e desempenho no headset pendentes. Sem migração SQL.
+
+## V5.7.4 — Menu VR interativo
+Abra o painel com X (controle esquerdo) ou gatilho. Aponte o controle direito para o painel e use o gatilho para trocar velocidade, fechar ou abrir a interação convencional. O movimento pausa enquanto o menu está aberto. O HUB não abre automaticamente durante VR; use a opção de interação. Atividades HTML ainda exigem saída da sessão VR. Teste físico pendente.

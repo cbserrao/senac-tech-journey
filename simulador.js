@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.7.3';
+const APP_VERSION='v5.7.4';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1609,7 +1609,7 @@ function hudPortrait(){let r,person;try{r=new T.WebGLRenderer({antialias:true,al
 function hudSettings(){const d=markActivity(createDialog('CONFIGURAÇÕES','<h2>Qualidade gráfica do campus</h2><p>Reduza a resolução e as sombras para melhorar o desempenho.</p><label>Qualidade <select id="hud-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select></label> <p><label>Velocidade VR <select id="hud-vr-speed"><option value="comfort">Conforto</option><option value="normal">Ágil (padrão)</option><option value="fast">Rápida</option></select></label></p><button id="hud-back">Voltar ao jogo</button><p>Atalho H: ocultar ou restaurar o HUD. As atividades mantêm sua qualidade original.</p>'));const sel=d.querySelector('#hud-quality');sel.value=graphicsQuality;sel.onchange=()=>setGraphics(sel.value);const vs=d.querySelector('#hud-vr-speed');vs.value=vr.profile;vs.onchange=()=>vr.setProfile(vs.value);d.querySelector('#hud-back').onclick=()=>closeDialog(d);}
 const rpg=window.STJHud.create({host:root,state,model:evolutionModel,level:window.STJMissions.evolution,balance:done=>window.STJShop.balance(state.wallet,done),identity:()=> (session?.code||'solo')+'|'+state.studentName,portrait:{key:()=>JSON.stringify([avatarStyle,window.STJShop.normalize(state.wallet).skin,state.teacherMode]),render:hudPortrait},actions:{inventory:()=>openShop('Todos',true),shop:()=>social.querySelector('#mp-shop').click(),missions:openMissions,map:()=>navigation.toggle(),settings:hudSettings},quality:()=>graphicsQuality,applyQuality:setGraphics,sound:sfxSuccess});
 const mainCameraAim=new T.Vector3(-3,2.5,3);
-const vr=window.STJXR.create({T,renderer,scene,root,ready:()=>state.running&&!state.dialog&&!state.satTI,position:()=>player.g.position,notice:fullMessage,resize,onInteract:interact,blocked,avatar:()=>avatarStyle});
+const vr=window.STJXR.create({T,renderer,scene,root,ready:()=>state.running&&!state.dialog&&!state.satTI,position:()=>player.g.position,notice:fullMessage,resize,onInteract:interact,blocked,avatar:()=>avatarStyle,mission:()=>lessonText()||hint.textContent});
 function frame(now,xrFrame){
   vr.update();
   const dt=Math.max(0,Math.min((now-last)/1000,vr.active?.12:.05)); last=now;
@@ -1666,7 +1666,7 @@ function frame(now,xrFrame){
   function routeLab(door,desk,room){if(zone===room)return desk;if(zone==='reception')return {x:-8.5,z:0};if(zone==='corridor')return Math.abs(p.x-door.x)>.7?{x:door.x,z:0}:door;if(zone==='ti'||zone==='net')return zone==='ti'?world.marks.tiDoor:world.marks.netDoor;if(zone==='patio')return {x:-24.5,z:0};return world.marks.lobby;}
   if(!session&&!classProgress&&state.running&&state.enrolled&&!state.satTI&&(!state.lessonDone||!state.assemblyDone))guideTarget=routeLab(world.marks.tiDoor,world.marks.tiSeat,'ti');
   if(!session&&!classProgress&&state.running&&state.enrolled&&state.diagnosisDone&&!state.satTI&&!state.ipDone)guideTarget=routeLab(world.marks.netDoor,world.marks.netDesk,'net');
-  if(session&&state.running&&!state.dialog){const lab=lessonRoom();if(lab!==lessonZone){lessonZone=lab;if(aulaCatalog.rooms[lab]&&session.teacher)openLessonTeacher(lab);else if(lessonActive()&&state.enrolled&&currentLesson.room===lab)openLessonStudent(lab);}const missionNode=root.querySelector('#tj-mission');missionNode.textContent=lessonText();missionNode.parentElement.querySelector('b').textContent='AULA PRÁTICA';}else if(!session)lessonZone='';
+  if(session&&state.running&&!state.dialog){const lab=lessonRoom();if(!vr.active&&lab!==lessonZone){lessonZone=lab;if(aulaCatalog.rooms[lab]&&session.teacher)openLessonTeacher(lab);else if(lessonActive()&&state.enrolled&&currentLesson.room===lab)openLessonStudent(lab);}const missionNode=root.querySelector('#tj-mission');missionNode.textContent=lessonText();missionNode.parentElement.querySelector('b').textContent='AULA PRÁTICA';}else if(!session)lessonZone='';
   const gps=navigation.update(now,p,player.g.rotation.y);if(gps?.active)guideTarget=gps.target;
   if(guideTarget){ guideArrow.visible=true; guideArrow.position.set(guideTarget.x, 2.55 + Math.sin(now*0.006)*0.18, guideTarget.z); } else guideArrow.visible=false;
   refinePose(player,state.satTI);syncWorld(now,dt,zone);rpg.update(now,navigation.status());for(const r of remote.values())refinePose(r.person,r.seated);player.g.visible=!vr.active;renderer.render(scene,vr.active?vr.camera:camera);
