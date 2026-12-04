@@ -504,8 +504,8 @@ O modo convencional continua sendo a entrada padrão. Abra diretamente a página
 
 Publicação: substituir os arquivos no GitHub, manter as variáveis Render/Supabase, `npm ci`, `npm start`, `/health` (versão 5.7.0). Não exige SQL novo. O Canva mantém o acesso convencional; use o link direto para VR por causa das permissões de iframe. O teste `test-webxr.js` cobre mapeamento dos eixos e integração estática, não uma sessão real.
 
-## V5.7.1 — Navegação VR e mãos voxel (Render)
+## V5.7.2 — Navegação VR e mãos voxel (Render)
 - Analógico esquerdo: caminhar; direito lateral: giro de 30 graus. Empurre o analógico direito para frente e aponte para o piso; solte para teleportar. Verde indica destino válido; vermelho indica bloqueio. Alcance máximo de 7 unidades, com verificação do trajeto contra as colisões existentes, portas e áreas restritas. O teletransporte assume piso plano e não substitui colisão física do headset.
 - Mãos voxel nos controles com cores de pele e roupa do avatar; painel de instruções fixo no controle esquerdo. Gatilho continua retornando ao modo convencional para interagir. Não há ainda manipulação de objetos nem menus VR interativos.
 - Testes automatizados de eixos, alcance, colisões amostradas e interseção com o piso. Validar poses, conforto, navegação e desempenho no emulador e headset real.
-- Publicação: substituir arquivos no GitHub e fazer deploy no Render. Sem migração SQL. Health: versão 5.7.1.
+- Publicação: substituir arquivos no GitHub e fazer deploy no Render. Sem migração SQL. Health: versão 5.7.2.
