@@ -6,7 +6,7 @@ assert.deepEqual(axes({axes:[0,0,.7,-.8]}),{x:.7,z:-.8});
 assert.deepEqual(axes({axes:[-.8,.6]}),{x:-.8,z:.6});
 const fs=require('node:fs');
 for(const file of ['index.html','carregador-canva.js','server.js'])assert.ok(fs.readFileSync(file,'utf8').includes('webxr.js'));
-assert.equal(require('./package.json').version,'5.8.0');
+assert.equal(require('./package.json').version,'5.8.1');
 console.log('OK: eixos WebXR, zona morta, carregadores, rota estática e versão. Sessão XR real não testada.');
 const {clearPath,groundHit,forwardTarget}=require('./webxr');
 assert.equal(clearPath({x:0,z:0},{x:5,z:0},()=>false),true);
@@ -25,8 +25,8 @@ const {speedFor,moveStep}=require('./webxr');
 assert.equal(speedFor('normal'),3.8);assert.equal(speedFor('fast'),5);assert.equal(speedFor('comfort'),2.2);
 let p={x:0,z:0};moveStep(p,0,-1,5,.1,()=>false);assert.ok(Math.abs(p.z+.5)<1e-9);
 p={x:0,z:0};moveStep(p,1,0,5,.12,x=>x>=.2&&x<=.4);assert.ok(p.x<.2);
-assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.0'"));
-assert.equal(require('./package-lock.json').version,'5.8.0');
+assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.1'"));
+assert.equal(require('./package-lock.json').version,'5.8.1');
 console.log('OK: perfis VR, deslocamento em frames lentos, colisões em subpassos e versões.');
 
 const {menuAction}=require('./webxr');
@@ -44,3 +44,10 @@ const {canSnap}=require("./webxr");assert.equal(canSnap(.1,.3),true);assert.equa
 
 assert.equal(menuAction({x:.5,y:.37}),"2d");assert.equal(stepMenu("2d",1),"close");
 assert.ok(fs.readFileSync("simulador.js","utf8").includes("if(vr.active||!state.running||state.dialog)"));
+
+const {keyboardAxes}=require('./webxr');
+assert.deepEqual(keyboardAxes(new Set(['w'])),{x:0,z:-1});
+assert.deepEqual(keyboardAxes(new Set(['a','s'])),{x:-1,z:1});
+assert.deepEqual(keyboardAxes(new Set(['w','s'])),{x:0,z:0});
+assert.deepEqual(keyboardAxes(new Set(['e'])),{x:0,z:0});
+console.log('OK: fallback WASD VR sem acionar interação 2D.');

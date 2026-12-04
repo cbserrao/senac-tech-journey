@@ -1,3 +1,7 @@
+# V5.8.1 — Teclado VR
+
+WASD direto como alternativa ao analógico esquerdo, sem reativar E convencional. Clique no cenário para dar foco; no emulador, habilite o modo teclado por aba.
+
 # V5.7.7 — Troca de curso e aula na mesma turma
 
 No HUB do professor, encerre a aula atual e selecione qualquer curso da área cadastrada. O curso original permanece como referência; a aula ativa determina as práticas liberadas. O histórico é mantido. Nenhuma migração SQL necessária.
