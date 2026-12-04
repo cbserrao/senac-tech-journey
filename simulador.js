@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.6.1';
+const APP_VERSION='v5.7.0';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1593,7 +1593,7 @@ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase())); window.add
 function blocked(x,z){ return (world.regionAt(x,z)==='maker'&&(!session||(!session.teacher&&!makerOpen))) || (x<-50||x>47) || z<-18 || z>44 || world.doorBlocked(x,z,{greeted:state.greeted}) || walls.some(b=>Math.abs(x-b.x)<b.w/2+.34 && Math.abs(z-b.z)<b.d/2+.34); }
 let graphicsQuality=compactGraphics?'low':'medium';try{const v=localStorage.getItem('stj-graphics');if(window.STJHud.profiles[v])graphicsQuality=v;}catch{}
 function setGraphics(v){const cfg=window.STJHud.profiles[v];if(!cfg)return;graphicsQuality=v;renderer.shadowMap.enabled=cfg.shadow;try{localStorage.setItem('stj-graphics',v);}catch{}resize();}
-function resize(){ const w=root.clientWidth,h=root.clientHeight; if(!w||!h) return; camera.aspect=w/h; camera.updateProjectionMatrix(); const cfg=window.STJHud.profiles[graphicsQuality];const rh=Math.max(1,Math.round(Math.min(h*Math.min(devicePixelRatio||1,cfg.scale),cfg.cap))); renderer.setSize(Math.round(rh*w/h),rh,false); }
+function resize(){ if(renderer.xr.isPresenting)return; const w=root.clientWidth,h=root.clientHeight; if(!w||!h) return; camera.aspect=w/h; camera.updateProjectionMatrix(); const cfg=window.STJHud.profiles[graphicsQuality];const rh=Math.max(1,Math.round(Math.min(h*Math.min(devicePixelRatio||1,cfg.scale),cfg.cap))); renderer.setSize(Math.round(rh*w/h),rh,false); }
 window.addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObserver(resize).observe(root); setGraphics(graphicsQuality);
 async function openMakerPC(i){
  if(!session||session.teacher||!makerOpen){fullMessage('A Sala Maker precisa ser liberada pelo professor.');return;}
@@ -1609,20 +1609,22 @@ function hudPortrait(){let r,person;try{r=new T.WebGLRenderer({antialias:true,al
 function hudSettings(){const d=markActivity(createDialog('CONFIGURAÇÕES','<h2>Qualidade gráfica do campus</h2><p>Reduza a resolução e as sombras para melhorar o desempenho.</p><label>Qualidade <select id="hud-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select></label> <button id="hud-back">Voltar ao jogo</button><p>Atalho H: ocultar ou restaurar o HUD. As atividades mantêm sua qualidade original.</p>'));const sel=d.querySelector('#hud-quality');sel.value=graphicsQuality;sel.onchange=()=>setGraphics(sel.value);d.querySelector('#hud-back').onclick=()=>closeDialog(d);}
 const rpg=window.STJHud.create({host:root,state,model:evolutionModel,level:window.STJMissions.evolution,balance:done=>window.STJShop.balance(state.wallet,done),identity:()=> (session?.code||'solo')+'|'+state.studentName,portrait:{key:()=>JSON.stringify([avatarStyle,window.STJShop.normalize(state.wallet).skin,state.teacherMode]),render:hudPortrait},actions:{inventory:()=>openShop('Todos',true),shop:()=>social.querySelector('#mp-shop').click(),missions:openMissions,map:()=>navigation.toggle(),settings:hudSettings},quality:()=>graphicsQuality,applyQuality:setGraphics,sound:sfxSuccess});
 const mainCameraAim=new T.Vector3(-3,2.5,3);
+const vr=window.STJXR.create({T,renderer,scene,root,ready:()=>state.running&&!state.dialog&&!state.satTI,position:()=>player.g.position,notice:fullMessage,resize,onInteract:interact});
 function frame(now){
-  requestAnimationFrame(frame);
-  const dt=Math.min((now-last)/1000,.05); last=now;
+  vr.update();
+  const dt=Math.max(0,Math.min((now-last)/1000,.05)); last=now;
   if(root.querySelector('[data-maker-arena="true"]')){if(!session||now-lastSync>=2000)sendPresence();return;}
   const p=player.g.position; if(state.running&&world.regionAt(p.x,p.z)==='maker'&&(!session||(!session.teacher&&!makerOpen))){p.set(world.marks.makerEntry.x,.1,world.marks.makerEntry.z);} if(state.enrolled && world.regionAt(p.x,p.z)==='ti' && !state.arrivedTI){state.arrivedTI=true;showMission('Você chegou à sala de TI! Vá até a mesa destacada e pressione E para sentar.');} world.update(p,dt,state.running,{greeted:state.greeted,onDoor:(x,z)=>audio.spatial('door',x-p.x,z-p.z)});
   if(state.running && !state.dialog && !state.satTI){
     let inputX=(Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))) + moveJoy.x;
     let inputZ=(Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'))) + moveJoy.y;
+    if(vr.active){const input=vr.input();inputX=input.x;inputZ=input.z;}
     const n=Math.hypot(inputX,inputZ);
     if(n){
-      inputX/=n; inputZ/=n;
+      const divisor=vr.active?Math.max(1,n):n;inputX/=divisor; inputZ/=divisor;
       const worldX = inputX;
       const worldZ = inputZ;
-      const speed=4.25; const nx=p.x+worldX*speed*dt, nz=p.z+worldZ*speed*dt;
+      const speed=vr.active?2.2:4.25; const nx=p.x+worldX*speed*dt, nz=p.z+worldZ*speed*dt;
       const oldX=p.x,oldZ=p.z; if(!blocked(nx,p.z)) p.x=nx;
       if(!blocked(p.x,nz)) p.z=nz; stepDistance+=Math.hypot(p.x-oldX,p.z-oldZ);if(stepDistance>=1.55){stepDistance-=1.55;audio.play('step');}
       player.g.rotation.y=Math.atan2(worldX,worldZ);
@@ -1651,7 +1653,8 @@ function frame(now){
   const cameraBlend=1-Math.exp(-dt*6);
   camera.position.lerp(target,cameraBlend);
   mainCameraAim.lerp(aim,cameraBlend);camera.lookAt(mainCameraAim);
-  const zone=world.applyView(p,state.running,camera);world.makerDoor.visible=(zone==='outside'||zone==='maker'||zone==='makerCorridor')&&(!session||(!session.teacher&&!makerOpen)); if(state.running)audio.environment(zone,p.x,p.z,state.dialog);
+  vr.place();
+  const zone=world.applyView(p,state.running,vr.active?vr.camera:camera,vr.active);world.makerDoor.visible=(zone==='outside'||zone==='maker'||zone==='makerCorridor')&&(!session||(!session.teacher&&!makerOpen)); if(state.running)audio.environment(zone,p.x,p.z,state.dialog);
   const inside=zone!=='outside';
   ambient.intensity=T.MathUtils.lerp(ambient.intensity,inside?.82:1.32,1-Math.exp(-dt*5));
   sun.visible=!inside; sun.target.position.set(p.x,0,p.z);sun.position.set(p.x-12,20,p.z+10);sun.target.updateMatrixWorld();
@@ -1667,7 +1670,7 @@ function frame(now){
   if(session&&state.running&&!state.dialog){const lab=lessonRoom();if(lab!==lessonZone){lessonZone=lab;if(aulaCatalog.rooms[lab]&&session.teacher)openLessonTeacher(lab);else if(lessonActive()&&state.enrolled&&currentLesson.room===lab)openLessonStudent(lab);}const missionNode=root.querySelector('#tj-mission');missionNode.textContent=lessonText();missionNode.parentElement.querySelector('b').textContent='AULA PRÁTICA';}else if(!session)lessonZone='';
   const gps=navigation.update(now,p,player.g.rotation.y);if(gps?.active)guideTarget=gps.target;
   if(guideTarget){ guideArrow.visible=true; guideArrow.position.set(guideTarget.x, 2.55 + Math.sin(now*0.006)*0.18, guideTarget.z); } else guideArrow.visible=false;
-  refinePose(player,state.satTI);syncWorld(now,dt,zone);rpg.update(now,navigation.status());for(const r of remote.values())refinePose(r.person,r.seated);renderer.render(scene,camera);
+  refinePose(player,state.satTI);syncWorld(now,dt,zone);rpg.update(now,navigation.status());for(const r of remote.values())refinePose(r.person,r.seated);player.g.visible=!vr.active;renderer.render(scene,vr.active?vr.camera:camera);
 }
-camera.position.set(18,45,75); requestAnimationFrame(frame);
+camera.position.set(18,45,75); renderer.setAnimationLoop(frame);
 })();

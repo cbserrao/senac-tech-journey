@@ -684,8 +684,8 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     return {o,bounds,center,size,memberships,materials};
   });
   const background=new T.Color(0x0b172b), day=new T.Color(0x9ec9ed);
-  let activeRegion='outside', previousRegion=null;
-  function applyView(p,running,camera){
+  let activeRegion='outside', previousRegion=null,previousImmersive=false;
+  function applyView(p,running,camera,immersive=false){
     activeRegion=running?regionAt(p.x,p.z):'outside';
     const inside=activeRegion!=='outside';
     scene.background.copy(inside?background:day);scene.fog.color.copy(inside?background:day);
@@ -696,15 +696,15 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
       if(o.userData.shopSign){o.visible=!inside||activeRegion==='shop';continue;}
       if(o.userData.electricSign){o.visible=!inside||['electric','makerCorridor','reception'].includes(activeRegion);continue;}
       if(o.userData.makerSign){o.visible=!inside||activeRegion==='maker'||activeRegion==='makerCorridor'||activeRegion==='reception';continue;}
-      if(o.userData.exteriorOnly){o.visible=!inside;continue;}
+      if(o.userData.exteriorOnly){o.visible=!inside||(immersive&&o===roof);continue;}
       if(corridorRoofs.includes(o)){if(inside)o.visible=false;continue;}
       if(o.userData.lightFixture){o.visible=o.userData.lightFixture===activeRegion;continue;}
       if(o.userData && o.userData.alwaysVisible){ o.visible=true; if(camera)o.quaternion.copy(camera.quaternion); o.material.depthTest=false; o.material.depthWrite=false; o.renderOrder=100; continue; }
       const isTIDoor=tiLeaves.includes(o);
       const active=memberships.includes(activeRegion)||(isTIDoor&&(activeRegion==='ti'||activeRegion==='patio'));
-      if(activeRegion!==previousRegion){for(const {mat,color} of materials)mat.color.copy(color).multiplyScalar(inside&&!active?.12:1);}
+      if(activeRegion!==previousRegion||immersive!==previousImmersive){for(const {mat,color} of materials)mat.color.copy(color).multiplyScalar(!immersive&&inside&&!active?.12:1);}
       o.visible=true;
-      if(!inside)continue;
+      if(!inside||immersive)continue;
       // Mantém apenas piso/silhueta escura nos cômodos fora do foco.
       if(!active){o.visible=size.y<.32&&bounds.max.y<.45;continue;}
       const wall=size.y>2.25&&(size.x<.48||size.z<.48);
@@ -715,7 +715,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
       // Paredes que interceptam a linha de visão da câmera ao personagem.
       if(!isTIDoor&&wall&&camera){const target=new T.Vector3(p.x,1.35,p.z);const delta=target.clone().sub(camera.position);const length=delta.length();const ray=new T.Ray(camera.position,delta.normalize());const hit=ray.intersectBox(bounds,new T.Vector3());if(hit&&hit.distanceTo(camera.position)<length-.3)o.visible=false;}
     }
-    previousRegion=activeRegion;
+    previousRegion=activeRegion;previousImmersive=immersive;
     return activeRegion;
   }
   return {

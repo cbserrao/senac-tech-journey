@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const {axes}=require('./webxr');
+assert.deepEqual(axes(),{x:0,z:0});
+assert.deepEqual(axes({axes:[.1,-.17]}),{x:0,z:0});
+assert.deepEqual(axes({axes:[0,0,.7,-.8]}),{x:.7,z:-.8});
+assert.deepEqual(axes({axes:[-.8,.6]}),{x:-.8,z:.6});
+const fs=require('node:fs');
+for(const file of ['index.html','carregador-canva.js','server.js'])assert.ok(fs.readFileSync(file,'utf8').includes('webxr.js'));
+assert.equal(require('./package.json').version,'5.7.0');
+console.log('OK: eixos WebXR, zona morta, carregadores, rota estática e versão. Sessão XR real não testada.');
