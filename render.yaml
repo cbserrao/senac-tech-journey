@@ -1,0 +1,19 @@
+# Opcional para Blueprint; para serviço existente, use o painel sem recriá-lo.
+services:
+  - type: web
+    name: senac-tech-journey
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TEACHER_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: CANVA_ORIGINS
+        sync: false

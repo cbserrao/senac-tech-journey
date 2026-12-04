@@ -1,1 +1,12 @@
-{"name": "senac-tech-journey", "version": "5.6.0", "private": true, "scripts": {"start": "node server.js"}, "engines": {"node": ">=22"}}
+{
+  "name": "senac-tech-journey",
+  "version": "5.6.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-aulas.js && node test-coop-all-stages.js && node test-coop-prediction.js && node test-coop.js && node test-hud.js && node test-inventario.js && node test-maker.js && node test-missoes.js && node test-persistencia.js"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
