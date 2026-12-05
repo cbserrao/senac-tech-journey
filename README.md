@@ -582,5 +582,5 @@ Oito encaixes guiados em gabinete virtual, Grip ou laser, conclusão explícita 
 ## V5.8.17 — Guias visuais de montagem VR
 Contorno ciano pulsante na peça atual enquanto estiver na bandeja; seta laranja animada sobre o encaixe, verde ao mirar corretamente com a peça em mãos. Indicadores removidos após concluir as oito etapas.
 
-## v5.8.19 — Ocultação da bancada original
+## v5.8.20 — Ocultação da bancada original
 A mesa de manutenção, pernas e grupo de acessórios são identificados na criação do cenário. Durante a montagem VR, applyView respeita essa identificação a cada quadro; ao sair, a visibilidade normal retorna. Sem ocultação por distância.
