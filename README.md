@@ -573,7 +573,7 @@ Menu pessoal VR com mapa, velocidade, ranking e saída do VR. O painel de práti
 ## V5.8.12 — Montagem interna VR
 Oito encaixes guiados em gabinete virtual, Grip ou laser, conclusão explícita e registro da prática 1. Versão simplificada: periféricos, parafusos, BIOS e instalação de SO permanecem na experiência convencional. Não testado em headset.
 
-## V5.8.13 — Abertura da montagem VR
+## V5.8.14 — Abertura da montagem VR
 - Copia a pose durante o quadro XR e não reutiliza XRFrame após a autorização assíncrona.
 - Bloqueia novas interações durante a abertura e mostra avisos separados do menu pessoal.
 - Instrução da bancada na altura aproximada dos olhos.
