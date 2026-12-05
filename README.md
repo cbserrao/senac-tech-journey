@@ -600,5 +600,5 @@ Montagem VR: quatro parafusos guiados da placa-mãe antes do processador e tampa
 ### V5.8.26
 Fase externa VR após fechamento: HDMI nas duas pontas, USB teclado/mouse e alimentação IEC/tomada simulada. Painel traseiro didático voltado para cima. Sem energização real ou teste de BIOS.
 
-### V5.8.27 — Energização e POST simulado em VR
+### V5.8.28 — Energização e POST simulado em VR
 Após as 23 conexões e etapas internas, pressione POWER. LEDs, rotores demonstrativos e monitor apresentam a sequência simulada de POST. Conclusão somente após o teste. Não instala um sistema operacional.
