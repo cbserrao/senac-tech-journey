@@ -596,3 +596,6 @@ Montagem VR com 12 etapas: SSD M.2, GPU e duas ventoinhas adicionados. Modelos d
 
 ### V5.8.25
 Montagem VR: quatro parafusos guiados da placa-mãe antes do processador e tampa lateral ao final. 17 etapas. Fixação didática pelo gatilho; não simula torque.
+
+### V5.8.26
+Fase externa VR após fechamento: HDMI nas duas pontas, USB teclado/mouse e alimentação IEC/tomada simulada. Painel traseiro didático voltado para cima. Sem energização real ou teste de BIOS.
