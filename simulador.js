@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.8.17';
+const APP_VERSION='v5.8.18';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1676,7 +1676,7 @@ function frame(now,xrFrame){
   camera.position.lerp(target,cameraBlend);
   mainCameraAim.lerp(aim,cameraBlend);camera.lookAt(mainCameraAim);
   vr.place();
-  const zone=world.applyView(p,state.running,vr.active?vr.camera:camera,vr.active);world.makerDoor.visible=(zone==='outside'||zone==='maker'||zone==='makerCorridor')&&(!session||(!session.teacher&&!makerOpen)); if(state.running)audio.environment(zone,p.x,p.z,state.dialog);
+  const zone=world.applyView(p,state.running,vr.active?vr.camera:camera,vr.active,vr.assemblyActive);world.makerDoor.visible=(zone==='outside'||zone==='maker'||zone==='makerCorridor')&&(!session||(!session.teacher&&!makerOpen)); if(state.running)audio.environment(zone,p.x,p.z,state.dialog);
   const inside=zone!=='outside';
   ambient.intensity=T.MathUtils.lerp(ambient.intensity,inside?.82:1.32,1-Math.exp(-dt*5));
   sun.visible=!inside; sun.target.position.set(p.x,0,p.z);sun.position.set(p.x-12,20,p.z+10);sun.target.updateMatrixWorld();

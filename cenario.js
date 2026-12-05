@@ -386,10 +386,11 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   const tiSpots=[];
   for(const x of [-31.2,-27.5,-23.8,-20.1,-16.9]) for(const z of [11.1,15.5]) {
     const maintenance=x===-31.2&&z===15.5;
+    const deskStart=scene.children.length;
     if(!maintenance)tiSpots.push({x,z});
     solid(2.7,.15,1.25,x,1.02,z,0xc1a77d);
     for(const dx of [-1.18,1.18]) for(const dz of [-.48,.48]) box(.12,.96,.12,x+dx,.48,z+dz,dark);
-    if(maintenance){maintenanceStation(x,z);continue;}
+    if(maintenance){maintenanceStation(x,z);for(const o of scene.children.slice(deskStart))o.userData.assemblyOriginalDesk=true;continue;}
     box(.9,.58,.12,x+.22,1.53,z-.28,dark);box(.78,.45,.025,x+.22,1.53,z-.205,0x15283d);
     box(.13,.2,.14,x+.22,1.19,z-.28,gray);box(.38,.045,.3,x+.22,1.12,z-.23,dark);
     box(.64,.055,.26,x+.22,1.12,z+.25,dark);for(let k=0;k<7;k++)box(.06,.008,.17,x-.05+k*.08,1.153,z+.25,0x52616e);
@@ -731,7 +732,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   });
   const background=new T.Color(0x0b172b), day=new T.Color(0x9ec9ed);
   let activeRegion='outside', previousRegion=null,previousImmersive=false;
-  function applyView(p,running,camera,immersive=false){
+  function applyView(p,running,camera,immersive=false,assemblyActive=false){
     activeRegion=running?regionAt(p.x,p.z):'outside';
     const inside=activeRegion!=='outside';
     scene.background.copy(inside?background:day);scene.fog.color.copy(inside?background:day);
@@ -739,6 +740,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     for(const {l,zone,power} of localLights){l.intensity=zone===activeRegion?power*(activeRegion==='outside'?1:.65):0;l.visible=zone===activeRegion;}
     for(const v of visual){
       const {o,bounds,center,size,memberships,materials}=v;
+      if(assemblyActive&&o.userData.assemblyOriginalDesk){o.visible=false;continue;}
       if(o.userData.shopSign){o.visible=!inside||activeRegion==='shop';continue;}
       if(o.userData.electricSign){o.visible=!inside||['electric','makerCorridor','reception'].includes(activeRegion);continue;}
       if(o.userData.makerSign){o.visible=!inside||activeRegion==='maker'||activeRegion==='makerCorridor'||activeRegion==='reception';continue;}
