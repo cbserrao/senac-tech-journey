@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.8.3';
+const APP_VERSION='v5.8.4';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1618,7 +1618,7 @@ async function openVRLesson(){
  const l=currentLesson,s=session;
  if(!lessonActive()||lessonRoom()!==l.room){vr.showMessage('Vá ao laboratório da aula liberada pelo professor.');return;}
  const pending=l.ids.find(id=>!(l.mine||[]).includes(id));
- if(pending==='0'&&!near(world.marks.tiSeat,1.6)){vr.showMessage('Aproxime-se da bancada marcada pelo círculo azul na Sala de TI.');return;}
+ if(pending==='0'&&!near(world.marks.tiSeat,1.6)){vr.showMessage('Aproxime-se da bancada indicada pela seta azul na Sala de TI.');return;}
  if(pending!=='0'){vr.showMessage(pending==null?'Todas as práticas foram concluídas.':'Próxima prática ainda em 2D. Escolha Abrir em 2D.');return;} if(!lessonAllowed('0')){vr.showMessage('Conclua a atividade anterior primeiro.');return;}
  vrStarting=true;
  try{const v=await multi.api('lesson-begin',{code:s.code,token:s.token,lesson:l.id,activity:'0'});
