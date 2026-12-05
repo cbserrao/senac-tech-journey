@@ -566,3 +566,6 @@ A estação VR existente recebe gabinete aberto, placas, monitor, periféricos, 
 - Cinco dedos segmentados por mão, curvatura suavizada pelo gatilho e grip; cores do avatar preservadas. Não é rastreamento óptico de dedos.
 - Alunos abrem o HUB convencional voluntariamente por E/OK; aproximação das portas com alcance ampliado. Preserva a passagem pela portaria já realizada ao ingressar numa turma. Sala Maker continua protegida.
 - Validação visual em WebXR ainda necessária.
+
+## V5.8.8 — Menu pessoal e bancadas de aula
+Menu pessoal VR com mapa, velocidade, ranking e saída do VR. O painel de práticas é exclusivo da bancada da aula ativa; práticas não convertidas são explicitamente identificadas como 2D e encerram a sessão XR ao escolhê-las. Seta e brilho independem do tipo de prática. Confirmações internas para encerramento de aula e saída do jogo. Mãos articuladas preservadas; distância da bancada 1,85 unidades. Teste visual em headset pendente.
