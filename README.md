@@ -590,3 +590,6 @@ Placa-mãe dedicada de 46 × 54 cm na escala virtual, socket e slots DIMM alinha
 
 ### V5.8.23 — bancada VR
 Gabinete com trilhos metálicos, suportes, grelha, passagens de cabos e baias; contornos de encaixe por componente; bandejas com escala de exposição independente; bancada centralizada sem alterar a orientação do headset. Oito etapas mantidas.
+
+## V5.8.24
+Montagem VR com 12 etapas: SSD M.2, GPU e duas ventoinhas adicionados. Modelos didáticos, encaixes guiados, sem alteração de banco.
