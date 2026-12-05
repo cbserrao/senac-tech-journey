@@ -6,7 +6,7 @@ assert.deepEqual(axes({axes:[0,0,.7,-.8]}),{x:.7,z:-.8});
 assert.deepEqual(axes({axes:[-.8,.6]}),{x:-.8,z:.6});
 const fs=require('node:fs');
 for(const file of ['index.html','carregador-canva.js','server.js'])assert.ok(fs.readFileSync(file,'utf8').includes('webxr.js'));
-assert.equal(require('./package.json').version,'5.8.28');
+assert.equal(require('./package.json').version,'5.8.29');
 console.log('OK: eixos WebXR, zona morta, carregadores, rota estática e versão. Sessão XR real não testada.');
 const {clearPath,groundHit,forwardTarget}=require('./webxr');
 assert.equal(clearPath({x:0,z:0},{x:5,z:0},()=>false),true);
@@ -25,8 +25,8 @@ const {speedFor,moveStep}=require('./webxr');
 assert.equal(speedFor('normal'),3.8);assert.equal(speedFor('fast'),5);assert.equal(speedFor('comfort'),2.2);
 let p={x:0,z:0};moveStep(p,0,-1,5,.1,()=>false);assert.ok(Math.abs(p.z+.5)<1e-9);
 p={x:0,z:0};moveStep(p,1,0,5,.12,x=>x>=.2&&x<=.4);assert.ok(p.x<.2);
-assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.28'"));
-assert.equal(require('./package-lock.json').version,'5.8.28');
+assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.29'"));
+assert.equal(require('./package-lock.json').version,'5.8.29');
 console.log('OK: perfis VR, deslocamento em frames lentos, colisões em subpassos e versões.');
 
 const {menuAction}=require('./webxr');
@@ -72,3 +72,9 @@ const scenarioSource=fs.readFileSync('cenario.js','utf8');assert.ok(scenarioSour
 const {fasteningPoints}=require('./webxr');assert.equal(fasteningPoints().length,4);assert.equal(new Set(fasteningPoints().map(p=>p.join(','))).size,4);assert.ok(fasteningPoints().every(([x,y,z])=>x>=.25&&x<=.79&&y===.106&&Math.abs(z)<=.31));console.log('OK: quatro pontos de fixação da placa-mãe.');
 
 const powerSource=fs.readFileSync('webxr.js','utf8');assert.ok(powerSource.includes('b.index!==b.pieces.length||b.poweredAt!==null'));assert.ok(powerSource.includes('b.bootReady&&hit?.object===b.panel'));assert.ok(powerSource.includes('fan.rotation.y=elapsed*.014'));console.log('OK: bloqueios de energização e conclusão (verificação estática).');
+const rearSource=fs.readFileSync('webxr.js','utf8');
+assert.ok(rearSource.includes('slot.rotation.x=Math.PI/2'));
+assert.ok(rearSource.includes('for(const o of b.internalObjects)o.visible=false'));
+assert.ok(rearSource.includes('b.group.position.lerpVectors(b.focusFrom,b.focusTo'));
+assert.ok(rearSource.includes('b.liveCable.geometry.attributes.position.needsUpdate=true'));
+console.log('OK: integração estática da aproximação, alvos verticais e cabo dinâmico.');

@@ -602,3 +602,6 @@ Fase externa VR após fechamento: HDMI nas duas pontas, USB teclado/mouse e alim
 
 ### V5.8.28 — Energização e POST simulado em VR
 Após as 23 conexões e etapas internas, pressione POWER. LEDs, rotores demonstrativos e monitor apresentam a sequência simulada de POST. Conclusão somente após o teste. Não instala um sistema operacional.
+
+### V5.8.29 — Conexões externas VR
+Traseira voltada para o aluno, aproximação suave da bancada sem mover a câmera XR, alvos verticais, etiquetas ampliadas e linha dinâmica do cabo na mão. A montagem interna é ocultada na fase externa.
