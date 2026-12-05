@@ -593,3 +593,6 @@ Gabinete com trilhos metálicos, suportes, grelha, passagens de cabos e baias; c
 
 ## V5.8.24
 Montagem VR com 12 etapas: SSD M.2, GPU e duas ventoinhas adicionados. Modelos didáticos, encaixes guiados, sem alteração de banco.
+
+### V5.8.25
+Montagem VR: quatro parafusos guiados da placa-mãe antes do processador e tampa lateral ao final. 17 etapas. Fixação didática pelo gatilho; não simula torque.
