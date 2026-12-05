@@ -579,5 +579,5 @@ Oito encaixes guiados em gabinete virtual, Grip ou laser, conclusão explícita 
 - Instrução da bancada na altura aproximada dos olhos.
 - Validação em headset/emulador pendente.
 
-## V5.8.16 — Guias visuais de montagem VR
+## V5.8.17 — Guias visuais de montagem VR
 Contorno ciano pulsante na peça atual enquanto estiver na bandeja; seta laranja animada sobre o encaixe, verde ao mirar corretamente com a peça em mãos. Indicadores removidos após concluir as oito etapas.
