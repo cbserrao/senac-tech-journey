@@ -552,3 +552,6 @@ Na Sala de TI, com a prática Componentes do computador liberada e pendente, abr
 
 ## V5.8.2 — Bancada e inspeção VR
 Na prática oficial Componentes do computador, siga o círculo azul até a bancada da Sala de TI e abra a atividade pelo menu VR (raio de 1,6 unidades). Analógico esquerdo seleciona respostas, direito horizontal gira o modelo solto e direito vertical amplia/reduz o modelo. Grip segura a peça para inspeção e soltar devolve ao painel. O laser termina em ponto azul, com interseção nos elementos interativos ou projeção no piso/alcance padrão. Demais práticas mantêm os modos existentes.
+
+## V5.8.3 — Foco por laser
+O laser direito destaca as respostas ao passar sobre elas; gatilho ou A confirma. O analógico permanece disponível quando o laser não aponta para uma resposta.
