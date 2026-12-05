@@ -22,6 +22,8 @@ function canSnap(distance,angle){return Number.isFinite(distance)&&Number.isFini
 function keyboardAxes(keys){return {x:Number(keys.has("d"))-Number(keys.has("a")),z:Number(keys.has("s"))-Number(keys.has("w"))};}
 function zoomScale(value,axis,dt){return Math.max(.65,Math.min(1.65,value-axis*Math.min(.1,Math.max(0,dt))*1.3));}
 function stationNear(p,st){return !!st&&Math.hypot(p.x-st.x,p.z-st.z)<=1.6;}
+// Controller-driven finger articulation (not optical hand tracking).
+function fingerPose(trigger=0,grip=0){const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));const t=clamp(trigger),g=clamp(grip);return [Math.max(.18+g*.55,t*.72),Math.max(t,g)*.95,.12+g*.88,.18+g*.82,.24+g*.76];}
 function create({T,renderer,scene,root,ready,position,notice,resize,onInteract,onVRInteract,blocked,avatar,mission,station}){
  const rig=new T.Group(), camera=new T.PerspectiveCamera(65,1,.05,190);rig.add(camera);scene.add(rig);
  const button=document.createElement('button');button.textContent='VR · verificar';button.style.cssText='position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:9;padding:10px;background:#102849;color:white;border:1px solid #f7941d;border-radius:8px;font:bold 13px Arial;display:none';root.append(button);
@@ -76,10 +78,17 @@ function create({T,renderer,scene,root,ready,position,notice,resize,onInteract,o
  const controllers=[0,1].map(i=>{const c=renderer.xr.getController(i);const ray=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-2)]),new T.LineBasicMaterial({color:0x6ae7ff}));c.add(ray);c.userData.ray=ray;const dot=new T.Mesh(new T.SphereGeometry(.012,12,8),new T.MeshBasicMaterial({color:0x249bff,depthTest:false,depthWrite:false,toneMapped:false}));dot.renderOrder=1005;dot.position.z=-2;c.add(dot);c.userData.dot=dot;rig.add(c);c.visible=false;
  const grip=renderer.xr.getControllerGrip(i);rig.add(grip);grip.visible=false;const hand=new T.Group();grip.add(hand);
  const skin=new T.MeshStandardMaterial({color:0xc9956e,roughness:.85});const sleeve=new T.MeshStandardMaterial({color:0xf7941d,roughness:.9});
- const cube=(w,h,d,x,y,z,mat)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);hand.add(m);};
- cube(.085,.075,.115,0,0,-.035,skin);cube(.028,.05,.065,.05,0,-.025,skin);cube(.09,.08,.12,0,0,.08,sleeve);grips.push({grip,skin,sleeve,ray});
- c.addEventListener('connected',e=>{grip.visible=true;if(e.data.handedness==='right')rightSource=c;});
- c.addEventListener('disconnected',()=>{if(bench?.held?.controller===c)dropPiece(false);releaseQuiz(c);grip.visible=false;if(rightSource===c){rightSource=null;clearAim();}});
+ const cube=(w,h,d,x,y,z,mat,parent=hand)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;};
+ const palm=cube(.079,.038,.092,0,0,-.025,skin);cube(.082,.054,.09,0,0,.065,sleeve);
+ const digits=[];const thumbRoot=new T.Group();thumbRoot.position.set(.041,-.005,-.008);thumbRoot.rotation.y=-.90;hand.add(thumbRoot);
+ function digit(parent,x,z,lengths,radius,thumb=false){let prev=parent;const joints=[];for(let k=0;k<lengths.length;k++){const j=new T.Group();j.position.set(k===0?x:0,k===0?0:0,k===0?z:-lengths[k-1]);prev.add(j);const len=lengths[k];const seg=new T.Mesh(new T.CapsuleGeometry(radius,Math.max(.001,len-radius*2),3,6),skin);seg.rotation.x=Math.PI/2;seg.position.z=-len/2;j.add(seg);joints.push(j);prev=j;}digits.push({joints,thumb});}
+ digit(thumbRoot,0,0,[.027,.024],.010,true);
+ for(const [x,z,l,r] of [[.029,-.068,[.031,.022,.017],.009],[.010,-.073,[.034,.024,.018],.0095],[-.010,-.071,[.032,.023,.017],.009],[-.029,-.064,[.025,.018,.014],.0075]])digit(hand,x,z,l,r);
+ const model={grip,skin,sleeve,ray,hand,digits,source:null,trigger:false,squeeze:false};grips.push(model);
+ c.addEventListener('connected',e=>{grip.visible=true;model.source=e.data;hand.scale.x=e.data.handedness==='left'?-1:1;if(e.data.handedness==='right')rightSource=c;});
+ c.addEventListener('selectstart',()=>{model.trigger=true;});c.addEventListener('selectend',()=>{model.trigger=false;});
+ c.addEventListener('squeezestart',()=>{model.squeeze=true;});c.addEventListener('squeezeend',()=>{model.squeeze=false;});
+ c.addEventListener('disconnected',()=>{model.source=null;model.trigger=false;model.squeeze=false;if(bench?.held?.controller===c)dropPiece(false);releaseQuiz(c);grip.visible=false;if(rightSource===c){rightSource=null;clearAim();}});
  c.addEventListener('select',()=>selectMenu(c));
  c.addEventListener('squeezestart',()=>{if(quiz)grabQuiz(c);else if(bench&&!bench.held)grabToggle(c);});
  c.addEventListener('squeezeend',()=>{if(quiz)releaseQuiz(c);else if(bench?.held?.controller===c)dropPiece(true);});
@@ -124,6 +133,7 @@ function create({T,renderer,scene,root,ready,position,notice,resize,onInteract,o
  let lastInputTime=0;
  function input(frame){const now=performance.now(),dt=lastInputTime?Math.min(.1,(now-lastInputTime)/1000):0;lastInputTime=now;lastFrame=frame;viewerPose=frame?.getViewerPose(renderer.xr.getReferenceSpace())||null;let moveX=0,moveZ=0,turn=0,tele=0,menuPressed=false,confirmPressed=false;for(const source of session?.inputSources||[]){const a=axes(source.gamepad);if(source.handedness==='left'||source.handedness==='none'){moveX=a.x;moveZ=a.z;menuPressed=menuPressed||!!source.gamepad?.buttons?.[4]?.pressed;}else if(source.handedness==='right'){turn=a.x;tele=a.z;confirmPressed=!!source.gamepad?.buttons?.[4]?.pressed;menuPressed=menuPressed||!!source.gamepad?.buttons?.[5]?.pressed;}}
  if(Math.hypot(moveX,moveZ)<.18){const k=keyboardAxes(vrKeys);moveX=k.x;moveZ=k.z;}
+ for(const h of grips){const buttons=h.source?.gamepad?.buttons;const pose=fingerPose(Math.max(h.trigger?1:0,buttons?.[0]?.value||0),Math.max(h.squeeze?1:0,buttons?.[1]?.value||0));for(let i=0;i<h.digits.length;i++){const d=h.digits[i];for(let k=0;k<d.joints.length;k++){const target=-pose[i]*(d.thumb?.75:k===0?1.05:1.32);d.joints[k].rotation.x+=(target-d.joints[k].rotation.x)*(1-Math.exp(-dt*18));}}}
  updateLaser();
  if(quiz){if(!quiz.config.valid()||(menuPressed&&!menuLatch)){closeQuiz();}else{const vertical=moveZ;if(quiz.model&&Math.abs(tele)>.25){quiz.zoom=zoomScale(quiz.zoom,tele,dt);quiz.model.scale.copy(quiz.baseScale).multiplyScalar(quiz.zoom);}if(Math.abs(vertical)<.25)navLatch=false;if(Math.abs(vertical)>.55&&!navLatch&&!quiz.correct){quiz.selected=(quiz.selected+Math.sign(vertical)+3)%3;navLatch=true;drawQuiz();}if(quiz.model&&!quiz.held)quiz.model.rotation.y+=turn*.045;focusQuiz(rightSource);if(confirmPressed&&!quizLatch)quizConfirm();}quizLatch=confirmPressed;menuLatch=menuPressed;return {x:0,z:0};}
  if(bench){if(menuPressed&&!menuLatch){closeBench();requireNeutral=true;}else if(confirmPressed&&!benchPressed&&rightSource)grabToggle(rightSource);benchPressed=confirmPressed;menuLatch=menuPressed;if(bench)updateBench();return {x:0,z:0};}
@@ -140,5 +150,5 @@ function create({T,renderer,scene,root,ready,position,notice,resize,onInteract,o
  const forwardScale=-moveZ;confirmLatch=confirmPressed;return {x:right.x*moveX + forward.x*forwardScale, z:right.z*moveX + forward.z*forwardScale};}
  return {camera,place,input,exit,openQuiz,showMessage,get speed(){return speedFor(profile);},get profile(){return profile;},setProfile(v){if(!Object.hasOwn(speeds,v))return;profile=v;try{localStorage.setItem('stj-vr-speed',v);}catch{}redraw();},get active(){return !!session&&renderer.xr.isPresenting;},update(){const st=stationState();const showStation=!!st&&!quiz&&!bench&&!menuOpen;const closeStation=showStation&&stationNear(position(),st);stationGlow.visible=closeStation;stationPrompt.visible=closeStation;stationMark.visible=showStation;stationArrow.visible=showStation;stationHit.visible=showStation;if(st&&showStation){const t=performance.now()*0.004;const pulse=.95+Math.sin(t*1.8)*.08;stationMark.position.set(st.x,.08+Math.sin(t)*.008,st.z);stationMark.scale.setScalar(pulse);stationArrow.position.set(st.x,1.95+Math.sin(t*2.4)*.12,st.z);stationGlow.position.set(st.x,1.115,st.z);glowMaterial.opacity=.72+Math.sin(t*2)*.18;stationPrompt.position.set(st.x,2.65,st.z);stationArrow.scale.setScalar(.92+Math.sin(t*1.7)*.06);stationHit.position.set(st.x,1.30,st.z);}if(!session&&ready()&&!document.hidden&&Date.now()-lastCheck>3000)checkSupport();if(session){const m=mission?.()||'';if(m!==missionCache){missionCache=m;redraw();}const a=avatar?.();if(a)grips.forEach(v=>{v.skin.color.setHex(a.skin);v.sleeve.color.setHex(a.shirt);});}button.style.display=ready()&&!session?'block':'none';if(session&&!ready())exit().catch(()=>{});}};
 }
-g.STJXR={create,axes,moveStep};if(typeof module!=='undefined')module.exports={axes,clearPath,groundHit,forwardTarget,speedFor,moveStep,menuAction,stepMenu,canSnap,keyboardAxes,zoomScale,quizAction,stationNear};
+g.STJXR={create,axes,moveStep};if(typeof module!=='undefined')module.exports={axes,clearPath,groundHit,forwardTarget,speedFor,moveStep,menuAction,stepMenu,canSnap,keyboardAxes,zoomScale,quizAction,stationNear,fingerPose};
 })(typeof window!=='undefined'?window:globalThis);

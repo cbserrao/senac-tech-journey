@@ -6,7 +6,7 @@ assert.deepEqual(axes({axes:[0,0,.7,-.8]}),{x:.7,z:-.8});
 assert.deepEqual(axes({axes:[-.8,.6]}),{x:-.8,z:.6});
 const fs=require('node:fs');
 for(const file of ['index.html','carregador-canva.js','server.js'])assert.ok(fs.readFileSync(file,'utf8').includes('webxr.js'));
-assert.equal(require('./package.json').version,'5.8.6');
+assert.equal(require('./package.json').version,'5.8.7');
 console.log('OK: eixos WebXR, zona morta, carregadores, rota estática e versão. Sessão XR real não testada.');
 const {clearPath,groundHit,forwardTarget}=require('./webxr');
 assert.equal(clearPath({x:0,z:0},{x:5,z:0},()=>false),true);
@@ -25,8 +25,8 @@ const {speedFor,moveStep}=require('./webxr');
 assert.equal(speedFor('normal'),3.8);assert.equal(speedFor('fast'),5);assert.equal(speedFor('comfort'),2.2);
 let p={x:0,z:0};moveStep(p,0,-1,5,.1,()=>false);assert.ok(Math.abs(p.z+.5)<1e-9);
 p={x:0,z:0};moveStep(p,1,0,5,.12,x=>x>=.2&&x<=.4);assert.ok(p.x<.2);
-assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.6'"));
-assert.equal(require('./package-lock.json').version,'5.8.6');
+assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.7'"));
+assert.equal(require('./package-lock.json').version,'5.8.7');
 console.log('OK: perfis VR, deslocamento em frames lentos, colisões em subpassos e versões.');
 
 const {menuAction}=require('./webxr');
@@ -57,3 +57,5 @@ const {zoomScale}=require('./webxr');assert.ok(zoomScale(1,-1,.1)>1);assert.equa
 const {quizAction}=require('./webxr');for(let i=0;i<3;i++)assert.equal(quizAction({x:.5,y:1-(430+i*105)/900}),i);assert.equal(quizAction({x:.5,y:1-485/900}),null);assert.equal(quizAction({x:.01,y:.5}),null);assert.equal(quizAction(null),null);console.log('OK: seleção das respostas por laser, intervalos e margens.');
 
 const {stationNear}=require('./webxr');assert.equal(stationNear({x:0,z:0},{x:1.6,z:0}),true);assert.equal(stationNear({x:0,z:0},{x:1.7,z:0}),false);assert.equal(stationNear({x:0,z:0},null),false);console.log('OK: proximidade da bancada VR.');
+
+const {fingerPose}=require('./webxr');assert.equal(fingerPose().length,5);assert.ok(fingerPose(1,0)[1]>fingerPose(0,0)[1]);assert.ok(fingerPose(0,1).slice(1).every(v=>v>=.9));assert.deepEqual(fingerPose(3,3),fingerPose(1,1));console.log('OK: cinco dedos, resposta de gatilho e grip, limites de curvatura.');

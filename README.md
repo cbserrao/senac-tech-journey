@@ -561,3 +561,8 @@ Bancada no canto da TI, contorno azul pulsante e instrução flutuante a até 1,
 
 ## V5.8.6 — Bancada de manutenção detalhada
 A estação VR existente recebe gabinete aberto, placas, monitor, periféricos, armazenamento, cooler, ferramentas, pulseira ESD e cabos em geometria procedural. Objetos cenográficos fixos; a atividade oficial e o treino VR interativo continuam separados. Mãos articuladas previstas para etapa posterior.
+
+## V5.8.7 — Mãos articuladas e circulação
+- Cinco dedos segmentados por mão, curvatura suavizada pelo gatilho e grip; cores do avatar preservadas. Não é rastreamento óptico de dedos.
+- Alunos abrem o HUB convencional voluntariamente por E/OK; aproximação das portas com alcance ampliado. Preserva a passagem pela portaria já realizada ao ingressar numa turma. Sala Maker continua protegida.
+- Validação visual em WebXR ainda necessária.
