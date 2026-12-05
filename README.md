@@ -587,3 +587,6 @@ A mesa de manutenção, pernas e grupo de acessórios são identificados na cria
 
 ### V5.8.22 — Montagem VR
 Placa-mãe dedicada de 46 × 54 cm na escala virtual, socket e slots DIMM alinhados aos alvos; etiquetas sobre componentes disponíveis; zoom pelo analógico direito enquanto segura a peça (65% a 165%), restaurado ao encaixar ou devolver. Bancada centralizada. Validação visual em WebXR pendente.
+
+### V5.8.23 — bancada VR
+Gabinete com trilhos metálicos, suportes, grelha, passagens de cabos e baias; contornos de encaixe por componente; bandejas com escala de exposição independente; bancada centralizada sem alterar a orientação do headset. Oito etapas mantidas.
