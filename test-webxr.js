@@ -6,7 +6,7 @@ assert.deepEqual(axes({axes:[0,0,.7,-.8]}),{x:.7,z:-.8});
 assert.deepEqual(axes({axes:[-.8,.6]}),{x:-.8,z:.6});
 const fs=require('node:fs');
 for(const file of ['index.html','carregador-canva.js','server.js'])assert.ok(fs.readFileSync(file,'utf8').includes('webxr.js'));
-assert.equal(require('./package.json').version,'5.8.10');
+assert.equal(require('./package.json').version,'5.8.11');
 console.log('OK: eixos WebXR, zona morta, carregadores, rota estática e versão. Sessão XR real não testada.');
 const {clearPath,groundHit,forwardTarget}=require('./webxr');
 assert.equal(clearPath({x:0,z:0},{x:5,z:0},()=>false),true);
@@ -25,8 +25,8 @@ const {speedFor,moveStep}=require('./webxr');
 assert.equal(speedFor('normal'),3.8);assert.equal(speedFor('fast'),5);assert.equal(speedFor('comfort'),2.2);
 let p={x:0,z:0};moveStep(p,0,-1,5,.1,()=>false);assert.ok(Math.abs(p.z+.5)<1e-9);
 p={x:0,z:0};moveStep(p,1,0,5,.12,x=>x>=.2&&x<=.4);assert.ok(p.x<.2);
-assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.10'"));
-assert.equal(require('./package-lock.json').version,'5.8.10');
+assert.ok(fs.readFileSync('simulador.js','utf8').includes("APP_VERSION='v5.8.11'"));
+assert.equal(require('./package-lock.json').version,'5.8.11');
 console.log('OK: perfis VR, deslocamento em frames lentos, colisões em subpassos e versões.');
 
 const {menuAction}=require('./webxr');
@@ -60,3 +60,5 @@ const {stationNear}=require('./webxr');assert.equal(stationNear({x:0,z:0},{x:1.6
 const {fingerPose}=require('./webxr');assert.equal(fingerPose().length,5);assert.ok(fingerPose(1,0)[1]>fingerPose(0,0)[1]);assert.ok(fingerPose(0,1).slice(1).every(v=>v>=.9));assert.deepEqual(fingerPose(3,3),fingerPose(1,1));console.log('OK: cinco dedos, resposta de gatilho e grip, limites de curvatura.');
 
 const {activityButtons,nextActivityIndex}=require("./webxr");const items=[{id:"0",name:"Componentes"},{id:"1",name:"Montagem",locked:true},{id:"2",name:"Diagnóstico"},{id:"3",name:"Outra"}];assert.equal(menuAction({x:.5,y:.8},activityButtons(items)),"activity:0");assert.equal(menuAction({x:.5,y:.37},activityButtons(items)),"next");assert.equal(activityButtons(items,1)[0].id,"activity:3");assert.equal(nextActivityIndex(items),0);const items2=[{id:"0",name:"Componentes",done:true},{id:"1",name:"Montagem",locked:true},{id:"2",name:"Diagnóstico"},{id:"3",name:"Outra"}];assert.equal(nextActivityIndex(items2),2);assert.match(activityButtons(items2).find(v=>v.id==='activity:2').hint,/Próxima atividade/);assert.equal(stationNear({x:0,z:0},{x:1.8,z:0,radius:1.85}),true);console.log("OK: menu pessoal separado, próxima atividade, paginação da bancada e alcance configurável.");
+
+const {isVRActivity}=require('./webxr');assert.equal(isVRActivity('1'),true);assert.equal(isVRActivity('2'),false);assert.match(activityButtons([{id:'1',name:'Montagem'}])[0].hint,/Disponível em VR/);console.log('OK: montagem roteada para VR.');

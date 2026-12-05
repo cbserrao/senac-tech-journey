@@ -1,6 +1,6 @@
 (function(){'use strict';
 if (!window.THREE) { document.body.textContent='Não foi possível carregar Three.js.'; return; }
-const APP_VERSION='v5.8.10';
+const APP_VERSION='v5.8.11';
 const T=window.THREE, root=document.createElement('div');
 root.id='tech-journey'; root.dataset.version=APP_VERSION; root.style.cssText='position:fixed;inset:0;overflow:hidden;background:#122943;color:white;font:16px Arial,sans-serif;touch-action:none';
 document.body.append(root);
@@ -1623,11 +1623,12 @@ async function openVRLesson(id="0"){
  if(!session||session.teacher){vr.showMessage('Apenas alunos com aula liberada podem iniciar práticas.');return;}
  const l=currentLesson,s=session;
  if(!lessonActive()||lessonRoom()!==l.room){vr.showMessage('Vá ao laboratório da aula liberada pelo professor.');return;}
- if(!atReleasedStation()){vr.showMessage('Aproxime-se da bancada indicada pela seta azul.');return;}if(id!=='0'||!releasedActivities().some(a=>a.id===id&&!a.locked)){vr.showMessage('Prática indisponível.');return;}
+ if(!atReleasedStation()){vr.showMessage('Aproxime-se da bancada indicada pela seta azul.');return;}if(!['0','1'].includes(id)||!releasedActivities().some(a=>a.id===id&&!a.locked)){vr.showMessage('Prática indisponível.');return;}
  vrStarting=true;
- try{const v=await multi.api('lesson-begin',{code:s.code,token:s.token,lesson:l.id,activity:'0'});
- if(session!==s||!vr.active||!lessonActive()||currentLesson.id!==l.id){multi.api('lesson-abandon',{code:s.code,token:s.token,lesson:l.id,activity:'0',attempt:v.attempt}).catch(()=>{});return;}
- acceptLesson(v.lesson,s,false);lessonAttempt={session:s,lesson:l.id,activity:'0',attempt:v.attempt,reported:false};
+ try{const v=await multi.api('lesson-begin',{code:s.code,token:s.token,lesson:l.id,activity:id});
+ if(session!==s||!vr.active||!lessonActive()||currentLesson.id!==l.id){multi.api('lesson-abandon',{code:s.code,token:s.token,lesson:l.id,activity:id,attempt:v.attempt}).catch(()=>{});return;}
+ acceptLesson(v.lesson,s,false);lessonAttempt={session:s,lesson:l.id,activity:id,attempt:v.attempt,reported:false};
+ if(id==='1'){vr.openAssembly({model:buildComponentModel,valid:()=>session===s&&lessonActive()&&currentLesson.id===l.id&&lessonAttempt?.attempt===v.attempt,onClick:sfxClick,onAnswer:ok=>ok?sfxSuccess():sfxError(),onDone:()=>{state.assemblyDone=true;lessonFinished('1');saveProgress();},onClose:()=>{abandonLessonAttempt();lessonZone=lessonRoom();}});return;}
  vr.openQuiz({items:components,model:buildComponentModel,valid:()=>session===s&&lessonActive()&&currentLesson.id===l.id&&lessonAttempt?.attempt===v.attempt,onStep:i=>audio.say('lesson-'+i),onAnswer:ok=>ok?sfxSuccess():sfxError(),onDone:()=>{state.lessonDone=true;lessonFinished('0');saveProgress();},onClose:()=>{audio.stopSpeech();abandonLessonAttempt();lessonZone=lessonRoom();}});
  }catch(e){abandonLessonAttempt();if(vr.active)vr.showMessage(e.message);else fullMessage(e.message);}finally{vrStarting=false;}
 }
