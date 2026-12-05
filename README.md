@@ -555,3 +555,9 @@ Na prática oficial Componentes do computador, siga o círculo azul até a banca
 
 ## V5.8.4 — Foco por laser
 O laser direito destaca as respostas ao passar sobre elas; gatilho ou A confirma. O analógico permanece disponível quando o laser não aponta para uma resposta.
+
+## V5.8.5 — Bancada VR
+Bancada no canto da TI, contorno azul pulsante e instrução flutuante a até 1,6 unidades. Gatilho ou A abre o menu ao mirar na bancada. Sem alterações no banco.
+
+## V5.8.6 — Bancada de manutenção detalhada
+A estação VR existente recebe gabinete aberto, placas, monitor, periféricos, armazenamento, cooler, ferramentas, pulseira ESD e cabos em geometria procedural. Objetos cenográficos fixos; a atividade oficial e o treino VR interativo continuam separados. Mãos articuladas previstas para etapa posterior.

@@ -339,11 +339,57 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
   }
   doorFrames.push({x:-25,z:6.96,leaves:tiLeaves,open:0,baseX:1.18,openDist:2.2,blockHalf:2.45});
   const tiSign=sign('SALA DE TI',-25,5.02,6.74,5.8,.88);tiSign.rotation.y=Math.PI;tiSign.userData.alwaysVisible=true;
+  // Estação de manutenção: modelos low-poly fixos, sem física extra ou carregamento externo.
+  function maintenanceStation(x,z){
+    const g=new T.Group();g.name='Bancada de manutenção VR';g.position.set(x,1.095,z);scene.add(g);
+    const mats=new Map();function mat(c){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.72}));return mats.get(c);}
+    function b(w,h,d,x,y,z,c){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);g.add(m);return m;}
+    function cyl(r,h,x,y,z,c){const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),mat(c));m.position.set(x,y,z);g.add(m);return m;}
+    function wire(points,c,r=.009){const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));const m=new T.Mesh(new T.TubeGeometry(path,20,r,5,false),mat(c));g.add(m);}
+    const steel=0xa9b7c1,black=0x202c35,green=0x26674b,gold=0xd2ad54;
+    // Tapete ESD e gabinete deitado, aberto para inspeção.
+    b(1.12,.012,.73,-.70,.008,.12,0x245e74);
+    b(.84,.045,.58,-.74,.035,.08,steel);
+    for(const dx of [-.405,.405])b(.035,.22,.58,-.74+dx,.15,.08,black);
+    for(const dz of [-.275,.275])b(.84,.22,.035,-.74,.15,.08+dz,black);
+    b(.48,.025,.43,-.83,.069,.055,green);
+    b(.16,.025,.16,-.94,.095,-.02,steel);b(.12,.016,.12,-.94,.116,-.02,0x8499ab);
+    for(let i=0;i<4;i++){b(.026,.032,.24,-.73+i*.045,.10,.03,black);b(.016,.009,.22,-.73+i*.045,.12,.03,gold);}
+    for(let i=0;i<3;i++)b(.32,.028,.028,-.85,.095,.15+i*.045,0xe2e5dc);
+    b(.24,.13,.22,-.42,.10,-.06,black);for(let i=0;i<5;i++)b(.17,.01,.012,-.42,.17,-.14+i*.039,steel);
+    // Monitor de bancada, teclado e mouse.
+    b(.70,.035,.24,.15,.035,-.38,black);b(.09,.17,.09,.15,.12,-.38,steel);
+    b(.70,.43,.075,.15,.39,-.43,black);b(.64,.36,.009,.15,.39,-.387,0x153c59);
+    for(let i=0;i<3;i++)b(.39-i*.055,.014,.012,.09,.46-i*.075,-.38,0x7bc8ed);
+    b(.46,.027,.16,.12,.025,-.12,black);for(let i=0;i<8;i++)b(.039,.009,.095,-.06+i*.05,.043,-.12,0x657684);
+    b(.085,.035,.13,.43,.027,-.10,black);b(.012,.01,.05,.43,.05,-.12,steel);
+    // Placa-mãe avulsa e módulos sobre a área de trabalho.
+    b(.46,.025,.35,.83,.022,-.29,green);b(.13,.02,.13,.73,.048,-.34,steel);
+    for(let i=0;i<3;i++)b(.021,.027,.20,.87+i*.05,.05,-.30,black);
+    for(let i=0;i<3;i++)b(.28,.018,.022,.82,.043,-.22+i*.035,0xe4e8db);
+    b(.11,.025,.11,.53,.025,.10,green);b(.085,.012,.085,.53,.045,.10,steel);
+    for(let i=0;i<2;i++){b(.23,.018,.055,.76,.023,.03+i*.075,green);b(.21,.008,.012,.76,.036,.052+i*.075,gold);for(let k=0;k<4;k++)b(.032,.009,.034,.68+k*.05,.036,.02+i*.075,black);}
+    // HD aberto didático, SSD e cooler.
+    b(.22,.035,.31,1.10,.03,.10,steel);cyl(.094,.013,1.10,.056,.065,0xdde4e9);cyl(.018,.017,1.10,.067,.065,black);const arm=b(.12,.012,.025,1.10,.071,.16,black);arm.rotation.y=.6;
+    b(.17,.023,.24,.82,.024,.31,black);b(.12,.005,.13,.82,.04,.31,steel);
+    b(.17,.045,.17,.40,.035,.33,steel);for(let i=0;i<5;i++)b(.15,.055,.012,.40,.085,.27+i*.03,steel);cyl(.065,.025,.40,.13,.33,black);
+    // Ferramentas, pasta térmica, parafusos e pulseira ESD.
+    for(let i=0;i<2;i++){const z=.43+i*.085; b(.15,.045,.045,-.94,.037,z,i?0xf7941d:0x275b9b);b(.16,.014,.014,-.785,.037,z,steel);b(.035,.012,.026,-.695,.037,z,steel);if(i)b(.012,.027,.012,-.695,.037,z,steel);}
+    b(.13,.035,.045,-.39,.03,.46,0xd6dee4);b(.07,.012,.012,-.29,.03,.46,steel);
+    b(.15,.035,.065,-.03,.025,.44,0x896342);for(let i=0;i<7;i++)b(.012,.032,.06,.045+i*.012,.027,.44,0xc6a66e);
+    b(.23,.02,.13,-.35,.017,.29,0x596777);for(let i=0;i<5;i++){cyl(.013,.035,-.43+i*.04,.045,.29,steel);}
+    const strap=new T.Mesh(new T.TorusGeometry(.065,.022,8,20),mat(0x2875bc));strap.rotation.x=Math.PI/2;strap.position.set(-.07,.04,.25);g.add(strap);b(.052,.024,.035,-.07,.045,.18,steel);
+    wire([[-.07,.04,.18],[-.16,.035,.12],[-.23,.035,.18],[-.18,.035,.25],[-.27,.035,.34],[-.48,.04,.36]],0x266dc2);b(.07,.03,.035,-.48,.045,.36,steel);
+    wire([[.15,.025,.17],[.06,.025,.28],[.16,.025,.36],[.25,.025,.22]],0xc43c35);b(.045,.025,.04,.25,.035,.22,black);
+    wire([[-.38,.13,-.13],[-.46,.16,-.18],[-.66,.13,-.14]],0xe0b23c);
+  }
   const tiSpots=[];
   for(const x of [-31.2,-27.5,-23.8,-20.1,-16.9]) for(const z of [11.1,15.5]) {
-    tiSpots.push({x,z});
+    const maintenance=x===-31.2&&z===15.5;
+    if(!maintenance)tiSpots.push({x,z});
     solid(2.7,.15,1.25,x,1.02,z,0xc1a77d);
     for(const dx of [-1.18,1.18]) for(const dz of [-.48,.48]) box(.12,.96,.12,x+dx,.48,z+dz,dark);
+    if(maintenance){maintenanceStation(x,z);continue;}
     box(.9,.58,.12,x+.22,1.53,z-.28,dark);box(.78,.45,.025,x+.22,1.53,z-.205,0x15283d);
     box(.13,.2,.14,x+.22,1.19,z-.28,gray);box(.38,.045,.3,x+.22,1.12,z-.23,dark);
     box(.64,.055,.26,x+.22,1.12,z+.25,dark);for(let k=0;k<7;k++)box(.06,.008,.17,x-.05+k*.08,1.153,z+.25,0x52616e);
@@ -437,7 +483,7 @@ window.criarCenarioTech = function(T, scene, box, walls, sign){
     corridorEntry:{x:-9.6,z:0},
     patio:{x:-30.12,z:0},
     tiDoor:{x:-17,z:1.975},
-    tiSeat:{x:-15.896,z:8.0125}, netDoor:{x:-11.6667,z:-2}, netDesk:{x:-16.4667,z:-7}
+    tiSeat:{x:-15.896,z:8.0125}, vrActivityDesk:{x:-21.96,z:7.3125}, netDoor:{x:-11.6667,z:-2}, netDesk:{x:-16.4667,z:-7}
   };
 
   const roof=new T.Group();roof.userData.exteriorOnly=true;scene.add(roof);
