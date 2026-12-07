@@ -614,3 +614,7 @@ Seta vermelha animada na porta esperada, inserção ilustrada do conector, confi
 
 ### V5.8.35 — Redes 2D
 Painéis ampliados do roteador (4 LAN, WAN, alimentação e reset) e patch panel de passagem RJ45 com 24 posições, sem LEDs por ser passivo. Zoom animado na abertura. Nove conexões existentes preservadas; portas extras são ilustrativas. LED Power do switch fixo.
+
+
+### V5.8.36 — Tráfego de dados na rede LAN
+Teste didático sequencial dos quatro PCs: solicitação azul e resposta verde percorrem os cabos existentes, com LEDs ativos sincronizados, indicador de progresso e conclusão após quatro respostas. O teste pode ser repetido. Não transmite pacotes reais.
