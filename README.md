@@ -603,5 +603,8 @@ Fase externa VR após fechamento: HDMI nas duas pontas, USB teclado/mouse e alim
 ### V5.8.28 — Energização e POST simulado em VR
 Após as 23 conexões e etapas internas, pressione POWER. LEDs, rotores demonstrativos e monitor apresentam a sequência simulada de POST. Conclusão somente após o teste. Não instala um sistema operacional.
 
+### V5.8.31 — Sala de Redes: zoom técnico nas conexões 2D
+Na atividade 4.3 (Montagem da rede LAN), ao selecionar conexões em PCs, patch panel, switch e roteador, o simulador abre um painel ampliado do equipamento. Para PCs, a traseira mostra alimentação, USB, HDMI, áudio e RJ45/Ethernet com destaque visual da porta correta. Para switch, patch panel e roteador, o equipamento aparece em vista ampliada, com a porta esperada destacada. Após a escolha correta, o painel fecha e a atividade retorna automaticamente à visualização normal da bancada.
+
 ### V5.8.30 — Conexões externas VR
 Traseira voltada para o aluno, aproximação suave da bancada sem mover a câmera XR, alvos verticais, etiquetas ampliadas e linha dinâmica do cabo na mão. A montagem interna é ocultada na fase externa.
