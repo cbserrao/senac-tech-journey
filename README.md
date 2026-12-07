@@ -608,3 +608,6 @@ Na atividade 4.3 (Montagem da rede LAN), ao selecionar conexões em PCs, patch p
 
 ### V5.8.30 — Conexões externas VR
 Traseira voltada para o aluno, aproximação suave da bancada sem mover a câmera XR, alvos verticais, etiquetas ampliadas e linha dinâmica do cabo na mão. A montagem interna é ocultada na fase externa.
+
+### V5.8.32 — Encaixes RJ45 em 2D
+Seta vermelha animada na porta esperada, inserção ilustrada do conector, confirmação verde e efeito sonoro RJ45. Retorno à bancada após cada extremidade. As nove ligações e validação existentes são preservadas.
