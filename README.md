@@ -611,3 +611,6 @@ Traseira voltada para o aluno, aproximação suave da bancada sem mover a câmer
 
 ### V5.8.32 — Encaixes RJ45 em 2D
 Seta vermelha animada na porta esperada, inserção ilustrada do conector, confirmação verde e efeito sonoro RJ45. Retorno à bancada após cada extremidade. As nove ligações e validação existentes são preservadas.
+
+### V5.8.35 — Redes 2D
+Painéis ampliados do roteador (4 LAN, WAN, alimentação e reset) e patch panel de passagem RJ45 com 24 posições, sem LEDs por ser passivo. Zoom animado na abertura. Nove conexões existentes preservadas; portas extras são ilustrativas. LED Power do switch fixo.
