@@ -618,3 +618,6 @@ Painéis ampliados do roteador (4 LAN, WAN, alimentação e reset) e patch panel
 
 ### V5.8.36 — Tráfego de dados na rede LAN
 Teste didático sequencial dos quatro PCs: solicitação azul e resposta verde percorrem os cabos existentes, com LEDs ativos sincronizados, indicador de progresso e conclusão após quatro respostas. O teste pode ser repetido. Não transmite pacotes reais.
+
+### V5.8.37 — Diagnóstico físico em Redes 2D
+Atividade 4.5: painel de switch de 24 portas com indicadores simulados, variante de porta desativada no chamado 1, inspeção e reparo, quatro respostas de ping simuladas antes da conclusão. IDs e oito chamados preservados.
