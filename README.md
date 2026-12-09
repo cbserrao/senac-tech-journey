@@ -621,3 +621,7 @@ Teste didático sequencial dos quatro PCs: solicitação azul e resposta verde p
 
 ### V5.8.37 — Diagnóstico físico em Redes 2D
 Atividade 4.5: painel de switch de 24 portas com indicadores simulados, variante de porta desativada no chamado 1, inspeção e reparo, quatro respostas de ping simuladas antes da conclusão. IDs e oito chamados preservados.
+
+
+### V5.8.38 — Python Academy
+Sala de TI: cinco missões sequenciais com mapa isométrico em Canvas, editor de comandos Python didáticos, animação, console e dicas. Curso Programação em Python no HUB; IDs p3–p7, histórico anterior preservado. No modo individual, progresso separado local. Interpretador restrito, sem execução geral de Python ou XP adicional.

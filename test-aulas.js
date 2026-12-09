@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http'),{spawn}=require('node:child_process');
 const A=require('./aulas');
 (async()=>{
- assert.equal(A.items.length,62);assert.equal(new Set(A.items.map(x=>x.id)).size,62);assert.throws(()=>A.selection({course:'programacao',ids:['8']}));
+ assert.equal(A.items.length,67);assert.equal(new Set(A.items.map(x=>x.id)).size,67);assert.throws(()=>A.selection({course:'programacao',ids:['8']}));
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'stj-aulas-'));const probe=http.createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));const port=probe.address().port;await new Promise(r=>probe.close(r));let child;const env={...process.env,NODE_ENV:'test',PORT:String(port),DATA_DIR:tmp,TEACHER_KEY:'aulas-test-only-stable-key-123456'};for(const k of ['SUPABASE_URL','SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY','RENDER'])delete env[k];const base='http://127.0.0.1:'+port;
  async function start(){child=spawn(process.execPath,['server.js'],{cwd:__dirname,env,stdio:'ignore'});for(let i=0;i<100;i++){try{if((await fetch(base+'/health')).ok)return;}catch{}await new Promise(r=>setTimeout(r,30));}throw Error('startup failed');}
  async function stop(){if(child?.exitCode===null){const done=new Promise(r=>child.once('exit',r));child.kill('SIGTERM');await done;}}
