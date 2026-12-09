@@ -625,3 +625,7 @@ Atividade 4.5: painel de switch de 24 portas com indicadores simulados, variante
 
 ### V5.8.38 — Python Academy
 Sala de TI: cinco missões sequenciais com mapa isométrico em Canvas, editor de comandos Python didáticos, animação, console e dicas. Curso Programação em Python no HUB; IDs p3–p7, histórico anterior preservado. No modo individual, progresso separado local. Interpretador restrito, sem execução geral de Python ou XP adicional.
+
+## V5.8.39 — Python Academy: tema calabouço
+
+Visual procedural com pedras, madeira, musgo, tochas animadas, gema luminosa, interface de pergaminho e vitória. Cinco mapas e interpretador restrito preservados. XP na vitória apenas ilustrativo.
