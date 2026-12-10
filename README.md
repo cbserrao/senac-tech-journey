@@ -629,3 +629,8 @@ Sala de TI: cinco missões sequenciais com mapa isométrico em Canvas, editor de
 ## V5.8.39 — Python Academy: tema calabouço
 
 Visual procedural com pedras, madeira, musgo, tochas animadas, gema luminosa, interface de pergaminho e vitória. Cinco mapas e interpretador restrito preservados. XP na vitória apenas ilustrativo.
+
+
+## V5.8.40 — Python Academy: aventureiro medieval
+
+Python Academy ganha herói estilo RPG, visual de masmorra reforçado, armadilhas animadas, tochas com brilho, barra de status, painel pedagógico refinado e sensação de jornada no calabouço. O interpretador didático e as cinco missões permanecem compatíveis com os comandos `robo.*`.
