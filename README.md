@@ -634,3 +634,8 @@ Visual procedural com pedras, madeira, musgo, tochas animadas, gema luminosa, in
 ## V5.8.42 — Python Academy: aventureiro medieval
 
 Python Academy ganha herói estilo RPG, visual de masmorra reforçado, armadilhas animadas, tochas com brilho, barra de status, painel pedagógico refinado e sensação de jornada no calabouço. O interpretador didático e as cinco missões permanecem compatíveis com os comandos `robo.*`.
+
+
+## V5.8.43 — Python Academy: variáveis
+
+As cinco missões aceitam atribuições simples, valores inteiros, decimais, textos e booleanos, print de variáveis e movimento por variável inteira. Painel de memória durante a execução. Interpretador restrito; não executa Python geral.
