@@ -639,3 +639,8 @@ Python Academy ganha herói estilo RPG, visual de masmorra reforçado, armadilha
 ## V5.8.43 — Python Academy: variáveis
 
 As cinco missões aceitam atribuições simples, valores inteiros, decimais, textos e booleanos, print de variáveis e movimento por variável inteira. Painel de memória durante a execução. Interpretador restrito; não executa Python geral.
+
+
+## V5.8.45 — Python Academy: operadores aritméticos
+
+Expressões numéricas em atribuições, print e movimentação: +, -, *, /, //, %, **, sinais unários e parênteses. Precedência e potência associativa à direita; erros de divisão por zero e limites numéricos. Interpretador restrito com números JavaScript, sem execução geral de Python. Cinco missões e visual preservados.
