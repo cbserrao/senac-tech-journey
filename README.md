@@ -648,3 +648,6 @@ Expressões numéricas em atribuições, print e movimentação: +, -, *, /, //,
 
 ## V5.8.46 — Correção dos cards Python
 O HUB do aluno em turma agora mostra os cinco cards de conteúdo, com cenários e bloqueio dos não liberados. O catálogo do professor usa os mesmos títulos, preservando IDs p3–p7. ZIP com arquivos na raiz.
+
+## V5.8.47 — Aprender, praticar e desafio
+Sete cards com três etapas. Novos desafios de comparação de velocidade e autorização de compra com entradas variadas. Interpretador restrito, operadores lógicos sem curto-circuito. IDs anteriores mantidos.
