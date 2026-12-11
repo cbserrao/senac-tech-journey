@@ -651,3 +651,7 @@ O HUB do aluno em turma agora mostra os cinco cards de conteúdo, com cenários 
 
 ## V5.8.47 — Aprender, praticar e desafio
 Sete cards com três etapas. Novos desafios de comparação de velocidade e autorização de compra com entradas variadas. Interpretador restrito, operadores lógicos sem curto-circuito. IDs anteriores mantidos.
+
+
+## V5.8.48 — Condicionais Python
+Card p10: semáforo, if/elif/else com blocos indentados, prática com carro e desafio de quatro entradas. Interpretador didático restrito; preserva os IDs anteriores.
