@@ -641,6 +641,10 @@ Python Academy ganha herói estilo RPG, visual de masmorra reforçado, armadilha
 As cinco missões aceitam atribuições simples, valores inteiros, decimais, textos e booleanos, print de variáveis e movimento por variável inteira. Painel de memória durante a execução. Interpretador restrito; não executa Python geral.
 
 
-## V5.8.45 — Python Academy: operadores aritméticos
+## V5.8.44 — Python Academy: operadores aritméticos
 
 Expressões numéricas em atribuições, print e movimentação: +, -, *, /, //, %, **, sinais unários e parênteses. Precedência e potência associativa à direita; erros de divisão por zero e limites numéricos. Interpretador restrito com números JavaScript, sem execução geral de Python. Cinco missões e visual preservados.
+
+
+## V5.8.46 — Correção dos cards Python
+O HUB do aluno em turma agora mostra os cinco cards de conteúdo, com cenários e bloqueio dos não liberados. O catálogo do professor usa os mesmos títulos, preservando IDs p3–p7. ZIP com arquivos na raiz.
