@@ -655,3 +655,7 @@ Sete cards com três etapas. Novos desafios de comparação de velocidade e auto
 
 ## V5.8.48 — Condicionais Python
 Card p10: semáforo, if/elif/else com blocos indentados, prática com carro e desafio de quatro entradas. Interpretador didático restrito; preserva os IDs anteriores.
+
+## V5.8.49 — Estruturas de repetição
+
+Novo card p11: reposição no supermercado, com Aprender, Praticar e Desafio. Interpretador restrito: for com range(n), while, blocos aninhados e limite global de 100 iterações por execução. Preserva IDs anteriores.
