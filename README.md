@@ -660,5 +660,5 @@ Card p10: semáforo, if/elif/else com blocos indentados, prática com carro e de
 
 Novo card p11: reposição no supermercado, com Aprender, Praticar e Desafio. Interpretador restrito: for com range(n), while, blocos aninhados e limite global de 100 iterações por execução. Preserva IDs anteriores.
 
-## V5.8.51 — Cyber Security Academy
+## V5.8.52 — Cyber Security Academy
 Dez módulos com incidentes fictícios, evidências e decisões defensivas. Curso independente na Sala de TI. Sem tráfego ou ataques reais.
