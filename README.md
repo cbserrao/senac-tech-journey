@@ -660,5 +660,10 @@ Card p10: semáforo, if/elif/else com blocos indentados, prática com carro e de
 
 Novo card p11: reposição no supermercado, com Aprender, Praticar e Desafio. Interpretador restrito: for com range(n), while, blocos aninhados e limite global de 100 iterações por execução. Preserva IDs anteriores.
 
+
+## V5.8.54 — Cibersegurança em pixel art
+
+A missão **Chamado técnico: e-mail suspeito** agora abre um minijogo **top down em pixel art** dentro de uma empresa. O aluno controla o profissional de TI com teclado ou setas, percorre os corredores, chega até a estação do colaborador e analisa uma caixa de entrada cheia para identificar e excluir o e-mail malicioso. O cenário ganhou aparência mais próxima de jogo, com visual em blocos, salas, corredor, recepção e computador-alvo destacado.
+
 ## V5.8.53 — Cyber Security Academy
 Dez módulos com incidentes fictícios, evidências e decisões defensivas. Curso independente na Sala de TI. Sem tráfego ou ataques reais.

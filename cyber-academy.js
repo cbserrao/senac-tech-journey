@@ -66,94 +66,174 @@ function mount(host,index,{valid=()=>true,onDone=()=>{},onBack=()=>{}}={}){
  function move(dx,dy){if(gamePhase<1||emailOpen||completed||!valid())return;const nx=playerX+dx,ny=playerY+dy,row=topMap[ny];if(!row)return;const cell=row[nx];if(!cell||'WDCN'.includes(cell))return;playerX=nx;playerY=ny;if(gamePhase===1&&officeZone(playerX,playerY))gamePhase=2;if(gamePhase<=2&&nearComputer())gamePhase=3;render();}
  function resetEmailState(){emailOpen=false;inboxAction='';if(gamePhase>3)gamePhase=3;render();}
 
- function renderTopDownGame(root){
+ 
+function renderTopDownGame(root){
    removeKeys();
-   const shell=el('section',undefined,root);shell.className='cy cy-top';
-   el('small','SENAC TECH JOURNEY / CYBER SECURITY / EMPRESA SIMULADA',shell);
+   const shell=el('section',undefined,root);shell.className='cy cy-top cy-pixel';
+   el('small','SENAC TECH JOURNEY / CYBER SECURITY / EMPRESA PIXEL ART',shell);
    el('h2',m.icon+' '+m.name,shell);
    const topbar=el('div',undefined,shell);topbar.className='top-actions';
    btn(topbar,'Voltar aos cards',()=>{removeKeys();onBack();});
-   const layout=el('div',undefined,shell);layout.className='top-layout';
-   const left=el('article',undefined,layout);left.className='mission-card';
-   el('h3','Missão do chamado técnico',left);
-   el('p','Ao clicar no card, o aluno entra diretamente em um minijogo top down dentro de uma empresa. A missão é atender o chamado, caminhar até a sala solicitante e tratar o e-mail suspeito.',left);
-   const goals=el('div',undefined,left);goals.className='goal-list';
-   ['Receber chamado técnico','Ir até a sala solicitante','Chegar ao computador do funcionário','Abrir a caixa de e-mail','Excluir o e-mail suspeito'].forEach((txt,i)=>{
-     const g=el('div',undefined,goals);
-     const done=i<gamePhase||(completed&&i===4);
-     g.className='goal-item'+(done?' done':'')+(i===Math.min(gamePhase,4)&&!completed?' active':'');
-     g.textContent=(i+1)+'. '+txt;
+
+   const layout=el('div',undefined,shell);layout.className='top-layout pixel-layout';
+   const left=el('article',undefined,layout);left.className='mission-card pixel-panel';
+   const center=el('article',undefined,layout);center.className='game-card pixel-panel';
+   const right=el('article',undefined,layout);right.className='mail-card pixel-panel';
+
+   el('h3','Missão do profissional de TI',left);
+   el('p','Entre na empresa em visão top down, atenda o chamado técnico e chegue até o computador do colaborador para analisar um e-mail suspeito.',left);
+   const goals=el('div',undefined,left);goals.className='goal-list pixel-goals';
+   const goalStates=[
+     gamePhase>0,
+     gamePhase>=2,
+     gamePhase>=3,
+     emailOpen,
+     inboxAction==='infected'||inboxAction==='deleted',
+     completed
+   ];
+   ['Receber chamado técnico','Ir até a sala solicitante','Chegar ao computador','Abrir a caixa de e-mail','Identificar o e-mail suspeito','Excluir o e-mail malicioso'].forEach((txt,i)=>{
+     const item=el('div',txt,goals);
+     item.className='goal-item pixel-goal'+(goalStates[i]?' done':'')+(!goalStates[i] && (i===0?gamePhase===0:(i===1&&gamePhase===1)||(i===2&&gamePhase===2)||(i===3&&gamePhase===3&&!emailOpen)||(i===4&&emailOpen&&!inboxAction)||(i===5&&inboxAction==='deleted'&&!completed))?' active':'');
    });
-   if(gamePhase===0){
-     el('p','Clique em “Atender chamado” para iniciar a ocorrência.',left).className='alert';
-   }else if(gamePhase===1){
-     el('p','Use WASD, setas ou os botões direcionais para caminhar até a sala solicitante.',left).className='alert';
-   }else if(gamePhase===2){
-     el('p','Você chegou ao setor. Aproxime-se do computador do funcionário.',left).className='alert';
-   }else if(gamePhase===3){
-     el('p','Você está ao lado do computador. Abra o e-mail corporativo para analisar a ocorrência.',left).className='alert';
-   }else if(completed){
-     el('p','Ocorrência resolvida com sucesso. O e-mail suspeito foi excluído antes da execução do malware.',left).className='alert';
-   }
-   const primary=el('div',undefined,left);primary.className='sim-actions';
-   if(gamePhase===0) btn(primary,'Atender chamado',()=>{if(!valid())return;gamePhase=1;render();});
-   if(gamePhase>=3&&!emailOpen&&!completed) btn(primary,'Abrir e-mail corporativo',()=>{if(!valid())return;emailOpen=true;render();});
-   if(inboxAction==='infected'&&!completed) btn(primary,'Reiniciar análise do e-mail',()=>{if(!valid())return;resetEmailState();});
-   if(completed){ const doneBtn=btn(primary,'Concluir atividade',()=>{removeKeys();onBack();}); doneBtn.style.background='#2c7a55'; }
 
-   const center=el('article',undefined,layout);center.className='game-card';
-   el('h3','Empresa · visão top down',center);
-   const subtitle=el('p','Minijogo em visão superior: caminhe pela empresa até a sala, pare ao lado do computador e trate a ameaça.',center);subtitle.className='hint';
-   const board=el('div',undefined,center);board.className='top-board';
-   topMap.forEach((row,y)=>{ [...row].forEach((cell,x)=>{
-     const c=el('div',undefined,board); c.className='cell '+({W:'wall',R:'reception',O:'office',D:'desk',C:'computer',N:'employee','.':'floor'})[cell];
-     if(x===playerX&&y===playerY){ const p=el('span','🧑‍💻',c); p.className='avatar'; }
-     else if(cell==='R') c.innerHTML='<span class="label">Recepção</span>';
-     else if(cell==='O'&&x===8&&y===2) c.innerHTML='<span class="label small">Sala TI</span>';
-     else if(cell==='D') c.innerHTML='<span class="furniture">🪑</span>';
-     else if(cell==='C') c.innerHTML='<span class="furniture">🖥️</span>'+(gamePhase>=2&&!completed?'<span class="marker">!</span>':'');
-     else if(cell==='N') c.innerHTML='<span class="npc">👨‍💼</span>';
-   });});
-   const controls=el('div',undefined,center);controls.className='pad';
-   const row1=el('div',undefined,controls),row2=el('div',undefined,controls),row3=el('div',undefined,controls);row1.className=row2.className=row3.className='pad-row';
-   btn(row1,'↑',()=>move(0,-1));
-   btn(row2,'←',()=>move(-1,0)); btn(row2,'↓',()=>move(0,1)); btn(row2,'→',()=>move(1,0));
-   btn(row3,'WASD / Setas',()=>{}).disabled=true;
-   const legend=el('p','Legenda: recepção à esquerda, sala solicitante à direita e computador do funcionário próximo ao colaborador.',center);legend.className='hint';
+   const statusBox=el('div',undefined,left);statusBox.className='pixel-brief';
+   const statusText = completed
+     ? 'Chamado concluído com sucesso. O e-mail suspeito foi removido antes da execução do anexo.'
+     : inboxAction==='infected'
+       ? 'Falha simulada: o e-mail suspeito foi aberto e o malware comprometeu a estação.'
+       : gamePhase===0
+         ? 'Novo chamado: um colaborador recebeu um e-mail suspeito e precisa de atendimento.'
+         : gamePhase===1
+           ? 'Desloque-se pelos corredores da empresa até a sala do colaborador.'
+           : gamePhase===2
+             ? 'Você chegou ao setor. Aproxime-se do computador para iniciar a análise.'
+             : gamePhase===3 && !emailOpen
+               ? 'Perfeito. Agora abra a caixa de e-mail do colaborador.'
+               : 'Analise a caixa de entrada cheia, encontre a mensagem suspeita e tome a decisão correta.';
+   statusBox.innerHTML='<b>Status da missão</b><br>'+statusText;
 
-   const right=el('article',undefined,layout);right.className='mail-card';
-   el('h3','Computador do funcionário',right);
-   if(!emailOpen){
-     el('p','A caixa de e-mail corporativa será aberta quando o profissional de TI chegar ao computador e clicar no botão de abertura.',right);
-     const state=el('div',undefined,right);state.className='mail-placeholder';
-     state.innerHTML='<div class="mail-monitor">Servidor de e-mail corporativo</div><div class="mail-empty">Aguardando abertura do e-mail...</div>';
-   }else{
-     const monitor=el('div',undefined,right);monitor.className='mail-ui'+(inboxAction==='infected'?' infected':inboxAction==='deleted'?' safe':'');
-     monitor.innerHTML=`<div class="mail-monitor">Servidor de e-mail corporativo</div>
-       <div class="mail-list full">
-         <div class="mail-row normal">✉ RH Interno — Cronograma da semana</div>
-         <div class="mail-row normal">✉ Financeiro — Prestação de contas do mês</div>
-         <div class="mail-row suspicious ${inboxAction?'selected':''} ${inboxAction==='deleted'?'deleted':''}">⚠ suporte@seguranca-urgente.invalid — ${inboxAction==='deleted'?'[E-mail excluído]':'Atualize sua senha agora'}</div>
-         <div class="mail-row normal">✉ Compras — Pedido de material</div>
-         <div class="mail-row normal">✉ Coordenação — Reunião às 14h</div>
-         <div class="mail-row normal">✉ Almoxarifado — Controle de entrega</div>
-       </div>
-       <div class="mail-body">${inboxAction==='infected'?'O anexo foi aberto e o malware começou a comprometer a estação.':inboxAction==='deleted'?'A mensagem foi excluída antes da execução do anexo. Máquina protegida.':'Analise a caixa de entrada cheia e tome a decisão correta.'}</div>`;
-     const actions=el('div',undefined,right);actions.className='sim-actions';
-     if(!completed){
-       btn(actions,'Excluir o e-mail suspeito',()=>{if(!valid())return;inboxAction='deleted';completed=true;gamePhase=5;emailOpen=true;if(!reported){reported=true;onDone();}render();});
-       btn(actions,'Abrir o e-mail suspeito',()=>{if(!valid())return;inboxAction='infected';render();});
+   el('h3','Empresa simulada · Pixel art',center);
+   const boardWrap=el('div',undefined,center);boardWrap.className='pixel-board-wrap';
+
+   const boardMap=[
+     'WWWWWWWWWWWWWWWW',
+     'WrrrWW......pp.W',
+     'WrrrWW..ss.....W',
+     'W..............W',
+     'W....pp..bbbb..W',
+     'W...........c..W',
+     'W....pp..eeee..W',
+     'W......oo......W',
+     'W......oo......W',
+     'W..............W',
+     'WWWWWWWWWWWWWWWW'
+   ];
+   const officeZone=(x,y)=>x>=8&&x<=13&&y>=4&&y<=8;
+   const target={x:12,y:5};
+   const board=el('div',undefined,boardWrap);board.className='pixel-board';
+   board.style.gridTemplateColumns='repeat('+boardMap[0].length+', 1fr)';
+   const sprite=(type)=>'<div class="px-sprite '+type+'"></div>';
+   const blockMap=new Set(['W','b','e','c','s','p']);
+   for(let y=0;y<boardMap.length;y++){
+     for(let x=0;x<boardMap[y].length;x++){
+       const ch=boardMap[y][x];
+       const cell=el('div',undefined,board);cell.className='pxtile ' + (
+         ch==='W'?'wall':
+         ch==='r'?'reception-floor':
+         ch==='o'?'office-floor':
+         'hall-floor'
+       );
+       if(playerX===x && playerY===y){
+         cell.innerHTML=sprite('player');
+       }else if(ch==='s'){
+         cell.innerHTML=sprite('server');
+       }else if(ch==='p'){
+         cell.innerHTML=sprite('plant');
+       }else if(ch==='b'){
+         cell.innerHTML=sprite('desk');
+       }else if(ch==='e'){
+         cell.innerHTML=sprite('employee');
+       }else if(ch==='c'){
+         cell.innerHTML=sprite('computer')+(gamePhase>=3?'<div class="target-ping"></div>':'');
+       }
+       if(x===1&&y===1) cell.innerHTML+='<div class="tile-tag">Recepção</div>';
+       if(x===7&&y===7) cell.innerHTML+='<div class="tile-tag">Sala TI</div>';
      }
-     const report=el('div',undefined,right);report.className='sim-feedback';
-     if(inboxAction==='infected') report.innerHTML='<b>Falha simulada:</b><br>O malware entrou no computador porque o anexo suspeito foi executado. Reinicie a análise e escolha a ação correta.';
-     else if(inboxAction==='deleted') report.innerHTML='<b>Resposta correta:</b><br>O profissional de TI identificou o e-mail malicioso no meio da caixa lotada e o removeu com segurança.';
-     else report.textContent='A caixa de entrada está cheia. O desafio é identificar o e-mail suspeito entre as mensagens legítimas.';
    }
+
+   const hud=el('div',undefined,boardWrap);hud.className='pixel-hud';
+   const pos=el('div',undefined,hud);pos.className='pixel-chip';pos.textContent='Posição: X'+playerX+' · Y'+playerY;
+   const hint=el('div',undefined,hud);hint.className='pixel-chip';
+   hint.textContent = gamePhase===0 ? 'Clique em "Aceitar chamado" para iniciar.' : completed ? 'Chamado resolvido.' : 'Use WASD ou setas para caminhar pela empresa.';
+
+   const controls=el('div',undefined,center);controls.className='pad pixel-pad';
+   if(gamePhase===0){
+     const starter=btn(controls,'Aceitar chamado',()=>{if(!valid())return;gamePhase=1;render();});
+     starter.className+=' primary';
+   }else{
+     const explain=el('div','Movimentação',controls);explain.className='pad-label';
+     const r1=el('div',undefined,controls);r1.className='pad-row';btn(r1,'↑',()=>move(0,-1));
+     const r2=el('div',undefined,controls);r2.className='pad-row';btn(r2,'←',()=>move(-1,0));btn(r2,'↓',()=>move(0,1));btn(r2,'→',()=>move(1,0));
+     const helper=el('div',undefined,controls);helper.className='sim-actions';
+     const bOpen=btn(helper,'Abrir caixa de e-mail',()=>{if(!valid()||gamePhase<3||emailOpen||completed)return;emailOpen=true;gamePhase=4;render();});
+     bOpen.disabled=gamePhase<3||emailOpen||completed;
+     const bReset=btn(helper,'Reiniciar análise',()=>{if(!valid())return;resetEmailState();});
+     bReset.disabled=!emailOpen && inboxAction!== 'infected';
+   }
+
+   const dist = Math.abs(playerX-target.x)+Math.abs(playerY-target.y);
+   if(gamePhase===1 && officeZone(playerX,playerY)) gamePhase=2;
+   if(gamePhase<3 && dist===1) gamePhase=3;
+
+   el('h3','Servidor de e-mail corporativo',right);
+   const rightInfo=el('p',completed?'Incidente tratado sem executar o anexo malicioso.':(inboxAction==='infected'?'O anexo foi executado e a simulação mostrou a entrada do malware.':'A caixa de entrada do colaborador possui várias mensagens. Encontre o e-mail suspeito.'),right);
+   rightInfo.className='hint';
+   const mailBox=el('div',undefined,right);mailBox.className='mail-ui pixel-mail '+(inboxAction==='infected'?'infected':'')+(completed?' safe':'');
+   mailBox.innerHTML=`
+     <div class="mail-monitor">Caixa de entrada · colaborador</div>
+     <div class="mail-list full pixel-list ${emailOpen?'opened':''}">
+       <div class="mail-row normal">✉ RH Interno — Cronograma da semana</div>
+       <div class="mail-row normal">✉ Financeiro — Prestação de contas do mês</div>
+       <div class="mail-row suspicious ${inboxAction?'selected':''} ${inboxAction==='deleted'?'deleted':''}">⚠ suporte@seguranca-urgente.invalid — ${inboxAction==='deleted'?'[E-mail excluído]':'Atualize sua senha agora'}</div>
+       <div class="mail-row normal">✉ Compras — Pedido de material</div>
+       <div class="mail-row normal">✉ Coordenação — Reunião às 14h</div>
+       <div class="mail-row normal">✉ Almoxarifado — Controle de entrega</div>
+       <div class="mail-row normal">✉ Comercial — Relatório de vendas</div>
+     </div>
+     <div class="mail-body">${!emailOpen?'Aproxime-se do computador e clique em "Abrir caixa de e-mail".':inboxAction==='infected'?'O anexo foi executado. O malware entrou na estação do colaborador.':inboxAction==='deleted'?'Mensagem excluída com sucesso. Nenhuma execução suspeita foi iniciada.':'Analise os remetentes e identifique o e-mail malicioso no meio da caixa lotada.'}</div>`;
+   const actions=el('div',undefined,right);actions.className='sim-actions';
+   const openBad=btn(actions,'Abrir e-mail suspeito',()=>{if(!valid()||!emailOpen||completed)return;inboxAction='infected';render();});
+   openBad.disabled=!emailOpen||completed;
+   const delBad=btn(actions,'Excluir e-mail suspeito',()=>{if(!valid()||!emailOpen||completed)return;inboxAction='deleted';completed=true;gamePhase=5;if(!reported){reported=true;onDone();}render();});
+   delBad.disabled=!emailOpen||completed;
+   if(inboxAction==='infected'){
+     const bad=el('div',undefined,right);bad.className='sim-feedback';
+     bad.innerHTML='<b>Falha simulada:</b><br>O colaborador abriu o e-mail suspeito e o malware entrou no computador. Reinicie a análise e mostre a conduta correta.';
+   }else if(completed){
+     const ok=el('div',undefined,right);ok.className='sim-feedback';
+     ok.innerHTML='<b>Resposta correta:</b><br>O profissional de TI encontrou o e-mail malicioso na caixa cheia e o removeu com segurança.';
+   }else{
+     const tip=el('div',undefined,right);tip.className='sim-feedback';
+     tip.innerHTML='<b>Dica:</b><br>Procure urgência artificial, remetente estranho e pedido incomum antes de tomar a decisão.';
+   }
+
    const keyHandler=(ev)=>{
      const k=ev.key.toLowerCase();
      if(['arrowup','w'].includes(k)){ev.preventDefault();move(0,-1);} else if(['arrowdown','s'].includes(k)){ev.preventDefault();move(0,1);} else if(['arrowleft','a'].includes(k)){ev.preventDefault();move(-1,0);} else if(['arrowright','d'].includes(k)){ev.preventDefault();move(1,0);} };
    host.__cyKeyHandler=keyHandler;
    window.addEventListener('keydown',keyHandler);
+
+   function move(dx,dy){
+     if(gamePhase<1||emailOpen&&inboxAction!=='infected'&&completed||!valid())return;
+     const nx=playerX+dx,ny=playerY+dy,row=boardMap[ny];
+     if(!row)return;
+     const cell=row[nx];
+     if(!cell||blockMap.has(cell))return;
+     playerX=nx;playerY=ny;
+     if(gamePhase===1&&officeZone(playerX,playerY))gamePhase=2;
+     if(gamePhase<3&&Math.abs(playerX-target.x)+Math.abs(playerY-target.y)===1)gamePhase=3;
+     render();
+   }
  }
 
  function renderSimulation(section){
@@ -289,7 +369,7 @@ function mount(host,index,{valid=()=>true,onDone=()=>{},onBack=()=>{}}={}){
  }
  function render(){
    host.replaceChildren();
-   el('style',`.cy{font:15px Arial;color:#dce9f7;background:#081625;padding:20px;border:1px solid #256077;border-radius:14px;min-height:85%;line-height:1.5}.cy h2,.cy h3{color:#53e1cf}.cy button{font:600 15px Arial;color:#e9ffff;background:#205569;border:1px solid #428a98;border-radius:8px;padding:12px;cursor:pointer;margin:5px 5px 5px 0}.cy button:disabled{opacity:.45;cursor:default}.cy .grid,.cy .sim-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}.cy article{background:#112a40;border:1px solid #31596f;border-radius:12px;padding:18px}.cy pre{white-space:pre-wrap;background:#071321;padding:14px;color:#83e9cc;border-radius:8px}.cy .step{display:inline-block;padding:8px 13px;border-radius:7px;background:#19384e;margin:4px}.cy .active{background:#226e70;color:white}.cy .alert{color:#ffcc8a}.cy .choices button{display:block;width:100%;text-align:left}.office{display:grid;grid-template-columns:160px 1fr;gap:18px;align-items:end;margin-top:12px}.story-steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.story-step{padding:7px 10px;border-radius:999px;background:#153246;color:#a9d5df;font-size:12px}.story-step.active{background:#2c7f83;color:#fff}.story-step.done{background:#225a68;color:#dffafa}.company-story{display:grid;grid-template-columns:minmax(220px,.95fr) minmax(0,1.2fr);gap:16px;align-items:start}.company-map{background:#0d2030;border:1px solid #31596f;border-radius:12px;padding:14px;min-height:260px}.map-title{font-weight:700;color:#cfefff;margin-bottom:12px}.route{position:relative;height:160px;background:linear-gradient(180deg,#1a2f40,#122334);border-radius:12px;padding:14px}.sector{position:absolute;width:108px;height:56px;border-radius:10px;background:#24465d;display:flex;align-items:center;justify-content:center;text-align:center;color:#e7f8ff;border:1px solid #4d839d;font-weight:700}.sector.reception{left:14px;top:14px}.sector.office{right:14px;bottom:18px}.corridor{position:absolute;left:72px;top:70px;right:72px;height:18px;background:repeating-linear-gradient(90deg,#8d6b4c,#8d6b4c 14px,#a17c59 14px,#a17c59 28px);border-radius:10px}.player{position:absolute;left:42px;top:88px;font-size:28px;transition:all .25s ease}.player.pos-0,.player.pos-1{left:42px;top:88px}.player.pos-2{left:120px;top:88px}.player.pos-3{right:42px;top:100px;left:auto}.player.pos-4,.player.pos-5{right:42px;top:100px;left:auto}.map-caption{margin-top:12px;color:#a7c8d8;font-size:13px}.workstation{min-width:0}.person-area{position:relative;height:230px;background:linear-gradient(180deg,#20384b,#132230);border-radius:12px;padding:16px}.person-area.compact{height:180px}.person{font-size:86px;position:absolute;left:34px;bottom:56px}.desk{position:absolute;left:18px;right:18px;bottom:30px;height:28px;background:#8a6041;border-radius:8px}.caption{position:absolute;left:20px;bottom:6px;color:#bad3e0;font-size:13px}.pc-area{display:flex;flex-direction:column;gap:10px}.monitor{background:#dbe8f2;border:8px solid #233847;border-radius:14px;padding:10px;min-height:210px;color:#1d2935}.monitor-top{background:#50697c;color:#fff;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-weight:700}.mail-list{background:#f4f8fb;border-radius:10px;padding:8px;min-height:150px;max-height:175px;overflow:auto}.mail-list.full{max-height:none}.mail-row{padding:8px 10px;border-radius:8px;margin:6px 0;font-size:14px}.mail-row.normal{background:#f5f7fb}.mail-row.suspicious{background:#ffe2e0;border:1px solid #f18b82;color:#7b2219;font-weight:700}.mail-row.selected{box-shadow:0 0 0 2px #ff6f61 inset}.mail-row.deleted{opacity:.55;text-decoration:line-through}.mail-body{margin-top:10px;padding:12px;border-radius:10px;background:#fff;min-height:56px}.monitor.infected .mail-body,.mail-ui.infected .mail-body{background:#381417;color:#ffd7d0;border:2px solid #ff5c5c}.monitor.safe .mail-body,.mail-ui.safe .mail-body{background:#153227;color:#d5ffea;border:2px solid #31c781}.status-bar{padding:12px;border-radius:10px;background:#173042;color:#d0e8f3;font-weight:700}.status-bar.danger{background:#5b1d22;color:#ffd3d3}.status-bar.good{background:#173c2a;color:#d8ffeb}.sim-feedback{background:#0d1d2b;border:1px solid #31596f;border-radius:10px;padding:12px;margin-top:10px}.sim-actions{display:flex;gap:8px;flex-wrap:wrap}.evidence-scene{background:#0c1d2d;border:1px dashed #3d748f;border-radius:10px;padding:12px;margin:10px 0;color:#bcdbea}.cy-top .top-actions{display:flex;justify-content:flex-end}.top-layout{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(340px,1.2fr) minmax(260px,1fr);gap:16px;align-items:start}.mission-card,.game-card,.mail-card{background:#112a40;border:1px solid #31596f;border-radius:12px;padding:18px}.goal-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}.goal-item{padding:10px 12px;border-radius:10px;background:#18374f;color:#cce2ef}.goal-item.active{outline:2px solid #44c7c3;background:#1a4864}.goal-item.done{background:#1f5a53;color:#dffbf0}.top-board{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;background:#071321;border:1px solid #274d64;border-radius:12px;padding:10px;aspect-ratio:12/8}.cell{position:relative;display:flex;align-items:center;justify-content:center;border-radius:8px;min-height:44px;font-size:12px}.cell.floor{background:#d1d9df}.cell.wall{background:#243746}.cell.reception{background:#8dc2d1;color:#0b2233}.cell.office{background:#dbe9dd}.cell.desk{background:#8a6041}.cell.computer{background:#bcd5e6}.cell.employee{background:#d7c8a8}.cell .label{font-weight:700;text-align:center;padding:2px 4px}.cell .label.small{font-size:11px}.cell .avatar,.cell .npc,.cell .furniture{font-size:24px}.cell .marker{position:absolute;top:2px;right:5px;background:#ff6f61;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;font-weight:700}.pad{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}.pad-row{display:flex;gap:6px;justify-content:center}.pad-row button{min-width:58px}.hint{color:#a8c8d9}.mail-placeholder,.mail-ui{background:#dbe8f2;border:8px solid #233847;border-radius:14px;padding:10px;color:#1d2935}.mail-monitor{background:#50697c;color:#fff;padding:10px 12px;border-radius:8px;font-weight:700;margin-bottom:8px}.mail-empty{background:#fff;border-radius:10px;padding:18px;min-height:220px;display:flex;align-items:center;justify-content:center;color:#60758a}.mail-ui .mail-body{margin-top:10px;padding:12px;border-radius:10px;background:#fff;min-height:56px}.mail-card .sim-actions button{flex:1 1 180px}@media(max-width:1080px){.top-layout{grid-template-columns:1fr}.cy-top .top-actions{justify-content:flex-start}}@media(max-width:780px){.cy .grid,.cy .sim-grid,.office,.company-story{grid-template-columns:1fr}}`,host);
+   el('style',`.cy{font:15px Arial;color:#dce9f7;background:#081625;padding:20px;border:1px solid #256077;border-radius:14px;min-height:85%;line-height:1.5}.cy h2,.cy h3{color:#53e1cf}.cy button{font:600 15px Arial;color:#e9ffff;background:#205569;border:1px solid #428a98;border-radius:8px;padding:12px;cursor:pointer;margin:5px 5px 5px 0}.cy button:disabled{opacity:.45;cursor:default}.cy .grid,.cy .sim-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}.cy article{background:#112a40;border:1px solid #31596f;border-radius:12px;padding:18px}.cy pre{white-space:pre-wrap;background:#071321;padding:14px;color:#83e9cc;border-radius:8px}.cy .step{display:inline-block;padding:8px 13px;border-radius:7px;background:#19384e;margin:4px}.cy .active{background:#226e70;color:white}.cy .alert{color:#ffcc8a}.cy .choices button{display:block;width:100%;text-align:left}.office{display:grid;grid-template-columns:160px 1fr;gap:18px;align-items:end;margin-top:12px}.story-steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.story-step{padding:7px 10px;border-radius:999px;background:#153246;color:#a9d5df;font-size:12px}.story-step.active{background:#2c7f83;color:#fff}.story-step.done{background:#225a68;color:#dffafa}.company-story{display:grid;grid-template-columns:minmax(220px,.95fr) minmax(0,1.2fr);gap:16px;align-items:start}.company-map{background:#0d2030;border:1px solid #31596f;border-radius:12px;padding:14px;min-height:260px}.map-title{font-weight:700;color:#cfefff;margin-bottom:12px}.route{position:relative;height:160px;background:linear-gradient(180deg,#1a2f40,#122334);border-radius:12px;padding:14px}.sector{position:absolute;width:108px;height:56px;border-radius:10px;background:#24465d;display:flex;align-items:center;justify-content:center;text-align:center;color:#e7f8ff;border:1px solid #4d839d;font-weight:700}.sector.reception{left:14px;top:14px}.sector.office{right:14px;bottom:18px}.corridor{position:absolute;left:72px;top:70px;right:72px;height:18px;background:repeating-linear-gradient(90deg,#8d6b4c,#8d6b4c 14px,#a17c59 14px,#a17c59 28px);border-radius:10px}.player{position:absolute;left:42px;top:88px;font-size:28px;transition:all .25s ease}.player.pos-0,.player.pos-1{left:42px;top:88px}.player.pos-2{left:120px;top:88px}.player.pos-3{right:42px;top:100px;left:auto}.player.pos-4,.player.pos-5{right:42px;top:100px;left:auto}.map-caption{margin-top:12px;color:#a7c8d8;font-size:13px}.workstation{min-width:0}.person-area{position:relative;height:230px;background:linear-gradient(180deg,#20384b,#132230);border-radius:12px;padding:16px}.person-area.compact{height:180px}.person{font-size:86px;position:absolute;left:34px;bottom:56px}.desk{position:absolute;left:18px;right:18px;bottom:30px;height:28px;background:#8a6041;border-radius:8px}.caption{position:absolute;left:20px;bottom:6px;color:#bad3e0;font-size:13px}.pc-area{display:flex;flex-direction:column;gap:10px}.monitor{background:#dbe8f2;border:8px solid #233847;border-radius:14px;padding:10px;min-height:210px;color:#1d2935}.monitor-top{background:#50697c;color:#fff;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-weight:700}.mail-list{background:#f4f8fb;border-radius:10px;padding:8px;min-height:150px;max-height:175px;overflow:auto}.mail-list.full{max-height:none}.mail-row{padding:8px 10px;border-radius:8px;margin:6px 0;font-size:14px}.mail-row.normal{background:#f5f7fb}.mail-row.suspicious{background:#ffe2e0;border:1px solid #f18b82;color:#7b2219;font-weight:700}.mail-row.selected{box-shadow:0 0 0 2px #ff6f61 inset}.mail-row.deleted{opacity:.55;text-decoration:line-through}.mail-body{margin-top:10px;padding:12px;border-radius:10px;background:#fff;min-height:56px}.monitor.infected .mail-body,.mail-ui.infected .mail-body{background:#381417;color:#ffd7d0;border:2px solid #ff5c5c}.monitor.safe .mail-body,.mail-ui.safe .mail-body{background:#153227;color:#d5ffea;border:2px solid #31c781}.status-bar{padding:12px;border-radius:10px;background:#173042;color:#d0e8f3;font-weight:700}.status-bar.danger{background:#5b1d22;color:#ffd3d3}.status-bar.good{background:#173c2a;color:#d8ffeb}.sim-feedback{background:#0d1d2b;border:1px solid #31596f;border-radius:10px;padding:12px;margin-top:10px}.sim-actions{display:flex;gap:8px;flex-wrap:wrap}.evidence-scene{background:#0c1d2d;border:1px dashed #3d748f;border-radius:10px;padding:12px;margin:10px 0;color:#bcdbea}.cy-top .top-actions{display:flex;justify-content:flex-end}.top-layout{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(340px,1.2fr) minmax(260px,1fr);gap:16px;align-items:start}.mission-card,.game-card,.mail-card{background:#112a40;border:1px solid #31596f;border-radius:12px;padding:18px}.goal-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}.goal-item{padding:10px 12px;border-radius:10px;background:#18374f;color:#cce2ef}.goal-item.active{outline:2px solid #44c7c3;background:#1a4864}.goal-item.done{background:#1f5a53;color:#dffbf0}.top-board{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;background:#071321;border:1px solid #274d64;border-radius:12px;padding:10px;aspect-ratio:12/8}.cell{position:relative;display:flex;align-items:center;justify-content:center;border-radius:8px;min-height:44px;font-size:12px}.cell.floor{background:#d1d9df}.cell.wall{background:#243746}.cell.reception{background:#8dc2d1;color:#0b2233}.cell.office{background:#dbe9dd}.cell.desk{background:#8a6041}.cell.computer{background:#bcd5e6}.cell.employee{background:#d7c8a8}.cell .label{font-weight:700;text-align:center;padding:2px 4px}.cell .label.small{font-size:11px}.cell .avatar,.cell .npc,.cell .furniture{font-size:24px}.cell .marker{position:absolute;top:2px;right:5px;background:#ff6f61;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;font-weight:700}.pad{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}.pad-row{display:flex;gap:6px;justify-content:center}.pad-row button{min-width:58px}.hint{color:#a8c8d9}.mail-placeholder,.mail-ui{background:#dbe8f2;border:8px solid #233847;border-radius:14px;padding:10px;color:#1d2935}.mail-monitor{background:#50697c;color:#fff;padding:10px 12px;border-radius:8px;font-weight:700;margin-bottom:8px}.mail-empty{background:#fff;border-radius:10px;padding:18px;min-height:220px;display:flex;align-items:center;justify-content:center;color:#60758a}.mail-ui .mail-body{margin-top:10px;padding:12px;border-radius:10px;background:#fff;min-height:56px}.mail-card .sim-actions button{flex:1 1 180px}.cy-pixel{background:linear-gradient(180deg,#06121f,#0d2035);border-color:#3c6b93;box-shadow:0 0 0 4px #091524 inset}.pixel-layout{grid-template-columns:minmax(250px,.9fr) minmax(420px,1.4fr) minmax(300px,1fr)}.pixel-panel{background:linear-gradient(180deg,#17304b,#0f2437);border:2px solid #44749b;box-shadow:0 0 0 3px #091523 inset}.pixel-goals{gap:10px}.pixel-goal{border-radius:0;border:2px solid #264964;background:#10273a;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);font-family:monospace;text-transform:uppercase}.pixel-goal.active{background:#25567a;outline:none;box-shadow:0 0 0 2px #7ce7ff inset,inset 0 -4px 0 rgba(0,0,0,.25)}.pixel-goal.done{background:#1c6b60;color:#e9fffa}.pixel-brief{margin-top:14px;background:#0a1726;border:2px solid #335978;padding:14px;font-family:monospace;color:#dceeff}.pixel-board-wrap{display:flex;flex-direction:column;gap:12px}.pixel-board{display:grid;gap:2px;padding:10px;background:#0a1622;border:4px solid #395a78;box-shadow:0 0 0 4px #122231 inset;image-rendering:pixelated}.pxtile{position:relative;aspect-ratio:1/1;overflow:hidden}.pxtile.wall{background:#425567}.pxtile.wall::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.08) 6px,transparent 6px,transparent 12px),repeating-linear-gradient(0deg,rgba(0,0,0,.12),rgba(0,0,0,.12) 6px,transparent 6px,transparent 12px)}.pxtile.hall-floor{background:repeating-linear-gradient(90deg,#6bb4ef,#6bb4ef 10px,#7cc0f6 10px,#7cc0f6 20px)}.pxtile.reception-floor{background:repeating-linear-gradient(90deg,#72a7db,#72a7db 10px,#86bbe9 10px,#86bbe9 20px)}.pxtile.office-floor{background:repeating-linear-gradient(90deg,#a8d4f0,#a8d4f0 10px,#b4def5 10px,#b4def5 20px)}.tile-tag{position:absolute;left:2px;right:2px;bottom:2px;background:rgba(3,13,22,.72);color:#fff;font:700 8px monospace;text-align:center;padding:1px 0}.px-sprite{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);image-rendering:pixelated}.px-sprite.player{background:linear-gradient(180deg,#0f2437 0 30%,#f0c39d 30% 48%,#153f73 48% 78%,#233847 78% 100%);box-shadow:-4px -10px 0 0 #161616,4px -10px 0 0 #161616,-6px -6px 0 0 #161616,6px -6px 0 0 #161616,-10px 0 0 0 #f0c39d,10px 0 0 0 #f0c39d,-6px 12px 0 0 #233847,6px 12px 0 0 #233847,0 -2px 0 0 #ffe2c7}.px-sprite.employee{background:linear-gradient(180deg,#8c3f2b 0 30%,#f3c89f 30% 48%,#922d5b 48% 78%,#3e3a7d 78% 100%);box-shadow:-8px -8px 0 0 #5a2f17,8px -8px 0 0 #5a2f17,-10px 0 0 0 #f3c89f,10px 0 0 0 #f3c89f,-6px 12px 0 0 #3e3a7d,6px 12px 0 0 #3e3a7d}.px-sprite.plant{background:#3f7d4f;box-shadow:0 10px 0 0 #7c5c39,-8px 2px 0 0 #5bb56d,8px 2px 0 0 #5bb56d,-4px -6px 0 0 #75d48a,4px -6px 0 0 #75d48a}.px-sprite.server{background:#1e2e3e;box-shadow:0 0 0 2px #3a5167 inset,0 8px 0 0 #2ee8a6,0 -8px 0 0 #86ffe0,-8px 0 0 0 #1e2e3e,8px 0 0 0 #1e2e3e}.px-sprite.desk{background:#8a6041;box-shadow:0 8px 0 0 #735038,-10px 0 0 0 #8a6041,10px 0 0 0 #8a6041,0 -8px 0 0 #d4d8dc}.px-sprite.computer{background:#203547;box-shadow:0 0 0 2px #0b1117 inset,0 -8px 0 0 #7bc7f2,0 8px 0 0 #5b6470,-8px 8px 0 0 #5b6470,8px 8px 0 0 #5b6470}.target-ping{position:absolute;left:50%;top:50%;width:32px;height:32px;border:2px dashed #ff5252;border-radius:50%;transform:translate(-50%,-50%);animation:ping 1s infinite}.pixel-hud{display:flex;gap:10px;flex-wrap:wrap}.pixel-chip{background:#0a1726;border:2px solid #335978;color:#d9f0ff;padding:8px 12px;font:700 12px monospace}.pixel-pad{align-items:flex-start}.pixel-pad .pad-label{font:700 12px monospace;color:#b6e8ff;text-transform:uppercase}.pixel-pad button.primary{background:#2b7daa}.pixel-mail{border:4px solid #395a78;border-radius:0;box-shadow:0 0 0 4px #122231 inset}.pixel-list{background:#eef3f7;border:3px solid #b6c7d4;border-radius:0}.mail-row{font-family:monospace}.mail-row.normal{background:#f9fbfd}.mail-row.suspicious{background:#ffd8d3}@keyframes ping{0%{transform:translate(-50%,-50%) scale(.7);opacity:.6}70%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}@media(max-width:1180px){.pixel-layout,.top-layout{grid-template-columns:1fr}}@media(max-width:1080px){.cy-top .top-actions{justify-content:flex-start}}@media(max-width:780px){.cy .grid,.cy .sim-grid,.office,.company-story{grid-template-columns:1fr}}`,host);
    if(index===0){renderTopDownGame(host);return;}
    const h=el('section',undefined,host);h.className='cy';
    el('small','SENAC TECH JOURNEY / SOC / LABORATÓRIO FICTÍCIO',h);
