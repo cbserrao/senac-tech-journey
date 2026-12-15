@@ -45,7 +45,69 @@ const modules=[
 
 function assess(index,stage,choice){const c=modules[index]?.cases[stage];return !!c&&Number.isInteger(choice)&&choice===c.correct;}
 
+// Pixel art: each map tile is exactly 32 logical pixels. No external artwork.
+const OFFICE_MAP=[
+'##############################',
+'#............................#',
+'#.DDDD.....#....#....DDD..RR.#',
+'#.DDDD.....#....#....DDD..RR.#',
+'#..N.......#....#.....N......#',
+'#..........#....#............#',
+'####..######....######..######',
+'#............................#',
+'#............................#',
+'######..####....####..########',
+'#..........#....#............#',
+'#.DDD..DDD.#....#...DCD..P...#',
+'#..N....N..#....#...DND......#',
+'#..........#....#............#',
+'#.DDD..DDD.#....#...DDD..P...#',
+'#..N....N..#....#............#',
+'######..####....####..########',
+'#............................#',
+'#.SSS..P..............P..SSS.#',
+'#............................#',
+'#############....#############'];
+const OFFICE_TARGET={x:21,y:11};
+function officeWalkable(x,y){return OFFICE_MAP[y]?.[x]==='.';}
+function officeNear(x,y){return Math.abs(x-OFFICE_TARGET.x)+Math.abs(y-OFFICE_TARGET.y)<=2;}
+function mountPixelOffice(host,{valid,onDone,onBack}){
+ const make=(tag,txt,p)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(p)p.append(e);return e;};
+ const button=(p,t,fn)=>{const e=make('button',t,p);e.type='button';e.onclick=()=>{if(valid())fn();};return e;};
+ host.replaceChildren();host.style.padding='8px';host.style.inset='48px 1% 1%';host.style.overflow='hidden';
+ const style=make('style',` .pxoffice{height:100%;display:flex;flex-direction:column;gap:6px;background:#102344;color:#fff;font:14px Arial;position:relative;overflow:hidden;box-sizing:border-box}.pxoffice *{box-sizing:border-box}.pxoffice button{background:#234c79;color:white;border:2px solid #80bdeb;padding:7px 12px;font:bold 13px Arial;cursor:pointer;border-radius:3px}.pxoffice button:disabled{opacity:.45}.pxoffice .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#162e54;padding:8px 12px;border:2px solid #4d8ab5}.pxoffice .mission{color:#ffdb72;font-weight:bold}.pxoffice .world{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#07192c}.pxoffice canvas{display:block;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;outline:none}.pxoffice .foot{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.pxoffice .overlay{position:absolute;inset:0;background:#071426bb;display:flex;align-items:center;justify-content:center;padding:12px;z-index:3}.pxoffice .window{background:#eff5fc;color:#152c48;border:4px solid #487eb4;box-shadow:0 0 0 3px #10274b;width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;overflow:auto}.pxoffice .winhead{background:#17447d;color:white;padding:8px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}.pxoffice .inbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}.pxoffice .messages{max-height:300px;overflow:auto}.pxoffice .messages button{display:block;width:100%;text-align:left;background:white;color:#17344d;border:0;border-bottom:1px solid #b7c8d8;border-radius:0;padding:10px}.pxoffice .messages button.sel{background:#d0e5ff;box-shadow:inset 4px 0 #2475bd}.pxoffice .detail{padding:14px;overflow-wrap:anywhere}.pxoffice .notice{padding:10px;background:#dce9f8;color:#17344d}.pxoffice .bad{background:#852e35;color:white}.pxoffice .good{background:#246b50;color:white}@media(max-width:650px){.pxoffice .inbox{grid-template-columns:1fr}.pxoffice .messages{max-height:160px}.pxoffice .bar{font-size:12px}}`,host);
+ const shell=make('section',undefined,host);shell.className='pxoffice';
+ const bar=make('div',undefined,shell);bar.className='bar';make('b','SENAC TECH JOURNEY  /  CYBER SECURITY',bar);const score=make('b','CHAMADO #001 · 0/3',bar);button(bar,'Voltar aos cards',()=>{cleanup();onBack();});
+ const mission=make('div','Novo chamado · Financeiro: mensagem suspeita recebida',shell);mission.className='mission';
+ const world=make('div',undefined,shell);world.className='world';const canvas=make('canvas',undefined,world);canvas.width=960;canvas.height=672;canvas.tabIndex=0;canvas.setAttribute('aria-label','Empresa em pixel art, utilize WASD ou setas para andar');const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
+ const foot=make('div',undefined,shell);foot.className='foot';const status=make('span','Técnico de TI · dirija-se ao Financeiro',foot);const pad=make('div',undefined,foot);const keys=new Set();let x=14,y=19,face=0,step=0,phase=0,overlay=null,selected=-1,infected=false,done=false,raf=0,last=0,feedback='',isolated=false;
+ const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);};
+ function sprite(px,py,hair,shirt,walk=0,dir=0){rect(px+6,py+27,20,3,'#38566e');rect(px+9,py+22,5,7+(walk?2:0),'#19293e');rect(px+18,py+22,5,7-(walk?2:0),'#19293e');rect(px+6,py+13,20,12,'#203249');rect(px+8,py+14,16,9,shirt);rect(px+5,py+16,4,7,'#dca77e');rect(px+23,py+16,4,7,'#dca77e');rect(px+11,py+15,3,8,'#edf2f8');rect(px+15,py+17,4,4,'#95d6ed');rect(px+6,py+3,20,14,'#17273a');rect(px+8,py+5,16,11,hair);rect(px+10,py+9,13,8,'#edba91');rect(px+10,py+7,10,3,hair);if(dir!==2){rect(px+12,py+11,2,2,'#243044');rect(px+19,py+11,2,2,'#243044');}else rect(px+9,py+7,14,10,hair);}
+ function plant(px,py){rect(px+10,py+21,13,9,'#d6dce2');rect(px+8,py+19,17,4,'#edf3f4');rect(px+15,py+7,3,15,'#226a43');for(const [a,b] of [[5,8],[18,4],[10,1],[20,12],[3,15]]){rect(px+a,py+b,9,7,'#216d46');rect(px+a+1,py+b+1,6,4,'#69c975');}}
+ function desk(px,py,pc){rect(px+1,py+10,30,21,'#76523e');rect(px+1,py+5,30,19,'#e3b77b');rect(px+2,py+5,28,3,'#ffe0aa');rect(px+3,py+25,10,5,'#8d9eab');rect(px+19,py+25,10,5,'#8d9eab');if(pc){rect(px+6,py,22,16,'#172e48');rect(px+8,py+2,18,11,'#4ca9dd');rect(px+10,py+4,12,2,'#d7f7ff');rect(px+15,py+16,5,4,'#364c62');rect(px+7,py+21,18,3,'#e4ecf3');}else{rect(px+5,py+10,10,8,'#f1f4f8');rect(px+6,py+12,7,1,'#6d91ad');rect(px+22,py+9,5,6,'#42637e');}}
+ function label(txt,px,py){c.font='bold 13px monospace';const w=Math.ceil(c.measureText(txt).width)+12;rect(px,py,w,20,'#213b60');rect(px,py,w,2,'#80b6da');c.fillStyle='#f1f8ff';c.fillText(txt,px+6,py+14);}
+ function draw(now){rect(0,0,960,672,'#11233b');for(let j=0;j<OFFICE_MAP.length;j++)for(let i=0;i<30;i++){const t=OFFICE_MAP[j][i],px=i*32,py=j*32;const hall=(i>=12&&i<=15)||[7,8,17,19].includes(j);rect(px,py,32,32,hall?'#549acc':'#c0d1df');rect(px+1,py+1,30,30,hall?((i+j)%2?'#65addb':'#6bb5e3'):((i+j)%2?'#dbe5ec':'#cfdee9'));rect(px+1,py+1,30,1,'#e0f0f5');if(t==='#'){rect(px,py,32,32,'#65768d');rect(px,py,32,5,'#e1e8f0');rect(px,py+5,32,20,'#a9b7ca');rect(px,py+25,32,7,'#354b67');rect(px+1,py+7,1,16,'#dae3eb');if(j===0&&i%3!==0){rect(px+2,py+7,28,16,'#287aa8');rect(px+4,py+8,24,13,'#79d5f6');rect(px+7,py+9,3,11,'#c5f3ff');}}else if(t==='D'||t==='C'){desk(px,py,t==='C'||i%3===0);}else if(t==='N'){rect(px+5,py+5,24,24,'#62788c');sprite(px,py,['#332c35','#8e4635','#c79337'][i%3],['#5e7db0','#d66a72','#76967a'][i%3]);}else if(t==='P'){plant(px,py);}else if(t==='S'){rect(px+1,py+4,30,26,'#8c5232');rect(px+2,py+3,28,18,'#e7a04d');rect(px+4,py+6,24,12,'#ffc56d');rect(px+1,py+22,30,6,'#bd783f');}else if(t==='R'){rect(px+3,py+2,26,30,'#253c53');rect(px+6,py+4,20,25,'#10283e');for(let k=0;k<4;k++){rect(px+8,py+6+k*6,16,4,'#3b5975');rect(px+10,py+7+k*6,3,2,'#7cee79');rect(px+20,py+7+k*6,2,2,'#f3d66c');}}}
+ label('RECEPÇÃO',40,35);label('TI / SERVIDORES',555,35);label('ADMINISTRATIVO',40,324);label('FINANCEIRO · PC-01',555,324);label('ENTRADA',414,645);
+ if(!done){const px=OFFICE_TARGET.x*32,py=OFFICE_TARGET.y*32; c.strokeStyle='#ffe15e';c.lineWidth=3;c.strokeRect(px-2,py-2,36,36);rect(px+12,py-13,8,8,Math.floor(now/350)%2?'#ffe45c':'#fff2a2');rect(px+14,py-5,4,4,'#ffe45c');}
+ const px=x*32,py=y*32;rect(px+3,py+29,26,2,'#f5faff');sprite(px,py,'#252c40','#286bc2',step%2,face);rect(px+13,py-7,6,4,'#ffe15e');rect(px+15,py-3,2,2,'#ffe15e');}
+ function move(dx,dy){if(overlay||done||!valid())return;face=dy<0?2:dy>0?0:dx<0?3:1;if(officeWalkable(x+dx,y+dy)){x+=dx;y+=dy;step++;}if(officeNear(x,y)){phase=Math.max(1,phase);mission.textContent='Financeiro · pressione E para acessar o computador';status.textContent='Estação PC-01 ao alcance';}else{mission.textContent='Chamado #001 · vá até o computador destacado no Financeiro';status.textContent='Técnico de TI · WASD / setas';}score.textContent='CHAMADO #001 · '+phase+'/3';}
+ for(const [t,dx,dy] of [['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]])button(pad,t,()=>move(dx,dy));button(foot,'E · Interagir',()=>{if(officeNear(x,y))openMail();else status.textContent='Aproxime-se do PC-01 para interagir.';});
+ const messages=[['RH','Calendário de férias','rh@empresa.example','Segue calendário interno.','Calendario.pdf'],['Compras','Pedido de materiais','compras@empresa.example','Pedido aprovado pelo setor.','Pedido.pdf'],['Diretoria','Reunião de alinhamento','diretoria@empresa.example','Reunião amanhã às 9h.',''],['Suporte técnico','Atualização de segurança urgente','suporte@atualizacao.invalid','Instale imediatamente a atualização em anexo.','Atualizacao.exe'],['Financeiro','Relatório mensal','financeiro@empresa.example','Relatório para conferência.','Relatorio.pdf'],['Recepção','Visitantes da semana','recepcao@empresa.example','Agenda de visitas.',''],['RH','Comunicado interno','rh@empresa.example','Confira as novas orientações internas.',''],['Logística','Entrega confirmada','logistica@empresa.example','Material entregue ao almoxarifado.',''],['Comercial','Agenda de clientes','comercial@empresa.example','Agenda atualizada.',''],['TI interno','Manutenção programada','ti@empresa.example','Manutenção no sábado. Nenhum anexo necessário.',''],['Coordenação','Pauta da reunião','coordenacao@empresa.example','Pauta para amanhã.','Pauta.pdf'],['Almoxarifado','Inventário semanal','estoque@empresa.example','Inventário concluído.','']];
+ function closeMail(){overlay?.remove();overlay=null;keys.clear();canvas.focus();}
+ function openMail(){if(!valid()||!officeNear(x,y)||done)return;keys.clear();phase=2;showMail();}
+ function showMail(){overlay?.remove();overlay=make('div',undefined,shell);overlay.className='overlay';const win=make('div',undefined,overlay);win.className='window';const head=make('div',undefined,win);head.className='winhead';make('span',done?'Chamado concluído':'Correio corporativo · Caixa de entrada (12)',head);button(head,'Fechar',closeMail);
+ if(done){make('div','✓ Mensagem reportada e removida. Chamado encerrado.',win).className='notice good';button(win,'Voltar aos cards',()=>{cleanup();onBack();});return;}
+ if(infected){make('div',isolated?'Estação isolada. Acione a equipe de segurança para análise e recuperação.':'ALERTA SIMULADO · execução de anexo malicioso. A estação apresenta alterações suspeitas.',win).className='notice bad';if(!isolated)button(win,'Isolar estação da rede',()=>{isolated=true;showMail();});else button(win,'Reiniciar cenário de prevenção',()=>{infected=false;isolated=false;selected=-1;feedback='Ambiente fictício restaurado. Analise novamente.';showMail();});return;}
+ const inbox=make('div',undefined,win);inbox.className='inbox';const list=make('div',undefined,inbox);list.className='messages';messages.forEach((m,i)=>{const b=button(list,m[0]+' — '+m[1],()=>{selected=i;feedback='';showMail();});if(i===selected)b.className='sel';});const detail=make('div',undefined,inbox);detail.className='detail';if(selected<0)make('p','Selecione uma mensagem para examinar o remetente e o anexo. A leitura da mensagem, por si só, não executa o anexo.',detail);else{const m=messages[selected];make('h3',m[1],detail);make('p','De: '+m[2],detail);make('p',m[3],detail);if(m[4]){make('p','Anexo: '+m[4],detail);button(detail,'Abrir anexo (simulado)',()=>{if(selected===3){infected=true;showMail();}else{feedback='Documento fictício sem alerta.';showMail();}});}button(detail,'Reportar e excluir mensagem',()=>{if(selected!==3){feedback='Esta mensagem é legítima. Examine as outras evidências.';showMail();return;}done=true;phase=3;score.textContent='CHAMADO #001 · 3/3';mission.textContent='Chamado concluído · ameaça evitada';onDone();showMail();});}if(feedback)make('div',feedback,win).className='notice';}
+ const mapKeys={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
+ function down(e){if(!host.isConnected||!valid())return;const k=e.key.toLowerCase();if(overlay){if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();closeMail();}return;}if(mapKeys[k]||k==='e'){e.preventDefault();e.stopImmediatePropagation();if(k==='e'){if(!e.repeat)openMail();}else if(!keys.has(k)){keys.add(k);move(...mapKeys[k]);last=performance.now();}}}
+ function up(e){keys.delete(e.key.toLowerCase());}function blur(){keys.clear();}function cleanup(){cancelAnimationFrame(raf);window.removeEventListener('keydown',down,true);window.removeEventListener('keyup',up,true);window.removeEventListener('blur',blur);}
+ function frame(now){if(!host.isConnected||!valid()){cleanup();return;}if(keys.size&&now-last>120){const k=keys.values().next().value;move(...mapKeys[k]);last=now;}draw(now);raf=requestAnimationFrame(frame);}
+ window.addEventListener('keydown',down,true);window.addEventListener('keyup',up,true);window.addEventListener('blur',blur);canvas.focus();raf=requestAnimationFrame(frame);
+}
+
 function mount(host,index,{valid=()=>true,onDone=()=>{},onBack=()=>{}}={}){
+ if(index===0)return mountPixelOffice(host,{valid,onDone,onBack});
  const m=modules[index];
  let stage=0,inspected=false,solved=false,reported=false,attempts=0,simChoice='',simDone=false,simStep=0,deletedMalicious=false,gamePhase=0,emailOpen=false,inboxAction='',completed=false,playerX=1,playerY=6;
  const topMap=[
@@ -383,6 +445,6 @@ function renderTopDownGame(root){
  render();
 }
 
-const api={modules,assess,mount};
+const api={modules,assess,mount,OFFICE_MAP,officeWalkable,officeNear};
 if(typeof module!=='undefined')module.exports=api;else root.STJCyber=api;
 })(typeof window!=='undefined'?window:globalThis);

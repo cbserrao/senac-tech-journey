@@ -667,3 +667,6 @@ A missão **Chamado técnico: e-mail suspeito** agora abre um minijogo **top dow
 
 ## V5.8.53 — Cyber Security Academy
 Dez módulos com incidentes fictícios, evidências e decisões defensivas. Curso independente na Sala de TI. Sem tráfego ou ataques reais.
+
+## V5.8.55 — Empresa pixel art 32×32
+Canvas de 960×672, tiles de 32 pixels, movimentação com colisões, caixa de entrada interativa e contenção simulada. Primeiro card de Cibersegurança.
